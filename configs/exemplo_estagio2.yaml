@@ -1,0 +1,38 @@
+# Estágio 2. A busca fica na configuração que ganhou o estágio 1.
+# Os nomes de modelo abaixo são provisórios.
+nome: estagio2-geradores
+estagio: 2
+corpus: data/processed/acordaos.jsonl
+golden: data/golden/golden_v0.jsonl
+
+chunking:
+  estrategia: estrutural
+  tamanho: 400
+  sobreposicao: 50
+
+recuperacao:
+  variante: hibrida_rerank
+  k: 8
+  k_candidatos: 50
+  embedding: BAAI/bge-m3
+  reranker: BAAI/bge-reranker-v2-m3
+  filtros:
+    extrair_da_pergunta: true
+
+geradores:
+  - provedor: ollama
+    modelo: qwen3:14b
+    num_ctx: 16384
+  - provedor: ollama
+    modelo: gemma3:27b
+    num_ctx: 16384
+  - provedor: maritaca
+    modelo: sabia-3
+  - provedor: openai
+    modelo: gpt-5.2
+
+avaliacao:
+  juiz:
+    provedor: anthropic
+    modelo: claude-opus-4-5
+    temperatura: 0

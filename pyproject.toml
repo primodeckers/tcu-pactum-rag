@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tcu-pactum"
+version = "0.1.0"
+description = "Benchmark aberto de RAG para a jurisprudência do TCU sobre licitações e contratos"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.7",
+    "pyyaml>=6",
+]
+
+[project.optional-dependencies]
+densa = ["qdrant-client>=1.12", "numpy>=1.26"]
+gpu = ["sentence-transformers>=3", "torch"]
+llm = ["openai>=1.40", "anthropic>=0.40", "ollama>=0.4"]
+avaliacao = ["ragas>=0.4.4"]
+assistente = ["streamlit>=1.40"]
+dev = ["pytest>=8", "ruff>=0.6", "qdrant-client>=1.12", "numpy>=1.26"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tcu_pactum"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+filterwarnings = ["ignore:Payload indexes have no effect in the local Qdrant"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

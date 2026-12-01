@@ -31,7 +31,7 @@
 ---
 
 > [!NOTE]
-> Projeto final da disciplina de **IA Generativa / LLMs** (Prof. Marcelo Pita). O repositório está na fase de proposta: o código ainda não foi escrito, e este README descreve o que será construído.
+> Projeto final de IA Generativa / LLMs (Prof. Marcelo Pita). O código está em `src/tcu_pactum/` e os testes rodam com acórdão inventado. O que falta está em [docs/PROJETO.md](docs/PROJETO.md).
 
 ## 🎯 O problema
 

@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" width="1200" height="540" role="img" aria-label="Como cada resposta é avaliada">
+  <defs>
+    <linearGradient id="fundo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14254A"/>
+      <stop offset="1" stop-color="#1D3870"/>
+    </linearGradient>
+    <marker id="ponta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6"
+      orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#F2C14E"/></marker>
+    <filter id="brilho" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <style>
+    text { font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; }
+    .fluxo { fill: none; stroke: #F2C14E; stroke-width: 2.2; stroke-dasharray: 7 6;
+      animation: correr 1s linear infinite; }
+    .fixo { fill: none; stroke: #F2C14E; stroke-width: 2.2; }
+    @keyframes correr { to { stroke-dashoffset: -13; } }
+    .surge { animation: surgir 7s ease-in-out infinite backwards; }
+    @keyframes surgir { 0% { opacity: 0; } 6%, 88% { opacity: 1; } 100% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      .fluxo, .surge { animation: none; opacity: 1; }
+    }
+  </style>
+  <rect width="1200" height="540" rx="18" fill="url(#fundo)"/>
+  <text x="40" y="46" font-size="24" font-weight="700" fill="#FFFFFF">Como cada resposta é avaliada</text>
+  <text x="40" y="72" font-size="15" fill="#B9C9E8">Métricas em código onde dá; LLM-juiz só onde é preciso interpretar o texto</text>
+  <circle cx="1053.6" cy="46" r="5" fill="#A78BFA"/>
+  <text x="1063.6" y="50" text-anchor="start" font-size="12.5" font-weight="400" font-style="normal" fill="#B9C9E8">usa LLM-juiz</text>
+  <circle cx="890.8" cy="46" r="5" fill="#4CC38A"/>
+  <text x="900.8" y="50" text-anchor="start" font-size="12.5" font-weight="400" font-style="normal" fill="#B9C9E8">calculado em código</text>
+  <path class="fluxo" d="M210 338H260" marker-end="url(#ponta)"/>
+  <path class="fluxo" d="M330 286V128H470" marker-end="url(#ponta)"/>
+  <path class="fluxo" d="M400 338H440V242H470" marker-end="url(#ponta)"/>
+  <path class="fluxo" d="M400 338H470" marker-end="url(#ponta)"/>
+  <path class="fluxo" d="M400 338H440V434H470" marker-end="url(#ponta)"/>
+  <path class="fluxo" d="M760 242H795V338H830" marker-end="url(#ponta)"/>
+  <path class="fluxo" d="M760 338H830" marker-end="url(#ponta)"/>
+  <path class="fluxo" d="M760 434H795V338H830" marker-end="url(#ponta)"/>
+  <path class="fluxo" d="M1000 338H1030" marker-end="url(#ponta)"/>
+  <circle r="5" fill="#F2C14E" filter="url(#brilho)"><animateMotion dur="6s" begin="0s" repeatCount="indefinite" path="M120 338H330V128H615"/></circle>
+  <circle r="5" fill="#F2C14E" filter="url(#brilho)"><animateMotion dur="6s" begin="1.5s" repeatCount="indefinite" path="M120 338H440V242H795V338H915"/></circle>
+  <circle r="5" fill="#F2C14E" filter="url(#brilho)"><animateMotion dur="6s" begin="3s" repeatCount="indefinite" path="M120 338H1105"/></circle>
+  <circle r="5" fill="#F2C14E" filter="url(#brilho)"><animateMotion dur="6s" begin="4.5s" repeatCount="indefinite" path="M120 338H440V434H795V338H915"/></circle>
+  <rect x="30" y="296" width="180" height="84" rx="12" fill="#2A4C8C" stroke="#4A72B8" stroke-width="1.5"/>
+  <text x="120.0" y="321.8" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">Resposta gerada</text>
+  <text x="120.0" y="343.8" text-anchor="middle" font-size="12.5" fill="#B9C9E8">com os trechos</text>
+  <text x="120.0" y="360.8" text-anchor="middle" font-size="12.5" fill="#B9C9E8">recuperados</text>
+  <path d="M260 338L330 286L400 338L330 390z" fill="#1E3A6E" stroke="#F2C14E" stroke-width="1.5"/>
+  <text x="330" y="343" text-anchor="middle" font-size="14" font-weight="700" font-style="normal" fill="#FFFFFF">Abstenção?</text>
+  <text x="340" y="272" text-anchor="start" font-size="13" font-weight="700" font-style="normal" fill="#F2C14E">sim</text>
+  <text x="408" y="328" text-anchor="start" font-size="13" font-weight="700" font-style="normal" fill="#F2C14E">não</text>
+  <rect x="470" y="86" width="290" height="84" rx="12" fill="#1E3A6E" stroke="#4A72B8" stroke-width="1.5"/>
+  <text x="615.0" y="111.8" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">Taxa de abstenção</text>
+  <text x="615.0" y="133.8" text-anchor="middle" font-size="12.5" fill="#B9C9E8">correta: nas perguntas fora de escopo</text>
+  <text x="615.0" y="150.8" text-anchor="middle" font-size="12.5" fill="#B9C9E8">indevida: nas demais</text>
+  <circle cx="744" cy="86" r="6" fill="#4CC38A" stroke="#14254A" stroke-width="2.5"/>
+  <rect x="470" y="200" width="290" height="84" rx="12" fill="#1E3A6E" stroke="#4A72B8" stroke-width="1.5"/>
+  <text x="615.0" y="225.8" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">Exatidão da citação</text>
+  <text x="615.0" y="247.8" text-anchor="middle" font-size="12.5" fill="#B9C9E8">precisão e revocação contra o gabarito</text>
+  <text x="615.0" y="264.8" text-anchor="middle" font-size="12.5" fill="#B9C9E8">inventadas · fora do contexto · ambíguas</text>
+  <circle cx="744" cy="200" r="6" fill="#4CC38A" stroke="#14254A" stroke-width="2.5"/>
+  <rect x="470" y="296" width="290" height="84" rx="12" fill="#1E3A6E" stroke="#4A72B8" stroke-width="1.5"/>
+  <text x="615.0" y="321.8" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">Faithfulness · RAGAS</text>
+  <text x="615.0" y="343.8" text-anchor="middle" font-size="12.5" fill="#B9C9E8">afirmações sustentadas</text>
+  <text x="615.0" y="360.8" text-anchor="middle" font-size="12.5" fill="#B9C9E8">pelo contexto recuperado</text>
+  <circle cx="744" cy="296" r="6" fill="#A78BFA" stroke="#14254A" stroke-width="2.5"/>
+  <rect x="470" y="392" width="290" height="84" rx="12" fill="#1E3A6E" stroke="#4A72B8" stroke-width="1.5"/>
+  <text x="615.0" y="417.8" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">FactualCorrectness · RAGAS</text>
+  <text x="615.0" y="439.8" text-anchor="middle" font-size="12.5" fill="#B9C9E8">afirmações comparadas com</text>
+  <text x="615.0" y="456.8" text-anchor="middle" font-size="12.5" fill="#B9C9E8">a resposta de referência</text>
+  <circle cx="744" cy="392" r="6" fill="#A78BFA" stroke="#14254A" stroke-width="2.5"/>
+  <rect x="830" y="296" width="170" height="84" rx="12" fill="#1E3A6E" stroke="#4A72B8" stroke-width="1.5"/>
+  <text x="915.0" y="321.8" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">Alucinação</text>
+  <text x="915.0" y="343.8" text-anchor="middle" font-size="12.5" fill="#B9C9E8">taxa por afirmação</text>
+  <text x="915.0" y="360.8" text-anchor="middle" font-size="12.5" fill="#B9C9E8">e por resposta</text>
+  <circle cx="984" cy="296" r="6" fill="#4CC38A" stroke="#14254A" stroke-width="2.5"/>
+  <rect x="1030" y="296" width="150" height="84" rx="12" fill="#1E3A6E" stroke="#4A72B8" stroke-width="1.5"/>
+  <text x="1105.0" y="321.8" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">Conferência</text>
+  <text x="1105.0" y="343.8" text-anchor="middle" font-size="12.5" fill="#B9C9E8">amostra manual</text>
+  <text x="1105.0" y="360.8" text-anchor="middle" font-size="12.5" fill="#B9C9E8">falsa confirmação</text>
+  <circle cx="1164" cy="296" r="6" fill="#8A9BBF" stroke="#14254A" stroke-width="2.5"/>
+  <text x="40" y="518" text-anchor="start" font-size="13" font-weight="400" font-style="normal" fill="#B9C9E8">Respostas de abstenção não recebem nota de fidelidade: quase não têm afirmações, e a nota perderia o sentido.</text>
+</svg>

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 480" width="1200" height="480" role="img" aria-label="Onde cada coisa roda">
+  <defs>
+    <linearGradient id="fundo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14254A"/>
+      <stop offset="1" stop-color="#1D3870"/>
+    </linearGradient>
+    <marker id="ponta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6"
+      orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#F2C14E"/></marker>
+    <filter id="brilho" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <style>
+    text { font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; }
+    .fluxo { fill: none; stroke: #F2C14E; stroke-width: 2.2; stroke-dasharray: 7 6;
+      animation: correr 1s linear infinite; }
+    .fixo { fill: none; stroke: #F2C14E; stroke-width: 2.2; }
+    @keyframes correr { to { stroke-dashoffset: -13; } }
+    .surge { animation: surgir 7s ease-in-out infinite backwards; }
+    @keyframes surgir { 0% { opacity: 0; } 6%, 88% { opacity: 1; } 100% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      .fluxo, .surge { animation: none; opacity: 1; }
+    }
+  </style>
+  <rect width="1200" height="480" rx="18" fill="url(#fundo)"/>
+  <text x="40" y="46" font-size="24" font-weight="700" fill="#FFFFFF">Onde cada coisa roda</text>
+  <text x="40" y="72" font-size="15" fill="#B9C9E8">A GPU é um recurso só; as APIs estão disponíveis para toda a equipe</text>
+  <rect x="40" y="110" width="530" height="300" rx="16" fill="#1E3A6E" stroke="#4CC38A" stroke-width="1.5"/>
+  <text x="68" y="150" text-anchor="start" font-size="22" font-weight="700" font-style="normal" fill="#FFFFFF">RTX 4090 · 24 GB</text>
+  <text x="68" y="176" text-anchor="start" font-size="14" font-weight="700" font-style="normal" fill="#4CC38A">estação do Renê</text>
+  <rect x="64" y="200" width="482" height="50" rx="10" fill="#FFFFFF" fill-opacity="0.05"/>
+  <text x="84" y="221" text-anchor="start" font-size="15" font-weight="700" font-style="normal" fill="#FFFFFF">Embeddings</text>
+  <text x="84" y="240" text-anchor="start" font-size="13" font-weight="400" font-style="normal" fill="#B9C9E8">BGE-M3 · E5 · Qwen3</text>
+  <rect x="64" y="262" width="482" height="50" rx="10" fill="#FFFFFF" fill-opacity="0.05"/>
+  <text x="84" y="283" text-anchor="start" font-size="15" font-weight="700" font-style="normal" fill="#FFFFFF">Reranking</text>
+  <text x="84" y="302" text-anchor="start" font-size="13" font-weight="400" font-style="normal" fill="#B9C9E8">bge-reranker-v2-m3</text>
+  <rect x="64" y="324" width="482" height="50" rx="10" fill="#FFFFFF" fill-opacity="0.05"/>
+  <text x="84" y="345" text-anchor="start" font-size="15" font-weight="700" font-style="normal" fill="#FFFFFF">LLMs abertos</text>
+  <text x="84" y="364" text-anchor="start" font-size="13" font-weight="400" font-style="normal" fill="#B9C9E8">Llama · Qwen · Gemma, via Ollama</text>
+  <rect x="630" y="110" width="530" height="300" rx="16" fill="#1E3A6E" stroke="#A78BFA" stroke-width="1.5"/>
+  <text x="658" y="150" text-anchor="start" font-size="22" font-weight="700" font-style="normal" fill="#FFFFFF">APIs</text>
+  <text x="658" y="176" text-anchor="start" font-size="14" font-weight="700" font-style="normal" fill="#A78BFA">qualquer integrante</text>
+  <rect x="654" y="200" width="482" height="50" rx="10" fill="#FFFFFF" fill-opacity="0.05"/>
+  <text x="674" y="221" text-anchor="start" font-size="15" font-weight="700" font-style="normal" fill="#FFFFFF">LLMs proprietários</text>
+  <text x="674" y="240" text-anchor="start" font-size="13" font-weight="400" font-style="normal" fill="#B9C9E8">GPT · Claude · Gemini</text>
+  <rect x="654" y="262" width="482" height="50" rx="10" fill="#FFFFFF" fill-opacity="0.05"/>
+  <text x="674" y="283" text-anchor="start" font-size="15" font-weight="700" font-style="normal" fill="#FFFFFF">Sabiá</text>
+  <text x="674" y="302" text-anchor="start" font-size="13" font-weight="400" font-style="normal" fill="#B9C9E8">Maritaca</text>
+  <rect x="654" y="324" width="482" height="50" rx="10" fill="#FFFFFF" fill-opacity="0.05"/>
+  <text x="674" y="345" text-anchor="start" font-size="15" font-weight="700" font-style="normal" fill="#FFFFFF">LLM-juiz</text>
+  <text x="674" y="364" text-anchor="start" font-size="13" font-weight="400" font-style="normal" fill="#B9C9E8">modelo maior, diferente dos avaliados</text>
+  <text x="600" y="450" text-anchor="middle" font-size="14" font-weight="400" font-style="normal" fill="#B9C9E8">resultados e configuração de cada rodada voltam ao repositório</text>
+</svg>

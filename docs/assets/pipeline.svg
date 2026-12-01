@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 606" width="1200" height="606" role="img" aria-label="Pipeline do TCU-Pactum-RAG">
+  <defs>
+    <linearGradient id="fundo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14254A"/>
+      <stop offset="1" stop-color="#1D3870"/>
+    </linearGradient>
+    <marker id="ponta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6"
+      orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#F2C14E"/></marker>
+    <filter id="brilho" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <style>
+    text { font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; }
+    .fluxo { fill: none; stroke: #F2C14E; stroke-width: 2.2; stroke-dasharray: 7 6;
+      animation: correr 1s linear infinite; }
+    .fixo { fill: none; stroke: #F2C14E; stroke-width: 2.2; }
+    @keyframes correr { to { stroke-dashoffset: -13; } }
+    .surge { animation: surgir 7s ease-in-out infinite backwards; }
+    @keyframes surgir { 0% { opacity: 0; } 6%, 88% { opacity: 1; } 100% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      .fluxo, .surge { animation: none; opacity: 1; }
+    }
+  </style>
+  <rect width="1200" height="606" rx="18" fill="url(#fundo)"/>
+  <text x="40" y="46" font-size="24" font-weight="700" fill="#FFFFFF">Pipeline do TCU-Pactum-RAG</text>
+  <text x="40" y="72" font-size="15" fill="#B9C9E8">A indexação roda uma vez; a consulta roda a cada pergunta</text>
+  <circle cx="1089.6" cy="46" r="5" fill="#8A9BBF"/>
+  <text x="1099.6" y="50" text-anchor="start" font-size="12.5" font-weight="400" font-style="normal" fill="#B9C9E8">a fazer</text>
+  <circle cx="1013.1999999999999" cy="46" r="5" fill="#F2A93B"/>
+  <text x="1023.1999999999999" y="50" text-anchor="start" font-size="12.5" font-weight="400" font-style="normal" fill="#B9C9E8">parcial</text>
+  <circle cx="893.5999999999999" cy="46" r="5" fill="#4CC38A"/>
+  <text x="903.5999999999999" y="50" text-anchor="start" font-size="12.5" font-weight="400" font-style="normal" fill="#B9C9E8">código pronto</text>
+  <rect x="20" y="92" width="1160" height="210" rx="14" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.14"/>
+  <text x="40" y="116" font-size="12" font-weight="700" letter-spacing="1.6" fill="#F2C14E">INDEXAÇÃO · UMA VEZ, NA RTX 4090</text>
+  <rect x="20" y="318" width="1160" height="268" rx="14" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.14"/>
+  <text x="40" y="342" font-size="12" font-weight="700" letter-spacing="1.6" fill="#F2C14E">CONSULTA · A CADA PERGUNTA</text>
+  <path class="fluxo" d="M230 194H270" marker-end="url(#ponta)"/>
+  <path class="fluxo" d="M460 194H500" marker-end="url(#ponta)"/>
+  <path class="fluxo" d="M690 194H730" marker-end="url(#ponta)"/>
+  <path class="fluxo" d="M920 194H935V182H960" marker-end="url(#ponta)"/>
+  <path class="fluxo" d="M920 194H935V250H960" marker-end="url(#ponta)"/>
+  <path class="fluxo" d="M1055 290V310H595V368" marker-end="url(#ponta)"/>
+  <path class="fluxo" d="M230 410H270" marker-end="url(#ponta)"/>
+  <path class="fluxo" d="M460 410H500" marker-end="url(#ponta)"/>
+  <path class="fluxo" d="M690 410H730" marker-end="url(#ponta)"/>
+  <path class="fluxo" d="M920 410H960" marker-end="url(#ponta)"/>
+  <path class="fluxo" d="M1055 452V488" marker-end="url(#ponta)"/>
+  <path class="fluxo" d="M960 520H920" marker-end="url(#ponta)"/>
+  <path class="fluxo" d="M690 520H730" marker-end="url(#ponta)"/>
+  <circle r="5" fill="#F2C14E" filter="url(#brilho)"><animateMotion dur="6s" begin="0s" repeatCount="indefinite" path="M135 194H935V182H1055"/></circle>
+  <circle r="5" fill="#F2C14E" filter="url(#brilho)"><animateMotion dur="6s" begin="3s" repeatCount="indefinite" path="M135 194H935V250H1055"/></circle>
+  <circle r="5" fill="#F2C14E" filter="url(#brilho)"><animateMotion dur="4s" begin="1s" repeatCount="indefinite" path="M1055 290V310H595V410"/></circle>
+  <circle r="5" fill="#F2C14E" filter="url(#brilho)"><animateMotion dur="7s" begin="0s" repeatCount="indefinite" path="M135 410H1055V520H825"/></circle>
+  <circle r="5" fill="#F2C14E" filter="url(#brilho)"><animateMotion dur="7s" begin="3.5s" repeatCount="indefinite" path="M135 410H1055V520H825"/></circle>
+  <circle r="5" fill="#F2C14E" filter="url(#brilho)"><animateMotion dur="3s" begin="0.5s" repeatCount="indefinite" path="M595 520H825"/></circle>
+  <text x="606" y="346" text-anchor="start" font-size="12.5" font-weight="400" font-style="normal" fill="#B9C9E8">consulta os índices</text>
+  <rect x="40" y="152" width="190" height="84" rx="12" fill="#1E3A6E" stroke="#4A72B8" stroke-width="1.5"/>
+  <text x="135.0" y="177.8" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">Dados abertos do TCU</text>
+  <text x="135.0" y="199.8" text-anchor="middle" font-size="12.5" fill="#B9C9E8">CSVs de acórdãos</text>
+  <text x="135.0" y="216.8" text-anchor="middle" font-size="12.5" fill="#B9C9E8">e de enunciados</text>
+  <circle cx="214" cy="152" r="6" fill="#8A9BBF" stroke="#14254A" stroke-width="2.5"/>
+  <rect x="270" y="152" width="190" height="84" rx="12" fill="#1E3A6E" stroke="#4A72B8" stroke-width="1.5"/>
+  <text x="365.0" y="177.8" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">Ingestão</text>
+  <text x="365.0" y="199.8" text-anchor="middle" font-size="12.5" fill="#B9C9E8">HTML → parágrafos</text>
+  <text x="365.0" y="216.8" text-anchor="middle" font-size="12.5" fill="#B9C9E8">marcação do regime legal</text>
+  <circle cx="444" cy="152" r="6" fill="#4CC38A" stroke="#14254A" stroke-width="2.5"/>
+  <rect x="500" y="152" width="190" height="84" rx="12" fill="#1E3A6E" stroke="#4A72B8" stroke-width="1.5"/>
+  <text x="595.0" y="177.8" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">Chunking</text>
+  <text x="595.0" y="199.8" text-anchor="middle" font-size="12.5" fill="#B9C9E8">fixo, estrutural</text>
+  <text x="595.0" y="216.8" text-anchor="middle" font-size="12.5" fill="#B9C9E8">ou semântico</text>
+  <circle cx="674" cy="152" r="6" fill="#4CC38A" stroke="#14254A" stroke-width="2.5"/>
+  <rect x="730" y="152" width="190" height="84" rx="12" fill="#1E3A6E" stroke="#4A72B8" stroke-width="1.5"/>
+  <text x="825.0" y="177.8" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">Cabeçalho contextual</text>
+  <text x="825.0" y="199.8" text-anchor="middle" font-size="12.5" fill="#B9C9E8">acórdão · data</text>
+  <text x="825.0" y="216.8" text-anchor="middle" font-size="12.5" fill="#B9C9E8">relator · seção</text>
+  <circle cx="904" cy="152" r="6" fill="#4CC38A" stroke="#14254A" stroke-width="2.5"/>
+  <rect x="950" y="124" width="210" height="166" rx="14" fill="none" stroke="#F2C14E" stroke-opacity="0.5" stroke-dasharray="4 4"/>
+  <text x="1055" y="144" text-anchor="middle" font-size="11.5" font-weight="700" font-style="normal" fill="#F2C14E">ÍNDICES</text>
+  <rect x="960" y="154" width="190" height="56" rx="12" fill="#1E3A6E" stroke="#4A72B8" stroke-width="1.5"/>
+  <text x="1055.0" y="174.3" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">Qdrant</text>
+  <text x="1055.0" y="196.3" text-anchor="middle" font-size="12.5" fill="#B9C9E8">vetores densos</text>
+  <circle cx="1134" cy="154" r="6" fill="#4CC38A" stroke="#14254A" stroke-width="2.5"/>
+  <rect x="960" y="222" width="190" height="56" rx="12" fill="#1E3A6E" stroke="#4A72B8" stroke-width="1.5"/>
+  <text x="1055.0" y="242.3" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">BM25</text>
+  <text x="1055.0" y="264.3" text-anchor="middle" font-size="12.5" fill="#B9C9E8">índice lexical</text>
+  <circle cx="1134" cy="222" r="6" fill="#4CC38A" stroke="#14254A" stroke-width="2.5"/>
+  <rect x="40" y="368" width="190" height="84" rx="12" fill="#2A4C8C" stroke="#4A72B8" stroke-width="1.5"/>
+  <text x="135.0" y="402.3" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">Pergunta</text>
+  <text x="135.0" y="424.3" text-anchor="middle" font-size="12.5" fill="#B9C9E8">em linguagem natural</text>
+  <rect x="270" y="368" width="190" height="84" rx="12" fill="#1E3A6E" stroke="#4A72B8" stroke-width="1.5"/>
+  <text x="365.0" y="393.8" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">Filtros</text>
+  <text x="365.0" y="415.8" text-anchor="middle" font-size="12.5" fill="#B9C9E8">data · colegiado</text>
+  <text x="365.0" y="432.8" text-anchor="middle" font-size="12.5" fill="#B9C9E8">seção · regime</text>
+  <circle cx="444" cy="368" r="6" fill="#4CC38A" stroke="#14254A" stroke-width="2.5"/>
+  <rect x="500" y="368" width="190" height="84" rx="12" fill="#1E3A6E" stroke="#4A72B8" stroke-width="1.5"/>
+  <text x="595.0" y="393.8" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">Busca híbrida</text>
+  <text x="595.0" y="415.8" text-anchor="middle" font-size="12.5" fill="#B9C9E8">BM25 + densa</text>
+  <text x="595.0" y="432.8" text-anchor="middle" font-size="12.5" fill="#B9C9E8">fusão RRF (k = 60)</text>
+  <circle cx="674" cy="368" r="6" fill="#4CC38A" stroke="#14254A" stroke-width="2.5"/>
+  <rect x="730" y="368" width="190" height="84" rx="12" fill="#1E3A6E" stroke="#4A72B8" stroke-width="1.5"/>
+  <text x="825.0" y="393.8" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">Reranking</text>
+  <text x="825.0" y="415.8" text-anchor="middle" font-size="12.5" fill="#B9C9E8">cross-encoder</text>
+  <text x="825.0" y="432.8" text-anchor="middle" font-size="12.5" fill="#B9C9E8">50 candidatos → 8</text>
+  <circle cx="904" cy="368" r="6" fill="#4CC38A" stroke="#14254A" stroke-width="2.5"/>
+  <rect x="960" y="368" width="190" height="84" rx="12" fill="#1E3A6E" stroke="#4A72B8" stroke-width="1.5"/>
+  <text x="1055.0" y="393.8" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">Geração (LLM)</text>
+  <text x="1055.0" y="415.8" text-anchor="middle" font-size="12.5" fill="#B9C9E8">citação obrigatória</text>
+  <text x="1055.0" y="432.8" text-anchor="middle" font-size="12.5" fill="#B9C9E8">ou abstenção</text>
+  <circle cx="1134" cy="368" r="6" fill="#F2A93B" stroke="#14254A" stroke-width="2.5"/>
+  <rect x="960" y="488" width="190" height="64" rx="12" fill="#2A4C8C" stroke="#4A72B8" stroke-width="1.5"/>
+  <text x="1055.0" y="512.3" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">Resposta</text>
+  <text x="1055.0" y="534.3" text-anchor="middle" font-size="12.5" fill="#B9C9E8">com acórdãos citados</text>
+  <rect x="730" y="488" width="190" height="64" rx="12" fill="#1E3A6E" stroke="#4A72B8" stroke-width="1.5"/>
+  <text x="825.0" y="512.3" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">Avaliação</text>
+  <text x="825.0" y="534.3" text-anchor="middle" font-size="12.5" fill="#B9C9E8">métricas + LLM-juiz</text>
+  <circle cx="904" cy="488" r="6" fill="#4CC38A" stroke="#14254A" stroke-width="2.5"/>
+  <rect x="500" y="488" width="190" height="64" rx="12" fill="#1E3A6E" stroke="#4A72B8" stroke-width="1.5"/>
+  <text x="595.0" y="512.3" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">Golden Dataset</text>
+  <text x="595.0" y="534.3" text-anchor="middle" font-size="12.5" fill="#B9C9E8">≥ 100 pares revisados</text>
+  <circle cx="674" cy="488" r="6" fill="#8A9BBF" stroke="#14254A" stroke-width="2.5"/>
+</svg>

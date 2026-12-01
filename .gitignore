@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+.env
+
+# Dados brutos e índices ficam fora do Git; o corpus limpo é versionado à parte.
+data/raw/
+data/indices/
+qdrant_storage/
+
+# Resultados parciais de execução; os resultados finais vão para results/.
+results/**/parcial/
