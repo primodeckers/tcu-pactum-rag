@@ -25,7 +25,7 @@
 | | Seção | | Seção |
 |---|---|---|---|
 | 🎯 | [1. O projeto em uma frase](#-1-o-projeto-em-uma-frase) | 💻 | [7. Código](#-7-código) |
-| 📦 | [2. Entregas da disciplina](#-2-entregas-da-disciplina) | 📚 | [8. Boas práticas e literatura recente](#-8-boas-práticas-e-literatura-recente) |
+| 📦 | [2. Entregas da disciplina](#-2-entregas-da-disciplina) | 📚 | [8. O que a literatura muda no plano](#-8-o-que-a-literatura-muda-no-nosso-plano) |
 | 🔄 | [3. O que mudou na v2](#-3-o-que-mudou-da-proposta-original-para-a-v2) | 📅 | [9. Calendário sugerido](#-9-calendário-sugerido) |
 | 🎁 | [4. O que a proposta promete](#-4-o-que-a-proposta-promete-entregar) | 👥 | [10. Equipe e papéis](#-10-equipe-e-papéis) |
 | 🔌 | [5. Infraestrutura](#-5-infraestrutura) | 🚨 | [11. Riscos e como lidar](#-11-riscos-e-como-lidar) |
@@ -159,7 +159,7 @@ A taxonomia e o guia podem ser seções do relatório, sem virar documentos sepa
 | 🚫 | Fora de escopo | Pergunta sem respaldo; mede abstenção | ≈ 20% |
 
 > [!TIP]
-> Dentro de "fora de escopo", incluir perguntas com **premissa falsa** — por exemplo, "qual acórdão autorizou X?" quando o TCU decidiu o contrário. Na literatura recente, é o tipo de pergunta que mais provoca alucinação ([seção 8](#-8-boas-práticas-e-literatura-recente)).
+> Dentro de "fora de escopo", incluir perguntas com **premissa falsa** — por exemplo, "qual acórdão autorizou X?" quando o TCU decidiu o contrário. Na literatura recente, é o tipo de pergunta que mais provoca alucinação ([seção 8](#-8-o-que-a-literatura-muda-no-nosso-plano)).
 
 - [ ] **Geração das perguntas** — a partir dos enunciados da Jurisprudência Selecionada, com LLM e revisão humana; o acórdão de origem é o gabarito de recuperação.
 - [ ] **Mínimo de 100 pares revisados** — respeitando a composição acima.
@@ -211,7 +211,7 @@ Cada etapa precisa ser intercambiável por configuração.
   | 🧬 Embeddings | BGE-M3, multilingual-E5-large, Qwen3-Embedding | 4090 | — |
   | 🥇 Reranker | bge-reranker-v2-m3 | 4090 | — |
   | 👩‍⚖️ Juiz | modelo maior, diferente dos avaliados | API | — |
-- [ ] **Assistente de consulta** — interface simples sobre o pipeline, para a demonstração.
+- [ ] **Assistente de consulta** — React na frente e FastAPI no mesmo processo do pipeline. A tela manda a pergunta e os filtros; a API devolve a resposta e os acórdãos citados.
 
 ### 🧪 Fase 4 — Experimentos em dois estágios
 
@@ -247,7 +247,7 @@ Cada etapa precisa ser intercambiável por configuração.
   - citação de acórdão que não existe no corpus.
 - **Alucinação por afirmação** — fração das afirmações não sustentadas.
 - **Alucinação por resposta** — fração das respostas com ao menos uma afirmação não sustentada.
-- **Falsa confirmação do juiz** — entre as afirmações que a equipe marcou como não sustentadas, quantas o juiz aprovou. É o erro mais perigoso do juiz ([seção 8](#-8-boas-práticas-e-literatura-recente)).
+- **Falsa confirmação do juiz** — entre as afirmações que a equipe marcou como não sustentadas, quantas o juiz aprovou. É o erro mais perigoso do juiz ([seção 8](#-8-o-que-a-literatura-muda-no-nosso-plano)).
 - **Abstenção** — respostas de abstenção não recebem nota de fidelidade: quase não têm afirmações, e a nota perderia o sentido. São avaliadas só pela taxa de abstenção.
 
 </details>
@@ -319,7 +319,7 @@ tcu-pactum-rag/
 - [ ] **Clientes dos LLMs** — Ollama, OpenAI, Anthropic, Google e Maritaca, com registro de tokens, latência e custo.
 - [ ] **Executor de experimentos** — com salvamento parcial e retomada.
 - [ ] **Golden Dataset** — geração das perguntas e ferramenta de revisão.
-- [ ] **Assistente** — interface de consulta.
+- [ ] **Assistente** — FastAPI em cima do pipeline e tela em React.
 
 Os desenhos saem de `python3 scripts/gerar_diagramas.py`. Muda o texto no script, não no SVG.
 
@@ -418,14 +418,15 @@ No dia 19/12 precisa ter o assistente rodando, o estágio 1 fechado e algum núm
 ## 🧭 12. Decisões em aberto
 
 - [ ] **Divisão de papéis** — confirmação pelo grupo.
-- [ ] **Assistente** — responsável e tecnologia da interface.
+- [x] **Tecnologia do assistente** — React e FastAPI. Sem NestJS: o trabalho pesado já está em Python, e um segundo backend só repassaria a chamada.
+- [ ] **Assistente** — quem implementa a tela e a API.
 - [ ] **Qdrant ou FAISS**
   - **Proposta: Qdrant**, que filtra por metadados dentro da busca vetorial.
   - O FAISS exigiria filtrar depois da busca, o que pode devolver menos de K resultados.
   - O código já usa Qdrant.
 - [ ] **LangChain ou LlamaIndex**
-  - **Proposta: nenhum dos dois**, com código próprio sobre sentence-transformers, qdrant-client e RAGAS ([seção 8](#-8-boas-práticas-e-literatura-recente)).
-- [ ] **Qwen3-Embedding** — incluir entre os embeddings do estágio 1 ([seção 8](#-8-boas-práticas-e-literatura-recente)).
+  - **Proposta: nenhum dos dois**, com código próprio sobre sentence-transformers, qdrant-client e RAGAS ([seção 8](#-8-o-que-a-literatura-muda-no-nosso-plano)).
+- [ ] **Qwen3-Embedding** — incluir entre os embeddings do estágio 1 ([seção 8](#-8-o-que-a-literatura-muda-no-nosso-plano)).
 - [ ] **Modelos e versões** — quais modelos abertos e proprietários. Os nomes em `configs/exemplo_estagio2.yaml` são marcadores.
 - [ ] **Juiz** — qual modelo.
 - [ ] **Especialistas** — se haverá validação externa (plus) e quem seriam.
