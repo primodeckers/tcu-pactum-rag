@@ -34,11 +34,15 @@ class EmbedderST:
         lote: int = 32,
         prefixo_consulta: str | None = None,
         prefixo_documento: str | None = None,
+        fp16: bool = False,
     ) -> None:
         from sentence_transformers import SentenceTransformer
 
         self._modelo = SentenceTransformer(modelo, device=dispositivo)
-        self.dimensao = self._modelo.get_sentence_embedding_dimension()
+        if fp16:
+            self._modelo.half()
+        dimensao = getattr(self._modelo, "get_embedding_dimension", None)
+        self.dimensao = (dimensao or self._modelo.get_sentence_embedding_dimension)()
         padrao = PREFIXOS.get(modelo, ("", ""))
         self._pref_consulta = padrao[0] if prefixo_consulta is None else prefixo_consulta
         self._pref_documento = padrao[1] if prefixo_documento is None else prefixo_documento

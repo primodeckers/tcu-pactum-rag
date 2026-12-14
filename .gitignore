@@ -10,6 +10,7 @@ build/
 
 # Dados brutos e índices ficam fora do Git; o corpus limpo é versionado à parte.
 data/raw/
+data/processed/
 data/indices/
 qdrant_storage/
 
