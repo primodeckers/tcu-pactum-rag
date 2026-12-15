@@ -19,15 +19,15 @@
 > **Proposta de referência:** [Proposta_Projeto_RAG_TCU_v2.pdf](Proposta_Projeto_RAG_TCU_v2.pdf) (editável em [.docx](Proposta_Projeto_RAG_TCU_v2.docx)). A [versão original](Proposta_Projeto_RAG_TCU.pdf) fica no repositório só como histórico.
 
 > [!IMPORTANT]
-> **Estado em 14/12/2026**
+> **Estado em 15/12/2026**
 > - **Fase 1** — pronta: **4.903** acórdãos no recorte, indexados com **BGE-M3** (Voto + Acórdão).
-> - **Fase 2** — **153** candidatos em `data/golden/candidatos_v0.jsonl`; fechar ~**100** pares com **fluxo híbrido** (juiz automático + revisão manual dos duvidosos e amostra) — estimativa **~10–18 h** humanas; meta de entrega do Golden: **08/01/2027**.
-> - **Geração** — Qwen 3 14B, Gemma 2 9B (`gemma2:9b`, `num_ctx=8192`), Sabiá 4 e GPT 5.2 com geração testada (smoke Gemma 2 em **15/12**: SSE+RAG ~7 s, ~58 tok/s, 10 trechos). Claude Opus 4.5 juiz no YAML, **sem chave** Anthropic no `.env`.
-> - **Assistente** — `POST /api/perguntar` em **SSE**; rodapé com tokens ao vivo; trechos sincronizados com o 1º token; timeout **180s**; `keep_alive=30m`. `Gemma 3 27B` removido.
-> - **Pipeline RAG (3 momentos)** — (1) ingestão offline → corpus; (2) indexação offline → chunks + Qdrant/BGE-M3; (3) consulta online → híbrida + rerank → LLM SSE → UI.
-> - **Plano de datas** — **19/12/2026 (sábado):** apresentação com o RAG funcionando; **08/01/2027:** Golden revisado (~100) + relatório e GitHub.
-> - **Segurança local** — `.gitignore` bloqueia `.env`, chaves e credenciais.
-> - **Pendência:** plano cita Sabiá **3**; código usa `sabia-4` — alinhar depois.
+> - **Fase 2 / Golden** — **153** candidatos; piloto do juiz **Opus** em **20** pares (`data/golden/piloto_juiz_opus.jsonl`): **11 aceita · 8 rejeita · 1 dúvida** (~US$ 0,07). **Próximo:** revisão humana (Claude Code / equipe) dos rejeita+dúvida e amostra dos aceita → `piloto_revisao_humana.jsonl`; depois escalar aos ~100 (meta **08/01/2027**).
+> - **Geração** — Qwen 3 14B, Gemma 2 9B (smoke 15/12 ~58 tok/s), Sabiá 4 e GPT 5.2 testados. Sabiá/Maritaca: caminho **sem stream nativo** (API engasgava).
+> - **Juiz** — Claude Opus 4.5 via **API Anthropic** (`ANTHROPIC_API_KEY` no `.env` local). Claude Max / Claude Code **não substitui** a chave de API; serve para revisão assistida.
+> - **Assistente** — SSE ponta a ponta; timeout 180s; `keep_alive=30m`. `Gemma 3 27B` removido.
+> - **Pipeline RAG (3 momentos)** — ingestão offline → indexação offline → consulta online.
+> - **Plano** — **19/12:** demo RAG ao vivo; **08/01:** Golden ~100 + relatório. Dashboard de revisão: depois da curadoria do piloto.
+> - **Pendência:** Sabiá 3 (proposta) vs `sabia-4` (código).
 
 🟢 concluído (ou com teste). 🟡 parcial. O ponto no canto do bloco do diagrama é a mesma coisa.
 
@@ -127,7 +127,7 @@ A taxonomia e o guia podem ser seções do relatório, sem virar documentos sepa
 | Fase | Foco | Estado do código |
 |---|---|---|
 | [🧹 Fase 1](#-fase-1--coleta-e-corpus) | Coleta e corpus | 🟢 **4.903** acórdãos indexados (BGE-M3) |
-| [📚 Fase 2](#-fase-2--golden-dataset) | Golden Dataset | 🟡 **153** candidatos gerados; revisão ~100 a fazer |
+| [📚 Fase 2](#-fase-2--golden-dataset) | Golden Dataset | 🟡 153 candidatos; piloto Opus 20 feito; revisão humana a seguir |
 | [🔧 Fase 3](#-fase-3--pipeline-rag-e-assistente) | Pipeline RAG e assistente | 🟢 recuperação + clientes LLM + UI React |
 | [🧪 Fase 4](#-fase-4--experimentos-em-dois-estágios) | Experimentos em dois estágios | 🟡 métricas prontas; executor / rodadas a fazer |
 | [🚀 Fase 5](#-fase-5--entregas-finais) | Entregas finais | ⏳ apresentação 19/12 |
@@ -175,11 +175,13 @@ A taxonomia e o guia podem ser seções do relatório, sem virar documentos sepa
 > Dentro de "fora de escopo", incluir perguntas com **premissa falsa** — por exemplo, "qual acórdão autorizou X?" quando o TCU decidiu o contrário. Na literatura recente, é o tipo de pergunta que mais provoca alucinação ([seção 8](#-8-o-que-a-literatura-muda-no-nosso-plano)).
 
 - [x] **Geração das perguntas** — a partir dos enunciados da Jurisprudência Selecionada (`scripts/gerar_golden.py`); **153** candidatos em `data/golden/candidatos_v0.jsonl`.
-- [ ] **Mínimo de 100 pares revisados** — meta **08/01/2027**; fluxo híbrido: juiz automático pré-filtra os 153; revisão manual nos **duvidosos** + **amostra** dos aprovados (~50–70 pares; ~10–18 h vs 20–35 h revisão total).
+- [ ] **Mínimo de 100 pares revisados** — meta **08/01/2027**; fluxo híbrido (Opus API + revisão humana/Claude Code).
+- [x] **Piloto juiz Opus (15/12)** — `scripts/piloto_juiz_golden.py` → `data/golden/piloto_juiz_opus.jsonl` (20 pares estratificados; 11/8/1; ~US$ 0,07).
+- [ ] **Revisão humana do piloto** — **agora:** conferir rejeita+dúvida (+ amostra aceita) e gravar `data/golden/piloto_revisao_humana.jsonl`.
 - [x] **Registro de cada item** 🟢
   - Campos: pergunta, resposta de referência, acórdãos de suporte, tipo de pergunta.
   - Esquema `ItemGolden` em `src/tcu_pactum/schema.py`.
-- [ ] **Revisão em equipe** — fechar os ~100 (no híbrido não é preciso reler os 153 inteiros).
+- [ ] **Revisão em equipe / escala** — após validar o piloto, aplicar o mesmo fluxo aos ~100.
 - [ ] **Plus, se houver tempo e gente** — validar uma amostra com 2–3 especialistas e calcular a concordância (kappa de Cohen ou Fleiss).
 - [ ] **Expansão** — até 250 pares, se houver tempo.
 
@@ -224,7 +226,7 @@ Cada etapa precisa ser intercambiável por configuração.
   | ☁️ Proprietário | GPT 5.2 | `gpt-5.2` | OpenAI | ✅ geração testada |
   | 🧬 Embeddings | BGE-M3 (ativo); E5 / Qwen3-Embedding candidatos | — | 4090 | índice atual = BGE |
   | 🥇 Reranker | bge-reranker-v2-m3 | — | 4090 | no pipeline |
-  | 👩‍⚖️ Juiz | Claude Opus 4.5 | `claude-opus-4-5` | Anthropic | cliente ok; **sem chave** no `.env` |
+  | 👩‍⚖️ Juiz | Claude Opus 4.5 | `claude-opus-4-5` | Anthropic API | ✅ chave local; piloto 20 OK |
 
   > `Gemma 3 27B` entrou e saiu nesta sessão (VRAM); não está mais no seletor nem no Ollama.
   > Pendência: proposta/plano falam em **Sabiá 3**; código usa **`sabia-4`**. Registrar e alinhar depois.
@@ -331,7 +333,8 @@ tcu-pactum-rag/
 | `embeddings.py` | Interface de embeddings e implementação com sentence-transformers, com os prefixos que o E5 exige | 🟢 |
 | `retrieval/` | BM25, busca densa no Qdrant, RRF, reranking, filtros por metadados e extração de filtros da pergunta | 🟢 |
 | `generation/prompts.py` | Prompt de sistema e montagem do contexto | 🟢 |
-| `generation/cliente.py` | Ollama, OpenAI, Maritaca, Anthropic; tokens/latência; **`gerar_stream`** (Ollama + Chat Completions; Anthropic em bloco) | 🟢 |
+| `generation/cliente.py` | Ollama, OpenAI, Maritaca, Anthropic; stream nativo Ollama/OpenAI; Maritaca e Anthropic em bloco | 🟢 |
+| `scripts/piloto_juiz_golden.py` | Amostra estratificada + juiz Opus → `piloto_juiz_opus.jsonl` | 🟢 |
 | `assistente/` | FastAPI `/api/perguntar` (**SSE**) + `/api/saude`; seletor por requisição; trechos sincronizados com o 1º token | 🟢 |
 | `golden.py` + `scripts/gerar_golden.py` | Candidatos a partir dos enunciados | 🟢 |
 | `citacoes.py` | Extração de citações de acórdãos em texto livre | 🟢 |
@@ -341,9 +344,11 @@ tcu-pactum-rag/
 **Ainda faltam:**
 
 - [x] **Smoke Gemma 2 9B** — 15/12: cliente + `/api/perguntar` SSE; ~7 s, 301 tok out, ~58 tok/s, 10 trechos.
-- [ ] **Golden Dataset (Fase 2)** — **próximo:** revisão híbrida (~10–18 h); fechar ~100 até **08/01/2027**.
+- [x] **Chave Anthropic + piloto juiz** — Opus julgou 20 pares; resultados em `piloto_juiz_opus.jsonl`.
+- [ ] **Golden — revisão humana do piloto** — **próximo imediato** (Claude Code / equipe).
+- [ ] **Golden — fechar ~100** — até **08/01/2027**, após validar o fluxo no piloto.
+- [ ] **Dashboard de curadoria** — tela na UI para registrar veredictos (depois da revisão do piloto).
 - [ ] **Executor de experimentos** — com salvamento parcial e retomada.
-- [ ] **Chave Anthropic** — para o juiz Claude Opus 4.5.
 - [ ] **Alinhar Sabiá 3 vs `sabia-4`** — pendência documentada; não corrigir agora.
 
 Os desenhos saem de `python3 scripts/gerar_diagramas.py`. Muda o texto no script, não no SVG.
@@ -450,7 +455,7 @@ No dia **19/12** o marco é o **assistente RAG ao vivo** (busca + geração + UI
 - [ ] **Qwen3-Embedding** — incluir entre os embeddings do estágio 1 ([seção 8](#-8-o-que-a-literatura-muda-no-nosso-plano)).
 - [~] **Modelos e versões** — fixados no YAML/UI: `qwen3:14b`, `gemma2:9b`, `sabia-4`, `gpt-5.2`; juiz `claude-opus-4-5`.
 - [ ] **Sabiá 3 vs Sabiá 4** — proposta cita 3; código usa `sabia-4`. Confirmar na Maritaca e alinhar docs/código.
-- [x] **Juiz** — Claude Opus 4.5 (`claude-opus-4-5`); falta chave no `.env`.
+- [x] **Juiz** — Claude Opus 4.5 (`claude-opus-4-5`) com `ANTHROPIC_API_KEY` local; piloto 20 concluído.
 - [ ] **Especialistas** — se haverá validação externa (plus) e quem seriam.
 - [ ] **Relatório** — formato: ensaio ou artigo.
 - [ ] **Corte interno** — data para enviar experimentos à GPU antes de 19/12.

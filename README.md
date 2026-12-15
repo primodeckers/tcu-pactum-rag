@@ -31,7 +31,7 @@
 ---
 
 > [!NOTE]
-> Projeto final de IA Generativa / LLMs (Prof. Marcelo Pita). **Estado em 15/12/2026:** corpus + índice BGE (**4.903**); assistente multi-modelo com **SSE**; geração testada em Qwen, **Gemma 2 9B** (smoke OK), Sabiá 4 e GPT 5.2. Golden: **153** candidatos — revisão híbrida ~**10–18 h**, meta **08/01/2027**. **19/12:** apresentar o RAG funcionando. Detalhe em [docs/PROJETO.md](docs/PROJETO.md).
+> Projeto final de IA Generativa / LLMs (Prof. Marcelo Pita). **Estado em 15/12/2026:** corpus + índice BGE (**4.903**); assistente **SSE**; geração OK (Qwen, Gemma 2, Sabiá 4, GPT 5.2). Golden: piloto juiz **Opus** em 20 pares (11 aceita / 8 rejeita / 1 dúvida) — **próximo:** revisão humana; meta ~100 em **08/01**. **19/12:** demo RAG. Detalhe em [docs/PROJETO.md](docs/PROJETO.md).
 
 ## 🎯 O problema
 
@@ -198,7 +198,7 @@ Versões fixadas em `configs/exemplo_estagio2.yaml` e no seletor do assistente (
 | ☁️ Proprietário | GPT 5.2 | `gpt-5.2` | OpenAI API | geração testada |
 | 🧬 Embeddings | BGE-M3 (ativo); E5-large candidato | — | 4090 | índice atual em BGE-M3 |
 | 🥇 Reranker | bge-reranker-v2-m3 | — | 4090 | no pipeline híbrido |
-| 👩‍⚖️ Juiz | Claude Opus 4.5 | `claude-opus-4-5` | Anthropic API | cliente pronto; **sem chave** no `.env` |
+| 👩‍⚖️ Juiz | Claude Opus 4.5 | `claude-opus-4-5` | Anthropic API | piloto 20 OK (`piloto_juiz_opus.jsonl`) |
 
 `Gemma 3 27B` foi removido do seletor, YAML, docs e Ollama (VRAM demais para a demo).
 
@@ -270,11 +270,12 @@ gantt
 - [x] Equipe definida
 - [x] Proposta de projeto redigida
 - [x] Coleta e corpus (4.903 acórdãos; índice BGE-M3)
-- [~] Golden Dataset (153 candidatos; revisão híbrida ~10–18 h; fechar ~100 até **08/01/2027**)
+- [~] Golden Dataset (153 candidatos; piloto Opus 20 feito; **revisão humana do piloto agora**; ~100 até **08/01**)
 - [x] Pipeline RAG mapeado em 3 momentos (ingestão → indexação → consulta online)
-- [x] Assistente (FastAPI + React; SSE; timeout 180s; `keep_alive` Ollama)
-- [ ] Experimentos (estágios 1 e 2; smoke Gemma 2 9B ✅ 15/12)
-- [x] Segredos fora do Git (`.gitignore` bloqueia `.env`, chaves e credenciais)
+- [x] Assistente (FastAPI + React; SSE; timeout 180s; Maritaca sem stream nativo)
+- [x] Juiz Opus via API (chave local) + script `scripts/piloto_juiz_golden.py`
+- [ ] Experimentos (estágios 1 e 2)
+- [x] Segredos fora do Git (`.gitignore` bloqueia `.env`)
 - [ ] Apresentação do RAG funcionando (**19/12/2026**, sábado)
 - [ ] Relatório final, Golden revisado e publicação (**08/01/2027**)
 

@@ -39,8 +39,8 @@ Corpus aberto do próprio TCU (acórdãos de 2021 a 2026, licitações e contrat
 ## Evidence on Hand
 
 - Corpus real (**4.903** acórdãos) e índice BGE-M3 em `data/indices/` (fora do Git).
-- Golden: **153** candidatos; fechar ~**100** com fluxo híbrido (juiz automático + revisão dos duvidosos e amostra; ~10–18 h). Meta Golden + relatório: **08/01/2027**. Apresentação (**19/12/2026**): RAG funcionando — Golden completo não bloqueia a demo.
-- Geração testada: Qwen 3 14B (Ollama + streaming), Gemma 2 9B (Ollama, smoke 15/12 ~58 tok/s), Sabiá 4 (Maritaca; às vezes lenta/fila), GPT 5.2 (OpenAI). Opus juiz sem chave Anthropic.
+- Golden: **153** candidatos; piloto Opus (**20** pares em `data/golden/piloto_juiz_opus.jsonl`: 11/8/1). **Agora:** revisão humana (Claude Code) → depois escalar a ~100 até **08/01/2027**. Demo **19/12:** RAG ao vivo.
+- Geração testada: Qwen 3 14B, Gemma 2 9B (~58 tok/s), Sabiá 4 (Maritaca sem stream nativo; às vezes lenta), GPT 5.2. Juiz Opus com `ANTHROPIC_API_KEY` local (Claude Max ≠ API).
 - Pipeline em três momentos: ingestão offline, indexação offline (BGE-M3/Qdrant), consulta online (híbrida + SSE + UI).
 - Ollama local: `keep_alive=30m` entre consultas.
 - Exemplo já gerado (Qwen): atestado de capacidade técnica acima de 50% (Acórdãos 1621/2021, 1378/2023 e 534/2026-Plenário).

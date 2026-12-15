@@ -258,7 +258,9 @@ Cantos quase retos no aparato de papel (2–3u em pergunta, botão, trecho, filt
 ### Estado da UI (14/12/2026)
 - Mancha de pergaminho + fios + abas de lei embarcados; markdown (negrito/itálico) na resposta.
 - Corpus demo: 4.903 acórdãos (BGE); seletor alinhado a `configs/exemplo_estagio2.yaml` (`qwen3:14b`, `gemma2:9b`, …).
-- Streaming ponta a ponta; trechos e tokens sincronizados no primeiro pedaço. Direção: este arquivo + `.impeccable/design.json`. Marcos: demo RAG **19/12**; Golden revisado **08/01** (`README.md` / `docs/PROJETO.md`).
+- Streaming ponta a ponta; trechos e tokens sincronizados no primeiro pedaço.
+- Curadoria Golden: resultados do piloto Opus em `data/golden/`; UI de dashboard de revisão **ainda não** — prioridade atual é revisão humana do piloto.
+- Direção: este arquivo + `.impeccable/design.json`. Marcos: demo RAG **19/12**; Golden ~100 **08/01**.
 
 ## Do's and Don'ts
 
