@@ -22,7 +22,7 @@
 > **Estado em 14/12/2026**
 > - **Fase 1** — pronta: **4.903** acórdãos no recorte, indexados com **BGE-M3** (Voto + Acórdão).
 > - **Fase 2** — **153** candidatos em `data/golden/candidatos_v0.jsonl`; fechar ~**100** pares com **fluxo híbrido** (juiz automático + revisão manual dos duvidosos e amostra) — estimativa **~10–18 h** humanas; meta de entrega do Golden: **08/01/2027**.
-> - **Geração** — Qwen 3 14B, Sabiá 4 e GPT 5.2 com geração testada; Gemma 2 9B (`gemma2:9b`, `num_ctx=8192`) baixado e no seletor/YAML, **ainda sem smoke de geração**; Claude Opus 4.5 juiz no YAML, **sem chave** Anthropic no `.env`.
+> - **Geração** — Qwen 3 14B, Gemma 2 9B (`gemma2:9b`, `num_ctx=8192`), Sabiá 4 e GPT 5.2 com geração testada (smoke Gemma 2 em **15/12**: SSE+RAG ~7 s, ~58 tok/s, 10 trechos). Claude Opus 4.5 juiz no YAML, **sem chave** Anthropic no `.env`.
 > - **Assistente** — `POST /api/perguntar` em **SSE**; rodapé com tokens ao vivo; trechos sincronizados com o 1º token; timeout **180s**; `keep_alive=30m`. `Gemma 3 27B` removido.
 > - **Pipeline RAG (3 momentos)** — (1) ingestão offline → corpus; (2) indexação offline → chunks + Qdrant/BGE-M3; (3) consulta online → híbrida + rerank → LLM SSE → UI.
 > - **Plano de datas** — **19/12/2026 (sábado):** apresentação com o RAG funcionando; **08/01/2027:** Golden revisado (~100) + relatório e GitHub.
@@ -219,7 +219,7 @@ Cada etapa precisa ser intercambiável por configuração.
   | Categoria | Modelo | Tag | Onde roda | Situação |
   |---|---|---|---|---|
   | 🏠 Aberto | Qwen 3 14B | `qwen3:14b` | Ollama / 4090 | ✅ geração + streaming |
-  | 🏠 Leve | Gemma 2 9B | `gemma2:9b` (`num_ctx=8192`) | Ollama / 4090 | 🟡 plugado; **geração pendente** |
+  | 🏠 Leve | Gemma 2 9B | `gemma2:9b` (`num_ctx=8192`) | Ollama / 4090 | ✅ smoke 15/12 (~58 tok/s) |
   | ☁️ PT-BR | Sabiá 4 | `sabia-4` | Maritaca | ✅ geração testada |
   | ☁️ Proprietário | GPT 5.2 | `gpt-5.2` | OpenAI | ✅ geração testada |
   | 🧬 Embeddings | BGE-M3 (ativo); E5 / Qwen3-Embedding candidatos | — | 4090 | índice atual = BGE |
@@ -340,8 +340,8 @@ tcu-pactum-rag/
 
 **Ainda faltam:**
 
-- [ ] **Golden Dataset (Fase 2)** — revisão híbrida (~10–18 h); fechar ~100 até **08/01/2027**.
-- [ ] **Smoke Gemma 2 9B** — uma consulta real de geração (já está no seletor/YAML/`dist`).
+- [x] **Smoke Gemma 2 9B** — 15/12: cliente + `/api/perguntar` SSE; ~7 s, 301 tok out, ~58 tok/s, 10 trechos.
+- [ ] **Golden Dataset (Fase 2)** — **próximo:** revisão híbrida (~10–18 h); fechar ~100 até **08/01/2027**.
 - [ ] **Executor de experimentos** — com salvamento parcial e retomada.
 - [ ] **Chave Anthropic** — para o juiz Claude Opus 4.5.
 - [ ] **Alinhar Sabiá 3 vs `sabia-4`** — pendência documentada; não corrigir agora.

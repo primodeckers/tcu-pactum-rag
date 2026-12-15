@@ -31,7 +31,7 @@
 ---
 
 > [!NOTE]
-> Projeto final de IA Generativa / LLMs (Prof. Marcelo Pita). **Estado em 14/12/2026:** corpus + índice BGE (**4.903**); assistente multi-modelo com **SSE** e rodapé ao vivo; `gemma2:9b` no seletor (sem smoke de geração); Golden com **153** candidatos — revisão híbrida (juiz + amostra) ~**10–18 h**, meta **08/01/2027**. **19/12:** apresentar o RAG funcionando. Detalhe em [docs/PROJETO.md](docs/PROJETO.md).
+> Projeto final de IA Generativa / LLMs (Prof. Marcelo Pita). **Estado em 15/12/2026:** corpus + índice BGE (**4.903**); assistente multi-modelo com **SSE**; geração testada em Qwen, **Gemma 2 9B** (smoke OK), Sabiá 4 e GPT 5.2. Golden: **153** candidatos — revisão híbrida ~**10–18 h**, meta **08/01/2027**. **19/12:** apresentar o RAG funcionando. Detalhe em [docs/PROJETO.md](docs/PROJETO.md).
 
 ## 🎯 O problema
 
@@ -193,7 +193,7 @@ Versões fixadas em `configs/exemplo_estagio2.yaml` e no seletor do assistente (
 | Categoria | Modelo | Tag / id | Onde roda | Situação (14/12) |
 |---|---|---|---|---|
 | 🏠 Aberto | Qwen 3 14B | `qwen3:14b` | Ollama (4090) | geração + streaming testados |
-| 🏠 Leve | Gemma 2 9B | `gemma2:9b` (`num_ctx=8192`) | Ollama (4090) | baixado / UI / YAML; **geração ainda não rodada** |
+| 🏠 Leve | Gemma 2 9B | `gemma2:9b` (`num_ctx=8192`) | Ollama (4090) | smoke 15/12 OK (~58 tok/s no RAG) |
 | ☁️ PT-BR | Sabiá 4 | `sabia-4` | Maritaca API | geração testada |
 | ☁️ Proprietário | GPT 5.2 | `gpt-5.2` | OpenAI API | geração testada |
 | 🧬 Embeddings | BGE-M3 (ativo); E5-large candidato | — | 4090 | índice atual em BGE-M3 |
@@ -273,7 +273,7 @@ gantt
 - [~] Golden Dataset (153 candidatos; revisão híbrida ~10–18 h; fechar ~100 até **08/01/2027**)
 - [x] Pipeline RAG mapeado em 3 momentos (ingestão → indexação → consulta online)
 - [x] Assistente (FastAPI + React; SSE; timeout 180s; `keep_alive` Ollama)
-- [ ] Experimentos (estágios 1 e 2; falta smoke Gemma 2 9B)
+- [ ] Experimentos (estágios 1 e 2; smoke Gemma 2 9B ✅ 15/12)
 - [x] Segredos fora do Git (`.gitignore` bloqueia `.env`, chaves e credenciais)
 - [ ] Apresentação do RAG funcionando (**19/12/2026**, sábado)
 - [ ] Relatório final, Golden revisado e publicação (**08/01/2027**)

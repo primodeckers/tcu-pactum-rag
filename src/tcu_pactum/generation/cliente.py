@@ -243,6 +243,8 @@ class ChatCompletionsGerador:
             self.campo_limite = "max_completion_tokens"
         else:
             self.campo_limite = "max_tokens"
+        # Maritaca: o stream SSE demora/engole o TTFB; volta ao caminho sem stream.
+        self._stream_nativo = "maritaca.ai" not in self.base_url
 
     def _corpo_chat(self, mensagens: list[dict[str, str]], *, stream: bool, formato_json: bool) -> dict:
         corpo: dict = {
@@ -258,8 +260,8 @@ class ChatCompletionsGerador:
             corpo["temperature"] = self.temperatura
         if formato_json:
             corpo["response_format"] = {"type": "json_object"}
-        if stream:
-            # usage no último chunk (OpenAI); Maritaca pode ignorar sem quebrar.
+        if stream and self._stream_nativo:
+            # usage no último chunk (OpenAI); Maritaca não usa este caminho.
             corpo["stream_options"] = {"include_usage": True}
         return corpo
 
@@ -289,6 +291,18 @@ class ChatCompletionsGerador:
     def gerar_stream(
         self, mensagens: list[dict[str, str]], formato_json: bool = False
     ) -> Iterator[PedacoGerado]:
+        # Maritaca: stream nativo demora dezenas de segundos no 1º byte; usa `gerar`.
+        if not self._stream_nativo:
+            gerada = self.gerar(mensagens, formato_json=formato_json)
+            yield PedacoGerado(delta=gerada.texto)
+            yield PedacoGerado(
+                pronto=True,
+                tokens_entrada=gerada.tokens_entrada,
+                tokens_saida=gerada.tokens_saida,
+                latencia_s=gerada.latencia_s,
+            )
+            return
+
         inicio = time.perf_counter()
         texto = ""
         tokens_in = tokens_out = 0
