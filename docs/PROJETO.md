@@ -228,7 +228,7 @@ Cada etapa precisa ser intercambiável por configuração.
   | 🥇 Reranker | bge-reranker-v2-m3 | — | 4090 | no pipeline |
   | 👩‍⚖️ Juiz | Claude Opus 4.5 | `claude-opus-4-5` | Anthropic API | ✅ chave local; piloto 20 OK |
 
-  > `Gemma 3 27B` entrou e saiu nesta sessão (VRAM); não está mais no seletor nem no Ollama.
+  > `Gemma 3 27B` saiu do seletor/Ollama (VRAM). Opus **não** é gerador na UI — só juiz no YAML/scripts.
   > Pendência: proposta/plano falam em **Sabiá 3**; código usa **`sabia-4`**. Registrar e alinhar depois.
 - [x] **Assistente de consulta** — React (`web/`) + FastAPI (`assistente/`). Seletor de modelo, filtros de lei/colegiado/período, markdown na resposta.
   - **Streaming SSE** ponta a ponta: `cliente.py` (`gerar_stream` Ollama NDJSON + Chat Completions), `servico.responder_stream`, `/api/perguntar` em `text/event-stream`, `web/src/api.ts` com `ReadableStream`, `App.tsx` renderiza deltas e atualiza o rodapé (tokens/tempos) ao vivo.

@@ -27,12 +27,12 @@ const SUGESTOES = [
   'A Lei 14.133 mudou o entendimento sobre o reequilíbrio econômico-financeiro dos contratos?',
 ]
 
+// Opus fica só como juiz (YAML/avaliação), não como gerador da consulta.
 const MODELOS: { provedor: Provedor; modelo: string; rotulo: string }[] = [
   { provedor: 'ollama', modelo: 'qwen3:14b', rotulo: 'Qwen' },
   { provedor: 'ollama', modelo: 'gemma2:9b', rotulo: 'Gemma 2' },
   { provedor: 'maritaca', modelo: 'sabia-4', rotulo: 'Sabiá 4' },
   { provedor: 'openai', modelo: 'gpt-5.2', rotulo: 'GPT 5.2' },
-  { provedor: 'anthropic', modelo: 'claude-opus-4-5', rotulo: 'Opus' },
 ]
 
 type Estado =

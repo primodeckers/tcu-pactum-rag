@@ -251,7 +251,7 @@ Cantos quase retos no aparato de papel (2–3u em pergunta, botão, trecho, filt
 - SVG absoluto; traço ~1.6u (2.6u quando aceso); não-ativos a 25% opacidade; desenho animado `desenhar` 520ms após a entrada dos trechos. Ausentes no breakpoint estreito.
 
 ### Seletor de modelo (divisória)
-- Mesmo aparato de filtro (popover `divisoria-modelo`): opções só com rótulo curto (Qwen, Gemma 2, Sabiá 4, GPT 5.2, Opus) — sem nome de provedor no rótulo. Sem Gemma 3.
+- Mesmo aparato de filtro (popover `divisoria-modelo`): opções só com rótulo curto (Qwen, Gemma 2, Sabiá 4, GPT 5.2) — sem nome de provedor no rótulo. Sem Gemma 3; Opus fora do seletor (só juiz).
 - O rodapé de métricas ecoa o **provedor·modelo efetivos** e, com o **stream SSE**, atualiza **tokens e tempos ao vivo** (`progresso`) até o `final`.
 - Durante a consulta: spinner no CONSULTAR (óxido, giro lento; timeout **180s**, reseta em erro); skeleton no painel de trechos **até** o primeiro token; aí trechos e texto da resposta pintam juntos (sincronização API + buffer na UI).
 

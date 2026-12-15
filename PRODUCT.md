@@ -30,7 +30,7 @@ Corpus aberto do próprio TCU (acórdãos de 2021 a 2026, licitações e contrat
 
 - API: `POST /api/perguntar` com pergunta, filtros opcionais e `provedor`/`modelo`; responde em **Server-Sent Events** (`inicio` → `trechos`+`delta`*`progresso`* → `final`|`erro`). O evento final traz resposta, abstenção, citações ("no contexto"), trechos, filtros, **provedor/modelo efetivos**, tokens e tempos. Trechos só aparecem **junto com o primeiro token**. `GET /api/saude` diz se o índice terminou de carregar.
 - UI consome o stream (`ReadableStream`): texto e rodapé (tokens/tempos) atualizam ao vivo; timeout **180s** com abort e spinner que reseta em erro.
-- Seletor: Qwen (`qwen3:14b`), Gemma 2 (`gemma2:9b`, `num_ctx=8192`), Sabiá 4 (`sabia-4`), GPT 5.2 (`gpt-5.2`), Opus (`claude-opus-4-5`). `Gemma 3 27B` removido. Chaves só no `.env` local (bloqueado no `.gitignore`).
+- Seletor (geradores): Qwen (`qwen3:14b`), Gemma 2 (`gemma2:9b`, `num_ctx=8192`), Sabiá 4 (`sabia-4`), GPT 5.2 (`gpt-5.2`). Opus **não** está no seletor — só juiz (API). `Gemma 3 27B` removido. Chaves no `.env` local.
 - Filtros: período da sessão, colegiado (Plenário, Primeira Câmara, Segunda Câmara), regime legal (8.666, 14.133, ambos). Os filtros também saem do texto da pergunta.
 - Só Voto e Acórdão estão indexados; o Relatório traz alegações das partes, não o entendimento do Tribunal.
 - A resposta pode citar acórdão que a busca não trouxe; a tela precisa marcar isso.
