@@ -13,17 +13,10 @@ from tcu_pactum.chunking import chunk_estrutural, chunk_fixo, chunk_semantico
 from tcu_pactum.config import ExperimentoConfig, carregar
 from tcu_pactum.corpus import gravar_jsonl, ler_jsonl
 from tcu_pactum.embeddings import EmbedderST
+from tcu_pactum.pipeline import colecao, diretorio_indice
 from tcu_pactum.schema import Acordao, Chunk
 
 RAIZ = Path(__file__).parents[1]
-
-
-def diretorio_indice(cfg: ExperimentoConfig) -> Path:
-    return RAIZ / "data" / "indices" / cfg.nome
-
-
-def colecao(cfg: ExperimentoConfig) -> str:
-    return (cfg.recuperacao.embedding or "bm25").replace("/", "__")
 
 
 def gerar_chunks(cfg: ExperimentoConfig, embedder: EmbedderST | None) -> list[Chunk]:
@@ -49,7 +42,7 @@ def main() -> None:
     args = parser.parse_args()
 
     cfg = carregar(args.config)
-    destino = diretorio_indice(cfg)
+    destino = diretorio_indice(cfg, RAIZ)
     embedder = None
     if cfg.recuperacao.embedding:
         embedder = EmbedderST(cfg.recuperacao.embedding, dispositivo="cuda", lote=64, fp16=True)

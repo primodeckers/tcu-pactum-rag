@@ -31,7 +31,7 @@
 ---
 
 > [!NOTE]
-> Projeto final de IA Generativa / LLMs (Prof. Marcelo Pita). O código está em `src/tcu_pactum/` e os testes rodam com acórdão inventado. O que falta está em [docs/PROJETO.md](docs/PROJETO.md).
+> Projeto final de IA Generativa / LLMs (Prof. Marcelo Pita). **Estado em 14/12/2026:** corpus + índice BGE (**4.903**); assistente multi-modelo com **SSE** e rodapé ao vivo; `gemma2:9b` no seletor (sem smoke de geração); Golden com **153** candidatos — revisão híbrida (juiz + amostra) ~**10–18 h**, meta **08/01/2027**. **19/12:** apresentar o RAG funcionando. Detalhe em [docs/PROJETO.md](docs/PROJETO.md).
 
 ## 🎯 O problema
 
@@ -96,14 +96,12 @@ Tudo parte de dados públicos, em CSV, do Portal de Dados Abertos do TCU (seçã
 
 **Recorte:** licitações e contratos, de 2021 a 2026, com prioridade para decisões de mérito do Plenário e das Câmaras. O período cobre a transição da Lei 8.666 para a Lei 14.133; cada acórdão será marcado com o regime legal que aplica.
 
-| Componente | Volume estimado |
-|---|---|
-| Acórdãos do recorte | 3.000 a 5.000 documentos |
-| Enunciados da Jurisprudência Selecionada | 1.000 a 2.000 |
-| Texto total | ≈ 40 a 80 milhões de tokens |
-| Chunks indexados | ≈ 100 mil a 300 mil |
-
-Os volumes são estimativas e serão confirmados na coleta.
+| Componente | Estimativa | Confirmado (14/12/2026) |
+|---|---|---|
+| Acórdãos do recorte | 3.000 a 5.000 | **4.903** indexados (BGE-M3, Voto + Acórdão) |
+| Enunciados da Jurisprudência Selecionada | 1.000 a 2.000 | base dos 153 candidatos Golden |
+| Texto total | ≈ 40 a 80 milhões de tokens | a medir no relatório |
+| Chunks indexados | ≈ 100 mil a 300 mil | índice em `data/indices/` (fora do Git) |
 
 ### 2️⃣ Golden Dataset
 
@@ -190,22 +188,32 @@ flowchart TD
 
 ## 🤖 Modelos
 
-| Categoria | Candidatos | Onde roda |
-|---|---|---|
-| 🏠 LLMs abertos | Llama, Qwen e Gemma, de 7B a 14B (4 ou 8 bits), e um modelo de 27B a 32B em 4 bits como teto local | GPU local, via Ollama ou vLLM |
-| ☁️ LLMs proprietários | Um ou dois modelos de ponta (GPT, Claude ou Gemini) e o Sabiá | API |
-| 🧬 Embeddings | BGE-M3, multilingual-E5-large | GPU local |
-| 🥇 Reranker | bge-reranker-v2-m3 | GPU local |
-| 👩‍⚖️ Juiz (LLM-as-a-Judge) | Modelo de maior porte, diferente dos avaliados, com uma amostra das notas conferida pela equipe | API |
+Versões fixadas em `configs/exemplo_estagio2.yaml` e no seletor do assistente (`web/`):
 
-As versões exatas serão fixadas no início dos experimentos. Orquestração prevista com LangChain ou LlamaIndex, e RAGAS como apoio às métricas.
+| Categoria | Modelo | Tag / id | Onde roda | Situação (14/12) |
+|---|---|---|---|---|
+| 🏠 Aberto | Qwen 3 14B | `qwen3:14b` | Ollama (4090) | geração + streaming testados |
+| 🏠 Leve | Gemma 2 9B | `gemma2:9b` (`num_ctx=8192`) | Ollama (4090) | baixado / UI / YAML; **geração ainda não rodada** |
+| ☁️ PT-BR | Sabiá 4 | `sabia-4` | Maritaca API | geração testada |
+| ☁️ Proprietário | GPT 5.2 | `gpt-5.2` | OpenAI API | geração testada |
+| 🧬 Embeddings | BGE-M3 (ativo); E5-large candidato | — | 4090 | índice atual em BGE-M3 |
+| 🥇 Reranker | bge-reranker-v2-m3 | — | 4090 | no pipeline híbrido |
+| 👩‍⚖️ Juiz | Claude Opus 4.5 | `claude-opus-4-5` | Anthropic API | cliente pronto; **sem chave** no `.env` |
+
+`Gemma 3 27B` foi removido do seletor, YAML, docs e Ollama (VRAM demais para a demo).
+
+> [!WARNING]
+> **Pendência (não corrigir às pressas):** o plano/proposta cita **Sabiá 3** na Maritaca; o código e o seletor usam **`sabia-4`**. Revisar o nome canônico na plataforma e alinhar código + docs depois.
+
+Orquestração: código próprio (sem LangChain/LlamaIndex). RAGAS como apoio às métricas de geração.
 
 ## 🖥 Infraestrutura
 
 Toda a parte local roda em uma única estação com **NVIDIA RTX 4090 de 24 GB de VRAM**: embeddings, reranking e inferência dos LLMs abertos. É um equipamento de consumo, ao alcance do orçamento de um órgão público, e por isso define o cenário de soberania de dados do estudo.
 
-- **Capacidade:** modelos de 7B a 14B cabem com folga; modelos de 27B a 32B cabem em 4 bits.
-- **Comparabilidade:** a janela de contexto é configurada de forma explícita e igual para todos os modelos locais.
+- **Capacidade:** Qwen 3 14B com folga; Gemma 2 9B como leve (`num_ctx=8192`) para caber na 4090.
+- **Ollama:** `keep_alive=30m` no cliente local, para não descarregar o modelo entre consultas.
+- **Comparabilidade:** a janela de contexto é configurada de forma explícita (`num_ctx` no YAML / por tag).
 - **Execução:** rodadas em lote, por script, com salvamento de resultados parciais.
 - **Contingência:** GPU equivalente alugada em nuvem, se a estação ficar indisponível.
 
@@ -261,13 +269,14 @@ gantt
 
 - [x] Equipe definida
 - [x] Proposta de projeto redigida
-- [ ] Coleta e corpus
-- [ ] Golden Dataset
-- [ ] Pipeline RAG
-- [ ] Assistente de consulta
-- [ ] Experimentos (estágios 1 e 2)
-- [ ] Apresentação
-- [ ] Relatório final e publicação do dataset
+- [x] Coleta e corpus (4.903 acórdãos; índice BGE-M3)
+- [~] Golden Dataset (153 candidatos; revisão híbrida ~10–18 h; fechar ~100 até **08/01/2027**)
+- [x] Pipeline RAG mapeado em 3 momentos (ingestão → indexação → consulta online)
+- [x] Assistente (FastAPI + React; SSE; timeout 180s; `keep_alive` Ollama)
+- [ ] Experimentos (estágios 1 e 2; falta smoke Gemma 2 9B)
+- [x] Segredos fora do Git (`.gitignore` bloqueia `.env`, chaves e credenciais)
+- [ ] Apresentação do RAG funcionando (**19/12/2026**, sábado)
+- [ ] Relatório final, Golden revisado e publicação (**08/01/2027**)
 
 ## 📁 Documentos
 

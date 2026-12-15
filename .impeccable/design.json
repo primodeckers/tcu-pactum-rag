@@ -1,0 +1,326 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T23:59:56Z",
+  "title": "Design System: TCU-Pactum",
+  "extensions": {
+    "colorMeta": {
+      "pagina": {
+        "role": "neutral",
+        "displayName": "Página de divisória",
+        "canonical": "#f6f4e8",
+        "tonalRamp": ["#2a2820", "#4a473c", "#6d6a5c", "#9a9686", "#c4c0b0", "#e0ddd0", "#f6f4e8", "#fbfaf5"]
+      },
+      "mesa": {
+        "role": "neutral",
+        "displayName": "Mesa",
+        "canonical": "#fbfaf3",
+        "tonalRamp": ["#2c2a24", "#4e4b42", "#726f63", "#a09c90", "#c8c4b6", "#e8e5d8", "#f5f3e8", "#fbfaf3"]
+      },
+      "tinta": {
+        "role": "neutral",
+        "displayName": "Tinta",
+        "canonical": "#13120f",
+        "tonalRamp": ["#13120f", "#2a2824", "#4f4d47", "#6d6c62", "#9a9890", "#c8c6be", "#e8e6de", "#f6f4e8"]
+      },
+      "tinta-suave": {
+        "role": "neutral",
+        "displayName": "Tinta suave",
+        "canonical": "#4f4d47",
+        "tonalRamp": ["#1a1916", "#2f2d28", "#4f4d47", "#6d6c62", "#8f8d84", "#b5b3aa", "#d9d7ce", "#f0eee6"]
+      },
+      "contorno": {
+        "role": "neutral",
+        "displayName": "Contorno",
+        "canonical": "#2a2824",
+        "tonalRamp": ["#13120f", "#2a2824", "#45423c", "#6d6c62", "#95938a", "#bdbbb2", "#e0ded6", "#f6f4e8"]
+      },
+      "contorno-claro": {
+        "role": "neutral",
+        "displayName": "Contorno claro",
+        "canonical": "#6d6c62",
+        "tonalRamp": ["#2a2824", "#45423c", "#6d6c62", "#8a887e", "#a8a69c", "#c6c4ba", "#e2e0d8", "#f6f4e8"]
+      },
+      "cromo": {
+        "role": "primary",
+        "displayName": "Cromo",
+        "canonical": "#f8c833",
+        "tonalRamp": ["#3d3008", "#6b5410", "#9a7a18", "#c9a020", "#f8c833", "#f5bd1c", "#f1dc95", "#fbf3d0"]
+      },
+      "oxido": {
+        "role": "secondary",
+        "displayName": "Óxido",
+        "canonical": "#ee6825",
+        "tonalRamp": ["#3d1808", "#6b2c10", "#9a4018", "#c95420", "#ee6825", "#f08a52", "#f5b38a", "#fadcc8"]
+      },
+      "grama": {
+        "role": "secondary",
+        "displayName": "Grama",
+        "canonical": "#559449",
+        "tonalRamp": ["#152612", "#284520", "#3b6430", "#48803c", "#559449", "#74ad6a", "#a3c99c", "#d4e8d0"]
+      },
+      "marca-texto": {
+        "role": "tertiary",
+        "displayName": "Marca-texto",
+        "canonical": "#f8dc6b",
+        "tonalRamp": ["#3d3510", "#6b5c1c", "#9a8428", "#c9ac48", "#f8dc6b", "#fae690", "#fcf0b8", "#fef8e0"]
+      },
+      "errata": {
+        "role": "tertiary",
+        "displayName": "Errata",
+        "canonical": "#a3281d",
+        "tonalRamp": ["#2a0a08", "#4a1210", "#6e1a14", "#8a2218", "#a3281d", "#c45a50", "#e09a94", "#f5d4d0"]
+      },
+      "pergunta-fundo": {
+        "role": "neutral",
+        "displayName": "Fundo da pergunta",
+        "canonical": "#f8f7ea",
+        "tonalRamp": ["#2a2820", "#4a473c", "#6d6a5c", "#9a9686", "#c4c0b0", "#e0ddd0", "#f0eee0", "#f8f7ea"]
+      },
+      "consultar-borda": {
+        "role": "primary",
+        "displayName": "Borda CONSULTAR",
+        "canonical": "#a88b2d",
+        "tonalRamp": ["#2a2208", "#4a3c10", "#6b5618", "#8a7024", "#a88b2d", "#c4a84a", "#e0d08a", "#f5ecd0"]
+      },
+      "consultar-hover": {
+        "role": "primary",
+        "displayName": "CONSULTAR hover",
+        "canonical": "#f5bd1c",
+        "tonalRamp": ["#3d3008", "#6b5410", "#9a7a14", "#c9a018", "#f5bd1c", "#f8c833", "#f1dc95", "#fbf3d0"]
+      },
+      "consultar-desabilitado": {
+        "role": "primary",
+        "displayName": "CONSULTAR desabilitado",
+        "canonical": "#f1dc95",
+        "tonalRamp": ["#3d3510", "#6b5c1c", "#9a8428", "#c9ac48", "#e0c870", "#f1dc95", "#f8eab8", "#fcf6e0"]
+      },
+      "leitura-pergaminho": {
+        "role": "neutral",
+        "displayName": "Leitura no pergaminho",
+        "canonical": "#2a2118",
+        "tonalRamp": ["#1c1610", "#2a2118", "#3a2f22", "#5a4a38", "#8a7860", "#b5a484", "#d4c8b0", "#f0e8d8"]
+      },
+      "titulo-pergaminho": {
+        "role": "neutral",
+        "displayName": "Título no pergaminho",
+        "canonical": "#1c1610",
+        "tonalRamp": ["#13120f", "#1c1610", "#2a2118", "#3a2f22", "#5a4a38", "#8a7860", "#b5a484", "#e8dcc8"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Marca", "purpose": "Título de produto TCU-PACTUM no cabeçalho." },
+      "headline": { "displayName": "Título RESPOSTA", "purpose": "Headline Song Myung sobre a mancha de pergaminho." },
+      "title": { "displayName": "Aba / divisória", "purpose": "Rótulos verticais das abas e títulos de popover." },
+      "body": { "displayName": "Leitura", "purpose": "Corpo da resposta em Prociono na folha." },
+      "body-ui": { "displayName": "Afirmação", "purpose": "Parágrafos clicáveis com cor de remissão." },
+      "label": { "displayName": "Rótulo", "purpose": "Filtros, aviso, métricas, CONSULTAR, lombada — caixa alta condensada." },
+      "mono": { "displayName": "Ficha", "purpose": "Identificador do acórdão no cartão de trecho." }
+    },
+    "shadows": [
+      {
+        "name": "folha",
+        "value": "calc(2 * var(--u)) 0 calc(4 * var(--u)) rgb(40 36 30 / 0.12)",
+        "purpose": "Sombra lateral da divisória sobre a mesa."
+      },
+      {
+        "name": "furo",
+        "value": "inset calc(2.5 * var(--u)) calc(3 * var(--u)) calc(4 * var(--u)) rgb(0 0 0 / 0.42), 0 0 0 calc(1 * var(--u)) rgb(150 142 130 / 0.45), calc(-2 * var(--u)) calc(-2 * var(--u)) calc(4 * var(--u)) calc(2 * var(--u)) rgb(120 110 95 / 0.12)",
+        "purpose": "Escavação dos furos do fichário."
+      },
+      {
+        "name": "divisoria",
+        "value": "inset 0 6px 0 var(--filete, var(--cromo)), 0 6px 18px rgb(40 36 30 / 0.18)",
+        "purpose": "Popover de filtro com filete de aba."
+      },
+      {
+        "name": "trecho-ativo",
+        "value": "0 calc(6 * var(--u)) calc(16 * var(--u)) color-mix(in srgb, var(--cor) 22%, transparent)",
+        "purpose": "Elevação do trecho quando o fio correspondente acende."
+      },
+      {
+        "name": "errata",
+        "value": "0 calc(3 * var(--u)) calc(10 * var(--u)) rgb(40 36 30 / 0.18)",
+        "purpose": "Bilhete de errata solto sobre o pergaminho."
+      },
+      {
+        "name": "aba",
+        "value": "calc(3 * var(--u)) 0 calc(2 * var(--u)) rgb(40 20 5 / 0.3)",
+        "purpose": "Saliência das abas de lei na borda direita."
+      },
+      {
+        "name": "pergunta-foco",
+        "value": "0 0 0 calc(3 * var(--u)) rgb(248 200 51 / 0.55)",
+        "purpose": "Anel de foco da caixa de pergunta."
+      }
+    ],
+    "motion": [
+      {
+        "name": "entrar",
+        "value": "320ms cubic-bezier(0.2, 0.7, 0.2, 1)",
+        "purpose": "Entrada em sequência dos cartões de trecho (delay por --ordem)."
+      },
+      {
+        "name": "entrar-folha",
+        "value": "260ms ease-out",
+        "purpose": "Fade-in do conteúdo sobre o pergaminho."
+      },
+      {
+        "name": "desenhar",
+        "value": "520ms cubic-bezier(0.3, 0.6, 0.2, 1)",
+        "purpose": "Traço dos fios de remissão após a entrada dos trechos."
+      },
+      {
+        "name": "estado-ui",
+        "value": "160ms ease-out",
+        "purpose": "Hover/foco de afirmações, abas e opacidade dos fios."
+      },
+      {
+        "name": "trecho-lift",
+        "value": "180ms ease-out",
+        "purpose": "Transform e sombra do trecho ativo."
+      }
+    ],
+    "breakpoints": [
+      { "name": "narrow", "value": "820px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "CONSULTAR",
+      "kind": "button",
+      "refersTo": "button-consultar",
+      "description": "Ação primária cromo na barra de pergunta.",
+      "html": "<button class=\"ds-btn-consultar\" type=\"button\">CONSULTAR <span aria-hidden=\"true\">→</span></button>",
+      "css": ".ds-btn-consultar { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 36px; min-width: 148px; padding: 0 16px; background: var(--cromo, #f8c833); color: var(--tinta, #13120f); border: 1.5px solid #a88b2d; border-radius: 3px; font-family: var(--f-rotulo, 'Sofia Sans Condensed', sans-serif); font-weight: 600; font-size: 15.5px; letter-spacing: 0.08em; cursor: pointer; transition: background 160ms ease-out, transform 160ms ease-out; } .ds-btn-consultar:hover { background: #f5bd1c; } .ds-btn-consultar:active { transform: translateY(1px); } .ds-btn-consultar:focus-visible { outline: 2px solid var(--contorno, #2a2824); outline-offset: 2px; } .ds-btn-consultar:disabled { cursor: progress; background: #f1dc95; }"
+    },
+    {
+      "name": "Filtro",
+      "kind": "button",
+      "refersTo": "button-filtro",
+      "description": "Controle ghost de período, colegiado ou lei no cabeçalho.",
+      "html": "<button class=\"ds-filtro\" type=\"button\">PERÍODO</button>",
+      "css": ".ds-filtro { padding: 4px 6px; background: none; border: 0; border-radius: 2px; font-family: var(--f-rotulo, 'Sofia Sans Condensed', sans-serif); font-weight: 600; font-size: 14.5px; letter-spacing: 0.12em; color: var(--tinta, #13120f); cursor: pointer; } .ds-filtro:hover, .ds-filtro:focus-visible { background: rgb(248 200 51 / 0.35); } .ds-filtro:focus-visible { outline: 1.5px solid var(--contorno, #2a2824); }"
+    },
+    {
+      "name": "Caixa de pergunta",
+      "kind": "input",
+      "refersTo": "input-pergunta",
+      "description": "Campo largo com CONSULTAR embutido à direita.",
+      "html": "<div class=\"ds-pergunta\"><textarea class=\"ds-pergunta-campo\" rows=\"1\" placeholder=\"Pergunte sobre licitações e contratos\"></textarea></div>",
+      "css": ".ds-pergunta { position: relative; height: 56px; border: 1.5px solid var(--contorno, #2a2824); border-radius: 3px; background: #f8f7ea; } .ds-pergunta:focus-within { box-shadow: 0 0 0 3px rgb(248 200 51 / 0.55); } .ds-pergunta-campo { width: 100%; height: 100%; padding: 13px 20px 0; background: none; border: 0; outline: none; resize: none; font-family: var(--f-texto, 'Sofia Sans', sans-serif); font-weight: 600; font-size: 20px; line-height: 26px; color: var(--tinta, #13120f); } .ds-pergunta-campo::placeholder { color: var(--tinta-suave, #4f4d47); font-weight: 500; }"
+    },
+    {
+      "name": "Cartão de trecho",
+      "kind": "card",
+      "refersTo": "card-trecho",
+      "description": "Fonte recuperada com ponto de remissão e ficha monoespaçada.",
+      "html": "<article class=\"ds-trecho\" style=\"--cor:#7f1410\"><h3 class=\"ds-trecho-titulo\"><span class=\"ds-ponto\"></span><button type=\"button\">1621/2021 – PLENÁRIO</button></h3><p class=\"ds-trecho-meta\">Voto · 23/06/2021 · Relator Exemplo</p><p class=\"ds-trecho-texto\">Trecho do acórdão que sustenta a afirmação.</p></article>",
+      "css": ".ds-trecho { position: relative; padding: 21px 32px 14px 72px; border: 1.5px solid var(--contorno-claro, #6d6c62); border-radius: 3px; background: var(--pagina, #f6f4e8); transition: transform 180ms ease-out, box-shadow 180ms ease-out; } .ds-trecho:hover, .ds-trecho:focus-within { transform: translateY(-2px); box-shadow: 0 6px 16px color-mix(in srgb, var(--cor, #7f1410) 22%, transparent); border-color: var(--cor, #7f1410); } .ds-trecho-titulo { margin: 0; font-family: var(--f-ficha, 'Martian Mono', monospace); font-weight: 400; font-size: 15.5px; line-height: 26px; } .ds-trecho-titulo button { padding: 0; background: none; border: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; } .ds-trecho-titulo button:hover { text-decoration: underline; text-underline-offset: 0.2em; } .ds-trecho-titulo button:focus-visible { outline: 1.5px solid var(--contorno, #2a2824); outline-offset: 3px; } .ds-ponto { position: absolute; left: 48px; top: 32px; width: 10px; height: 10px; border: 1.6px solid var(--cor, #7f1410); border-radius: 50%; background: var(--pagina, #f6f4e8); } .ds-trecho-meta { margin: 2px 0 0; font-family: var(--f-texto, 'Sofia Sans', sans-serif); font-size: 15.5px; line-height: 22px; font-weight: 500; } .ds-trecho-texto { margin: 16px 0 0; max-width: 440px; font-family: var(--f-texto, 'Sofia Sans', sans-serif); font-size: 18.5px; line-height: 26px; letter-spacing: -0.02em; }"
+    },
+    {
+      "name": "Aba LEI 8.666",
+      "kind": "nav",
+      "refersTo": "aba-lei-8666",
+      "description": "Aba de regime legal em óxido na borda do manual.",
+      "html": "<button class=\"ds-aba ds-aba-oxido\" type=\"button\" aria-pressed=\"true\"><span>LEI 8.666</span></button>",
+      "css": ".ds-aba { display: grid; place-items: center; width: 34px; min-height: 120px; padding: 0 0 14px; border: 1.5px solid rgb(60 40 20 / 0.75); border-left: 0; border-radius: 0 10px 10px 0; box-shadow: 3px 0 2px rgb(40 20 5 / 0.3); cursor: pointer; transition: filter 160ms ease-out; } .ds-aba-oxido { background: var(--oxido, #ee6825); } .ds-aba span { writing-mode: vertical-rl; transform: rotate(180deg); font-family: var(--f-rotulo, 'Sofia Sans Condensed', sans-serif); font-weight: 700; font-size: 19px; letter-spacing: 0.04em; color: var(--tinta, #13120f); } .ds-aba[aria-pressed='true'] span { font-weight: 800; } .ds-aba:hover { filter: brightness(1.06) saturate(1.08); } .ds-aba:focus-visible { outline: 2px solid var(--contorno, #2a2824); outline-offset: -4px; }"
+    },
+    {
+      "name": "Aba LEI 14.133",
+      "kind": "nav",
+      "refersTo": "aba-lei-14133",
+      "description": "Aba de regime legal em grama.",
+      "html": "<button class=\"ds-aba ds-aba-grama\" type=\"button\" aria-pressed=\"false\"><span>LEI 14.133</span></button>",
+      "css": ".ds-aba { display: grid; place-items: center; width: 34px; min-height: 120px; padding: 0 0 14px; border: 1.5px solid rgb(60 40 20 / 0.75); border-left: 0; border-radius: 0 10px 10px 0; box-shadow: 3px 0 2px rgb(40 20 5 / 0.3); cursor: pointer; transition: filter 160ms ease-out; } .ds-aba-grama { background: var(--grama, #559449); } .ds-aba span { writing-mode: vertical-rl; transform: rotate(180deg); font-family: var(--f-rotulo, 'Sofia Sans Condensed', sans-serif); font-weight: 700; font-size: 19px; letter-spacing: 0.04em; color: var(--tinta, #13120f); } .ds-aba:hover { filter: brightness(1.06) saturate(1.08); } .ds-aba:focus-visible { outline: 2px solid var(--contorno, #2a2824); outline-offset: -4px; }"
+    },
+    {
+      "name": "Aba TODAS",
+      "kind": "nav",
+      "refersTo": "aba-lei-todas",
+      "description": "Aba de todos os regimes em cromo.",
+      "html": "<button class=\"ds-aba ds-aba-cromo\" type=\"button\" aria-pressed=\"false\"><span>TODAS</span></button>",
+      "css": ".ds-aba { display: grid; place-items: center; width: 34px; min-height: 120px; padding: 0 0 14px; border: 1.5px solid rgb(60 40 20 / 0.75); border-left: 0; border-radius: 0 10px 10px 0; box-shadow: 3px 0 2px rgb(40 20 5 / 0.3); cursor: pointer; transition: filter 160ms ease-out; } .ds-aba-cromo { background: var(--cromo, #f8c833); } .ds-aba span { writing-mode: vertical-rl; transform: rotate(180deg); font-family: var(--f-rotulo, 'Sofia Sans Condensed', sans-serif); font-weight: 700; font-size: 19px; letter-spacing: 0.04em; color: var(--tinta, #13120f); } .ds-aba:hover { filter: brightness(1.06) saturate(1.08); } .ds-aba:focus-visible { outline: 2px solid var(--contorno, #2a2824); outline-offset: -4px; }"
+    },
+    {
+      "name": "Folha de resposta (pergaminho)",
+      "kind": "custom",
+      "refersTo": null,
+      "description": "Mancha de pergaminho suave com multiply e máscara; classes legadas .acetato*.",
+      "html": "<section class=\"ds-folha-resposta\" aria-labelledby=\"ds-titulo-resposta\"><div class=\"ds-folha-mancha\" aria-hidden=\"true\"></div><div class=\"ds-folha-texto\"><h2 id=\"ds-titulo-resposta\" class=\"ds-resposta-titulo\">RESPOSTA</h2><p class=\"ds-corpo\">A resposta aparece nesta folha, ligada por fios aos trechos.</p></div></section>",
+      "css": ".ds-folha-resposta { position: relative; width: 320px; min-height: 280px; overflow: hidden; } .ds-folha-mancha { position: absolute; inset: -6px; background: #e8dcc0; opacity: 0.88; mix-blend-mode: multiply; -webkit-mask-image: radial-gradient(ellipse 78% 76% at 50% 48%, #000 30%, transparent 100%); mask-image: radial-gradient(ellipse 78% 76% at 50% 48%, #000 30%, transparent 100%); pointer-events: none; } .ds-folha-texto { position: relative; z-index: 1; padding: 48px 48px 40px 56px; color: #2a2118; } .ds-resposta-titulo { margin: 0 0 10px; font-family: var(--f-titulo, 'Song Myung', Georgia, serif); font-weight: 400; font-size: 44px; line-height: 46px; letter-spacing: 0.02em; color: #1c1610; } .ds-corpo { margin: 0; font-family: var(--f-leitura, 'Prociono', Georgia, serif); font-size: 19px; line-height: 28px; letter-spacing: -0.01em; }"
+    },
+    {
+      "name": "Afirmação com remissão",
+      "kind": "custom",
+      "refersTo": "body-ui",
+      "description": "Parágrafo clicável na folha; acende fundo e anel na cor do trecho.",
+      "html": "<p class=\"ds-afirmacao\" style=\"--cor:#7f1410\" tabindex=\"0\" role=\"button\"><span class=\"ds-marcador\">[1]</span> É lícito exigir atestados acima de 50%.</p>",
+      "css": ".ds-afirmacao { margin: 0 0 2px; padding: 1px 0; font-family: var(--f-texto, 'Sofia Sans', sans-serif); font-weight: 700; font-size: 17.5px; line-height: 23px; letter-spacing: -0.015em; color: var(--cor, #7f1410); border-radius: 2px; outline: none; cursor: pointer; transition: background-color 160ms ease-out; } .ds-afirmacao:hover, .ds-afirmacao:focus-visible { background: color-mix(in srgb, var(--cor, #7f1410) 9%, transparent); } .ds-afirmacao:focus-visible { box-shadow: 0 0 0 1.5px var(--cor, #7f1410); } .ds-marcador { font-weight: 700; margin-right: 0.2em; }"
+    },
+    {
+      "name": "Tira ERRATA",
+      "kind": "custom",
+      "refersTo": "errata-strip",
+      "description": "Bilhete rotacionado quando a resposta cita acórdão fora do contexto.",
+      "html": "<aside class=\"ds-errata\"><strong>ERRATA</strong> A resposta cita 999/2024-Plenário, que não está entre os trechos recuperados. Confira antes de usar.</aside>",
+      "css": ".ds-errata { margin: 6px 4px 10px; padding: 10px 14px; background: #fffdf6; border: 1.5px solid var(--contorno-claro, #6d6c62); box-shadow: 0 3px 10px rgb(40 36 30 / 0.18); transform: rotate(-0.8deg); font-family: var(--f-rotulo, 'Sofia Sans Condensed', sans-serif); font-size: 17px; line-height: 22px; color: var(--tinta, #13120f); } .ds-errata strong { display: block; margin-bottom: 4px; color: var(--errata, #a3281d); font-size: 20px; letter-spacing: 0.08em; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Manual de fichário com mancha de pergaminho",
+    "overview": "A interface é um manual de software aberto numa seção: mesa clara, folha de divisória com furos de fichário, abas de lei na borda e uma resposta que mancha o papel como pergaminho suave (textura pergaminho-suave.png, multiply + máscara radial) — não um adesivo flutuante nem bolha de chat. A direção original falava em placa de acetato; o artefato que embarca troca a placa por essa mancha de pergaminho e mantém o fichário, os fios de remissão e as abas.\n\nDensidade de trabalho de desktop (quadro lógico 1280×720, unidade --u): rótulos em caixa alta condensada, leitura serifada na folha da resposta, ficha monoespaçada nos títulos de acórdão. Profundidade vem de papel, filetes, furos escavados e fios coloridos — não de cartões flutuantes genéricos. Em viewports estreitas (≤820px) a folha vira coluna, os fios somem e as abas viram faixa horizontal.",
+    "keyCharacteristics": [
+      "Mesa e página de cartão (--mesa / --pagina) como chão material, não fundo flat de app.",
+      "Resposta como mancha de pergaminho com blend multiply e borda que some no papel.",
+      "Abas de lei em óxido / grama / cromo na borda direita; fios de remissão ligam afirmações aos trechos.",
+      "Tipografia em seis famílias com papéis fixos (marca, rótulo, UI, título, leitura, ficha).",
+      "Escala espacial do comp: N * var(--u) com --u = min(100cqw/1280, 1.25px)."
+    ],
+    "rules": [
+      {
+        "name": "The One Accent Rule",
+        "body": "Cromo (#f8c833) é a única cor de ação primária na folha; óxido e grama ficam nas abas de lei, não em botões genéricos.",
+        "section": "colors"
+      },
+      {
+        "name": "The Remission Palette Rule",
+        "body": "Cada trecho/afirmação/fio usa uma cor da sequência de remissão (#7f1410, #0c1d5c, #1f4521, #8a3d08, #46297a, #0b5258, #5e3714, #6e1546, #3a4710, #1b3f60), ciclada por índice — não reutilizar cromo/óxido/grama para esses vínculos.",
+        "section": "colors"
+      },
+      {
+        "name": "The Six Voices Rule",
+        "body": "Cada família tem um papel fixo: Mohave = marca; Condensed = rótulos; Sofia Sans = UI/afirmação; Song Myung = título RESPOSTA; Prociono = leitura na folha; Martian Mono = ficha. Não promover Prociono a UI nem Mohave a corpo.",
+        "section": "typography"
+      },
+      {
+        "name": "The Comp Unit Rule",
+        "body": "Medidas de desktop são N * var(--u) derivadas do quadro 1280×720; não introduzir espaçamento Tailwind ad hoc no quadro principal.",
+        "section": "layout"
+      },
+      {
+        "name": "The Stain Not Sticker Rule",
+        "body": "A textura de resposta usa mix-blend-mode: multiply, opacidade ~0.88 e máscara radial elíptica para sumir na página — nunca caixa opaca, cantos levantados de adesivo ou sombra de card flutuante sob a mancha.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Paper Edge Rule",
+        "body": "Bordas de trabalho são 1.5u (ou 1.5px nas divisórias) em contorno/contorno-claro; não usar hairlines de 1px genéricas nem raios grandes de “card UI”.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do tratar a resposta como mancha de pergaminho no papel da divisória (multiply + máscara), ligada por fios aos trechos.",
+      "Do medir o quadro desktop em unidades do comp (N * var(--u)).",
+      "Do usar cromo só para ação primária e aba TODAS; óxido/grama para as abas de lei nomeadas.",
+      "Do marcar citação fora do contexto com errata vermelha (ondulado + tira ERRATA), nunca esconder.",
+      "Do manter o aviso NÃO É SERVIÇO OFICIAL DO TCU em voz de rótulo — é compromisso de produto, não ornamentação."
+    ],
+    "donts": [
+      "Don't reintroduzir placa de acetato opaca, canto levantado de adesivo ou card flutuante no lugar da mancha de pergaminho.",
+      "Don't usar bolha de chat, painel lateral genérico de “sources” ou cartões com sombra multicamada sob a resposta.",
+      "Don't misturar as seis famílias tipográficas fora dos papéis definidos.",
+      "Don't pintar fios/afirmações com cromo, óxido ou grama — use a sequência de remissão.",
+      "Don't inventar abas “ultramar” ou outros acentos de worldboard que não embarcaram; as abas que existem são óxido, grama e cromo."
+    ]
+  }
+}

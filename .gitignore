@@ -6,7 +6,21 @@ __pycache__/
 *.egg-info/
 dist/
 build/
+
+# Segredos e chaves de API — nunca versionar.
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+!*public*.key
+credentials.json
+**/credentials.json
+secrets/
+**/secrets/
+.openai/
+.maritaca/
+.anthropic/
 
 # Dados brutos e índices ficam fora do Git; o corpus limpo é versionado à parte.
 data/raw/
@@ -16,3 +30,12 @@ qdrant_storage/
 
 # Resultados parciais de execução; os resultados finais vão para results/.
 results/**/parcial/
+
+# Dumps locais de diagnóstico / benches (não versionar).
+diag_*.json
+gemma_e2e.json
+bench_*.json
+
+# Artefatos de debug de layout (não versionar).
+assets/plates/*_debug.png
+assets/plates/fold_check*.png

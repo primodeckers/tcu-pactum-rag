@@ -18,7 +18,18 @@
 > [!NOTE]
 > **Proposta de referência:** [Proposta_Projeto_RAG_TCU_v2.pdf](Proposta_Projeto_RAG_TCU_v2.pdf) (editável em [.docx](Proposta_Projeto_RAG_TCU_v2.docx)). A [versão original](Proposta_Projeto_RAG_TCU.pdf) fica no repositório só como histórico.
 
-🟢 já tem teste com dado fictício, falta o corpus. 🟡 tem uma parte. O ponto no canto do bloco do diagrama é a mesma coisa.
+> [!IMPORTANT]
+> **Estado em 14/12/2026**
+> - **Fase 1** — pronta: **4.903** acórdãos no recorte, indexados com **BGE-M3** (Voto + Acórdão).
+> - **Fase 2** — **153** candidatos em `data/golden/candidatos_v0.jsonl`; fechar ~**100** pares com **fluxo híbrido** (juiz automático + revisão manual dos duvidosos e amostra) — estimativa **~10–18 h** humanas; meta de entrega do Golden: **08/01/2027**.
+> - **Geração** — Qwen 3 14B, Sabiá 4 e GPT 5.2 com geração testada; Gemma 2 9B (`gemma2:9b`, `num_ctx=8192`) baixado e no seletor/YAML, **ainda sem smoke de geração**; Claude Opus 4.5 juiz no YAML, **sem chave** Anthropic no `.env`.
+> - **Assistente** — `POST /api/perguntar` em **SSE**; rodapé com tokens ao vivo; trechos sincronizados com o 1º token; timeout **180s**; `keep_alive=30m`. `Gemma 3 27B` removido.
+> - **Pipeline RAG (3 momentos)** — (1) ingestão offline → corpus; (2) indexação offline → chunks + Qdrant/BGE-M3; (3) consulta online → híbrida + rerank → LLM SSE → UI.
+> - **Plano de datas** — **19/12/2026 (sábado):** apresentação com o RAG funcionando; **08/01/2027:** Golden revisado (~100) + relatório e GitHub.
+> - **Segurança local** — `.gitignore` bloqueia `.env`, chaves e credenciais.
+> - **Pendência:** plano cita Sabiá **3**; código usa `sabia-4` — alinhar depois.
+
+🟢 concluído (ou com teste). 🟡 parcial. O ponto no canto do bloco do diagrama é a mesma coisa.
 
 ## 📑 Sumário
 
@@ -52,7 +63,7 @@
 | 2 | Proposta de projeto (PDF ou Word) | 1,0 | **21/11/2026, 23:59** | 📝 v2 pronta; enviar na plataforma |
 | 3 | Apresentação do projeto/sistema | 3,0 | **19/12/2026** | ⏳ A fazer |
 | 4 | Relatório de projeto (ensaio ou artigo) | 4,0 | **08/01/2027** | ⏳ A fazer |
-| 5 | Códigos e arquivos em GitHub público | 2,0 | **08/01/2027** | 🟢 Estrutura do pipeline e da avaliação pronta; falta rodar sobre o corpus |
+| 5 | Códigos e arquivos em GitHub público | 2,0 | **08/01/2027** | 🟢 Pipeline + assistente + índice real; falta experimentos completos e publicação |
 
 ### Pendências da Etapa 2
 
@@ -115,35 +126,37 @@ A taxonomia e o guia podem ser seções do relatório, sem virar documentos sepa
 
 | Fase | Foco | Estado do código |
 |---|---|---|
-| [🧹 Fase 1](#-fase-1--coleta-e-corpus) | Coleta e corpus | 🟢 leitura, limpeza e regime legal |
-| [📚 Fase 2](#-fase-2--golden-dataset) | Golden Dataset | 🟡 esquema pronto; geração de perguntas a fazer |
-| [🔧 Fase 3](#-fase-3--pipeline-rag-e-assistente) | Pipeline RAG e assistente | 🟡 recuperação pronta; clientes dos LLMs e interface a fazer |
-| [🧪 Fase 4](#-fase-4--experimentos-em-dois-estágios) | Experimentos em dois estágios | 🟡 métricas prontas; executor a fazer |
-| [🚀 Fase 5](#-fase-5--entregas-finais) | Entregas finais | — |
+| [🧹 Fase 1](#-fase-1--coleta-e-corpus) | Coleta e corpus | 🟢 **4.903** acórdãos indexados (BGE-M3) |
+| [📚 Fase 2](#-fase-2--golden-dataset) | Golden Dataset | 🟡 **153** candidatos gerados; revisão ~100 a fazer |
+| [🔧 Fase 3](#-fase-3--pipeline-rag-e-assistente) | Pipeline RAG e assistente | 🟢 recuperação + clientes LLM + UI React |
+| [🧪 Fase 4](#-fase-4--experimentos-em-dois-estágios) | Experimentos em dois estágios | 🟡 métricas prontas; executor / rodadas a fazer |
+| [🚀 Fase 5](#-fase-5--entregas-finais) | Entregas finais | ⏳ apresentação 19/12 |
 
 ### 🧹 Fase 1 — Coleta e corpus
 
-- [ ] **Download dos CSVs** — Portal de Dados Abertos do TCU, seção Jurisprudência: acórdãos de inteiro teor, Jurisprudência Selecionada, súmulas e respostas a consultas.
-- [ ] **Leis de referência** — texto das Leis nº 14.133/2021 e nº 8.666/1993.
-- [ ] **Recorte** — licitações e contratos, 2021–2026, decisões de mérito do Plenário e das Câmaras.
-- [ ] **Regime legal** 🟢 código pronto
+**Situação:** ✅ corpus e índice prontos para a demo (14/12/2026).
+
+- [x] **Download dos CSVs** — Portal de Dados Abertos do TCU, seção Jurisprudência: acórdãos de inteiro teor, Jurisprudência Selecionada, súmulas e respostas a consultas.
+- [x] **Leis de referência** — texto das Leis nº 14.133/2021 e nº 8.666/1993 (filtros de regime no assistente).
+- [x] **Recorte** — licitações e contratos, 2021–2026, decisões de mérito do Plenário e das Câmaras → **4.903** acórdãos.
+- [x] **Regime legal** 🟢
   - Marca cada acórdão com o regime que aplica: 8.666, 14.133 ou ambos.
   - A marcação usa menção explícita no Voto e no Acórdão, não no Relatório.
-  - Falta conferir uma amostra à mão.
-- [ ] **Limpeza e metadados** 🟢 código pronto
+  - [ ] Conferir uma amostra à mão (qualidade).
+- [x] **Limpeza e metadados** 🟢
   - Preserva número/ano, colegiado, relator, data da sessão, tipo de processo e assunto.
   - O CSV de acórdãos já traz Relatório, Voto, Acórdão e Declaração de voto em colunas próprias, em HTML: não é preciso cortar o texto em seções, só converter o HTML em parágrafos.
   - Descarta acórdãos sigilosos e invalidados (coluna `SITUACAO`) e Acórdãos de Relação, que não têm relatório nem voto.
   - A coluna `MINISTROAUTORVOTOVENCEDOR` ajuda a identificar casos com voto vencido.
-- [ ] **Volumes reais** — confirmar contra a estimativa:
+- [x] **Volumes reais** — confirmados em parte:
 
-  | Componente | Estimativa |
-  |---|---|
-  | Acórdãos do recorte | 3.000 a 5.000 |
-  | Enunciados da Jurisprudência Selecionada | 1.000 a 2.000 |
-  | Texto total | 40 a 80 milhões de tokens |
-  | Chunks indexados | 100 mil a 300 mil |
-- [ ] **Versionamento** — versionar o corpus limpo.
+  | Componente | Estimativa | Confirmado |
+  |---|---|---|
+  | Acórdãos do recorte | 3.000 a 5.000 | **4.903** (índice BGE-M3) |
+  | Enunciados da Jurisprudência Selecionada | 1.000 a 2.000 | usados na geração Golden |
+  | Texto total | 40 a 80 milhões de tokens | a medir no relatório |
+  | Chunks indexados | 100 mil a 300 mil | em `data/indices/` (gitignore) |
+- [ ] **Versionamento** — versionar o corpus limpo (política: raw/processed/indices fora do Git).
 
 ### 📚 Fase 2 — Golden Dataset
 
@@ -161,12 +174,12 @@ A taxonomia e o guia podem ser seções do relatório, sem virar documentos sepa
 > [!TIP]
 > Dentro de "fora de escopo", incluir perguntas com **premissa falsa** — por exemplo, "qual acórdão autorizou X?" quando o TCU decidiu o contrário. Na literatura recente, é o tipo de pergunta que mais provoca alucinação ([seção 8](#-8-o-que-a-literatura-muda-no-nosso-plano)).
 
-- [ ] **Geração das perguntas** — a partir dos enunciados da Jurisprudência Selecionada, com LLM e revisão humana; o acórdão de origem é o gabarito de recuperação.
-- [ ] **Mínimo de 100 pares revisados** — respeitando a composição acima.
-- [ ] **Registro de cada item** 🟢 esquema pronto
+- [x] **Geração das perguntas** — a partir dos enunciados da Jurisprudência Selecionada (`scripts/gerar_golden.py`); **153** candidatos em `data/golden/candidatos_v0.jsonl`.
+- [ ] **Mínimo de 100 pares revisados** — meta **08/01/2027**; fluxo híbrido: juiz automático pré-filtra os 153; revisão manual nos **duvidosos** + **amostra** dos aprovados (~50–70 pares; ~10–18 h vs 20–35 h revisão total).
+- [x] **Registro de cada item** 🟢
   - Campos: pergunta, resposta de referência, acórdãos de suporte, tipo de pergunta.
   - Esquema `ItemGolden` em `src/tcu_pactum/schema.py`.
-- [ ] **Revisão em equipe** — todos os pares.
+- [ ] **Revisão em equipe** — fechar os ~100 (no híbrido não é preciso reler os 153 inteiros).
 - [ ] **Plus, se houver tempo e gente** — validar uma amostra com 2–3 especialistas e calcular a concordância (kappa de Cohen ou Fleiss).
 - [ ] **Expansão** — até 250 pares, se houver tempo.
 
@@ -197,21 +210,28 @@ Cada etapa precisa ser intercambiável por configuração.
   <img src="assets/filtros.svg" alt="Filtros por metadados: a pergunta passa por extração por regras, é combinada com os filtros fixos da configuração e os filtros resultantes são aplicados no BM25 e no Qdrant antes do ranqueamento; filtrar depois esvazia o top-K" width="100%">
 </p>
 
-- [ ] **Geração** 🟡 prompt pronto, clientes dos LLMs a fazer
+- [x] **Geração** 🟢 prompt + clientes em `generation/cliente.py`
   - Citação obrigatória do número do acórdão, uso exclusivo do contexto recuperado e abstenção explícita quando não houver respaldo.
   - Separar alegação e voto vencido de decisão.
   - Ordenar entendimentos divergentes por data e apontar premissa falsa.
-- [ ] **Modelos geradores** — versões exatas ainda a fixar (os nomes em `configs/exemplo_estagio2.yaml` são marcadores):
+- [x] **Modelos geradores** — versões em `configs/exemplo_estagio2.yaml` e no seletor da UI:
 
-  | Categoria | Candidatos | Onde roda | Quantização |
-  |---|---|---|---|
-  | 🏠 Abertos | Llama, Qwen e Gemma, 7B–14B | Ollama, na 4090 | 4 ou 8 bits |
-  | 🏠 Teto local | um modelo de 27B–32B | Ollama, na 4090 | 4 bits |
-  | ☁️ Proprietários | um ou dois entre GPT, Claude e Gemini, mais o Sabiá | API | — |
-  | 🧬 Embeddings | BGE-M3, multilingual-E5-large, Qwen3-Embedding | 4090 | — |
-  | 🥇 Reranker | bge-reranker-v2-m3 | 4090 | — |
-  | 👩‍⚖️ Juiz | modelo maior, diferente dos avaliados | API | — |
-- [ ] **Assistente de consulta** — React na frente e FastAPI no mesmo processo do pipeline. A tela manda a pergunta e os filtros; a API devolve a resposta e os acórdãos citados.
+  | Categoria | Modelo | Tag | Onde roda | Situação |
+  |---|---|---|---|---|
+  | 🏠 Aberto | Qwen 3 14B | `qwen3:14b` | Ollama / 4090 | ✅ geração + streaming |
+  | 🏠 Leve | Gemma 2 9B | `gemma2:9b` (`num_ctx=8192`) | Ollama / 4090 | 🟡 plugado; **geração pendente** |
+  | ☁️ PT-BR | Sabiá 4 | `sabia-4` | Maritaca | ✅ geração testada |
+  | ☁️ Proprietário | GPT 5.2 | `gpt-5.2` | OpenAI | ✅ geração testada |
+  | 🧬 Embeddings | BGE-M3 (ativo); E5 / Qwen3-Embedding candidatos | — | 4090 | índice atual = BGE |
+  | 🥇 Reranker | bge-reranker-v2-m3 | — | 4090 | no pipeline |
+  | 👩‍⚖️ Juiz | Claude Opus 4.5 | `claude-opus-4-5` | Anthropic | cliente ok; **sem chave** no `.env` |
+
+  > `Gemma 3 27B` entrou e saiu nesta sessão (VRAM); não está mais no seletor nem no Ollama.
+  > Pendência: proposta/plano falam em **Sabiá 3**; código usa **`sabia-4`**. Registrar e alinhar depois.
+- [x] **Assistente de consulta** — React (`web/`) + FastAPI (`assistente/`). Seletor de modelo, filtros de lei/colegiado/período, markdown na resposta.
+  - **Streaming SSE** ponta a ponta: `cliente.py` (`gerar_stream` Ollama NDJSON + Chat Completions), `servico.responder_stream`, `/api/perguntar` em `text/event-stream`, `web/src/api.ts` com `ReadableStream`, `App.tsx` renderiza deltas e atualiza o rodapé (tokens/tempos) ao vivo.
+  - **Sincronização:** evento `trechos` só sai junto com o primeiro `delta` (gap zero na UI).
+  - **Resiliência:** timeout de consulta **180s** (`AbortController`); spinner desliga em erro/timeout; Ollama com `keep_alive=30m`.
 
 ### 🧪 Fase 4 — Experimentos em dois estágios
 
@@ -311,15 +331,20 @@ tcu-pactum-rag/
 | `embeddings.py` | Interface de embeddings e implementação com sentence-transformers, com os prefixos que o E5 exige | 🟢 |
 | `retrieval/` | BM25, busca densa no Qdrant, RRF, reranking, filtros por metadados e extração de filtros da pergunta | 🟢 |
 | `generation/prompts.py` | Prompt de sistema e montagem do contexto | 🟢 |
+| `generation/cliente.py` | Ollama, OpenAI, Maritaca, Anthropic; tokens/latência; **`gerar_stream`** (Ollama + Chat Completions; Anthropic em bloco) | 🟢 |
+| `assistente/` | FastAPI `/api/perguntar` (**SSE**) + `/api/saude`; seletor por requisição; trechos sincronizados com o 1º token | 🟢 |
+| `golden.py` + `scripts/gerar_golden.py` | Candidatos a partir dos enunciados | 🟢 |
 | `citacoes.py` | Extração de citações de acórdãos em texto livre | 🟢 |
 | `evaluation/` | Recall@K, Hit@K, MRR, exatidão da citação, abstenção e RAGAS com prompts em português | 🟢 |
+| `web/` | UI React (pergaminho, fios, filtros, seletor, **consumo SSE** + rodapé ao vivo) | 🟢 |
 
 **Ainda faltam:**
 
-- [ ] **Clientes dos LLMs** — Ollama, OpenAI, Anthropic, Google e Maritaca, com registro de tokens, latência e custo.
+- [ ] **Golden Dataset (Fase 2)** — revisão híbrida (~10–18 h); fechar ~100 até **08/01/2027**.
+- [ ] **Smoke Gemma 2 9B** — uma consulta real de geração (já está no seletor/YAML/`dist`).
 - [ ] **Executor de experimentos** — com salvamento parcial e retomada.
-- [ ] **Golden Dataset** — geração das perguntas e ferramenta de revisão.
-- [ ] **Assistente** — FastAPI em cima do pipeline e tela em React.
+- [ ] **Chave Anthropic** — para o juiz Claude Opus 4.5.
+- [ ] **Alinhar Sabiá 3 vs `sabia-4`** — pendência documentada; não corrigir agora.
 
 Os desenhos saem de `python3 scripts/gerar_diagramas.py`. Muda o texto no script, não no SVG.
 
@@ -379,13 +404,13 @@ Sugestão de distribuição das fases nos prazos da disciplina; não consta da p
 | 22/11 – 29/11 | 🧹 Fase 1: coleta, recorte, marcação do regime legal e limpeza |
 | 30/11 – 06/12 | 📚 Fase 2 (primeira versão do Golden Dataset) e início da Fase 3 (chunking e indexação) |
 | 07/12 – 13/12 | 🔧 Pipeline completo, teste-piloto e estágio 1 |
-| 14/12 – 18/12 | 🧪 Estágio 2 parcial, assistente e preparação da apresentação |
-| **19/12** | 🎤 **Apresentação** |
-| 20/12 – 03/01 | 🧪 Estágio 2 completo, revisão do Golden Dataset, análise de erros |
-| 04/01 – 07/01 | 📝 Redação final do relatório, limpeza do repositório, publicação do dataset |
-| **08/01** | 🏁 **Relatório e GitHub** |
+| 14/12 – 18/12 | 🧪 Assistente com SSE pronto; preparação da apresentação (RAG ao vivo) |
+| **19/12 (sáb.)** | 🎤 **Apresentação — RAG funcionando** (Golden completo não bloqueia este marco) |
+| 20/12 – 03/01 | 🧪 Estágio 2, revisão híbrida do Golden, análise de erros |
+| 04/01 – 07/01 | 📝 Relatório, limpeza do repositório, publicação do dataset |
+| **08/01** | 🏁 **Relatório, Golden ~100 revisado e GitHub** |
 
-No dia 19/12 precisa ter o assistente rodando, o estágio 1 fechado e algum número do estágio 2. O que for para a GPU tem que estar com o Renê uns dias antes.
+No dia **19/12** o marco é o **assistente RAG ao vivo** (busca + geração + UI). O Golden fechado (~100) fica para **08/01**, com pré-filtro automático e revisão manual enxuta.
 
 ---
 
@@ -397,8 +422,8 @@ No dia 19/12 precisa ter o assistente rodando, o estágio 1 fechado e algum núm
 | **Elisangela Osório** | 🧹 Coleta, limpeza e chunking do corpus; 📏 avaliação (métricas e LLM-as-a-Judge) e análise de erros |
 | **Renê Estevam Deckers** | 🔎 Pipeline de recuperação (indexação, busca híbrida, reranking), 🤖 geração com LLMs e 🖥️ execução dos experimentos na GPU |
 
-> [!WARNING]
-> O assistente de consulta ainda não tem responsável definido.
+> [!NOTE]
+> Assistente (API + UI) implementado na máquina da GPU; responsável operacional: Renê.
 
 ---
 
@@ -419,16 +444,13 @@ No dia 19/12 precisa ter o assistente rodando, o estágio 1 fechado e algum núm
 
 - [ ] **Divisão de papéis** — confirmação pelo grupo.
 - [x] **Tecnologia do assistente** — React e FastAPI. Sem NestJS: o trabalho pesado já está em Python, e um segundo backend só repassaria a chamada.
-- [ ] **Assistente** — quem implementa a tela e a API.
-- [ ] **Qdrant ou FAISS**
-  - **Proposta: Qdrant**, que filtra por metadados dentro da busca vetorial.
-  - O FAISS exigiria filtrar depois da busca, o que pode devolver menos de K resultados.
-  - O código já usa Qdrant.
-- [ ] **LangChain ou LlamaIndex**
-  - **Proposta: nenhum dos dois**, com código próprio sobre sentence-transformers, qdrant-client e RAGAS ([seção 8](#-8-o-que-a-literatura-muda-no-nosso-plano)).
+- [x] **Assistente** — implementado (`web/` + `assistente/`); demo na apresentação.
+- [x] **Qdrant ou FAISS** — **Qdrant** (filtra por metadados na busca).
+- [x] **LangChain ou LlamaIndex** — nenhum dos dois; código próprio + sentence-transformers, qdrant-client e RAGAS.
 - [ ] **Qwen3-Embedding** — incluir entre os embeddings do estágio 1 ([seção 8](#-8-o-que-a-literatura-muda-no-nosso-plano)).
-- [ ] **Modelos e versões** — quais modelos abertos e proprietários. Os nomes em `configs/exemplo_estagio2.yaml` são marcadores.
-- [ ] **Juiz** — qual modelo.
+- [~] **Modelos e versões** — fixados no YAML/UI: `qwen3:14b`, `gemma2:9b`, `sabia-4`, `gpt-5.2`; juiz `claude-opus-4-5`.
+- [ ] **Sabiá 3 vs Sabiá 4** — proposta cita 3; código usa `sabia-4`. Confirmar na Maritaca e alinhar docs/código.
+- [x] **Juiz** — Claude Opus 4.5 (`claude-opus-4-5`); falta chave no `.env`.
 - [ ] **Especialistas** — se haverá validação externa (plus) e quem seriam.
 - [ ] **Relatório** — formato: ensaio ou artigo.
 - [ ] **Corte interno** — data para enviar experimentos à GPU antes de 19/12.

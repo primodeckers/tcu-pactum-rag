@@ -12,6 +12,7 @@ requires-python = ">=3.12"
 dependencies = [
     "pydantic>=2.7",
     "pyyaml>=6",
+    "python-dotenv>=1.0",
 ]
 
 [project.optional-dependencies]
@@ -19,8 +20,8 @@ densa = ["qdrant-client>=1.12", "numpy>=1.26"]
 gpu = ["sentence-transformers>=3", "torch"]
 llm = ["openai>=1.40", "anthropic>=0.40", "ollama>=0.4"]
 avaliacao = ["ragas>=0.4.4"]
-assistente = ["streamlit>=1.40"]
-dev = ["pytest>=8", "ruff>=0.6", "qdrant-client>=1.12", "numpy>=1.26"]
+assistente = ["fastapi>=0.115", "uvicorn>=0.30"]
+dev = ["pytest>=8", "ruff>=0.6", "qdrant-client>=1.12", "numpy>=1.26", "fastapi>=0.115", "httpx>=0.27"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/tcu_pactum"]

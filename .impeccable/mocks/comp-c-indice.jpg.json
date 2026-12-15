@@ -1,0 +1,7 @@
+{
+  "tool": "cursor GenerateImage",
+  "reference": ".impeccable/mocks/world/manual-hero.webp",
+  "direction": "0d6fbf55 challenger-manual",
+  "prompt": "Desktop web app UI 16:9, TCU-Pactum jurisprudence assistant in Portuguese, boxed-software reference manual spread in three columns. Left: filter inputs PERÍODO/COLEGIADO/LEI and ÍNDICE DE FONTES with ten numbered entries, dotted leaders and colored squares. Center: question in condensed caps, input and CONSULTAR, RESPOSTA serif paragraph with superscripts, pasted red ERRATA slip about Acórdão 999/2020 not among retrieved sources. Right: FICHA TÉCNICA DA CONSULTA spec box (busca, geração, tokens, modelo, trechos) and NÃO É SERVIÇO OFICIAL DO TCU box. Colored fore-edge tabs.",
+  "approved": false
+}

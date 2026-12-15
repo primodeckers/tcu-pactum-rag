@@ -1,0 +1,66 @@
+:root {
+  --pagina: #f6f4e8;
+  --mesa: #fbfaf3;
+  --tinta: #13120f;
+  --tinta-suave: #4f4d47;
+  --contorno: #2a2824;
+  --contorno-claro: #6d6c62;
+  --cromo: #f8c833;
+  --oxido: #ee6825;
+  --grama: #559449;
+  --marca-texto: #f8dc6b;
+  --errata: #a3281d;
+
+  --f-marca: 'Mohave', 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif;
+  --f-rotulo: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif;
+  --f-texto: 'Sofia Sans', 'Segoe UI', sans-serif;
+  --f-titulo: 'Song Myung', 'Inria Serif', Georgia, serif;
+  --f-leitura: 'Prociono', 'Inria Serif', Georgia, serif;
+  --f-ficha: 'Martian Mono', 'Consolas', monospace;
+
+  color: var(--tinta);
+  background: var(--mesa);
+  font-family: var(--f-rotulo);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* Loaders (.consultar .spinner / .esqueleto-cartao::after): App.css redefine
+     animation-duration com !important e especificidade maior que `*`. */
+}

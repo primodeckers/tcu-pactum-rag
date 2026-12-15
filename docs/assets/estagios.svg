@@ -76,9 +76,9 @@
   <text x="940" y="128" text-anchor="start" font-size="12.5" font-weight="700" font-style="normal" fill="#F2C14E">ESTÁGIO 2 · GERAÇÃO</text>
   <text x="940" y="158" text-anchor="start" font-size="13.5" font-weight="700" font-style="normal" fill="#FFFFFF">Abertos · Ollama na 4090</text>
   <rect x="940" y="168" width="220" height="30" rx="8" fill="#A78BFA" fill-opacity="0.16" stroke="#A78BFA"/>
-  <text x="1050" y="188" text-anchor="middle" font-size="13" font-weight="400" font-style="normal" fill="#FFFFFF">Llama · Qwen · Gemma</text>
+  <text x="1050" y="188" text-anchor="middle" font-size="13" font-weight="400" font-style="normal" fill="#FFFFFF">Qwen 3 14B</text>
   <rect x="940" y="206" width="220" height="30" rx="8" fill="#A78BFA" fill-opacity="0.16" stroke="#A78BFA"/>
-  <text x="1050" y="226" text-anchor="middle" font-size="13" font-weight="400" font-style="normal" fill="#FFFFFF">7B–14B e 27B–32B</text>
+  <text x="1050" y="226" text-anchor="middle" font-size="13" font-weight="400" font-style="normal" fill="#FFFFFF">GPU local</text>
   <text x="940" y="262" text-anchor="start" font-size="13.5" font-weight="700" font-style="normal" fill="#FFFFFF">Proprietários · API</text>
   <rect x="940" y="272" width="220" height="30" rx="8" fill="#A78BFA" fill-opacity="0.16" stroke="#A78BFA"/>
   <text x="1050" y="292" text-anchor="middle" font-size="13" font-weight="400" font-style="normal" fill="#FFFFFF">GPT · Claude · Gemini</text>

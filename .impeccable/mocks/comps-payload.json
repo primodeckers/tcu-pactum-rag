@@ -1,0 +1,40 @@
+{
+  "title": "Composição da tela: Manual com abas",
+  "question": "Qual composição vira a referência do código? Pode combinar partes no campo de ajuste.",
+  "options": [
+    {
+      "id": "comp-a-abas",
+      "label": "A · Uma aba por acórdão",
+      "kicker": "COMPOSIÇÃO 1",
+      "thesis": "Cada acórdão recuperado é uma aba na borda; clicar abre o trecho ao lado da resposta.",
+      "palette": ["#F4EFE4", "#1B1B1B", "#F2C230", "#E8742A", "#3E8E4E", "#2B4FA0"],
+      "materials": ["papel de divisória", "abas coloridas na borda"],
+      "viewport": "Resposta à esquerda, trecho aberto à direita, régua de dez abas na borda com a ativa estendida.",
+      "risk": "Dez abas com números parecidos pedem cor e rótulo bem legíveis.",
+      "comp": ".impeccable/mocks/comp-a-abas.jpg"
+    },
+    {
+      "id": "comp-b-acetato",
+      "label": "B · Resposta em acetato",
+      "kicker": "COMPOSIÇÃO 2",
+      "thesis": "A resposta é uma folha transparente sobre os trechos, com fios ligando cada afirmação à frase que a sustenta.",
+      "palette": ["#F4EFE4", "#1B1B1B", "#F2C230", "#C8402E", "#2B4FA0", "#3E8E4E"],
+      "materials": ["acetato leitoso", "fios de remissão"],
+      "viewport": "Folha de acetato sobre a pilha de trechos; abas por lei na borda (8.666, 14.133, todas).",
+      "risk": "Os fios ficam confusos com dez trechos e em telas estreitas.",
+      "comp": ".impeccable/mocks/comp-b-acetato.jpg"
+    },
+    {
+      "id": "comp-c-indice",
+      "label": "C · Índice e ficha técnica",
+      "kicker": "COMPOSIÇÃO 3",
+      "thesis": "Um índice de fontes à esquerda, a resposta no centro, a ficha técnica da consulta à direita e errata colada quando a citação não tem fonte.",
+      "palette": ["#F4EFE4", "#1B1B1B", "#F2C230", "#C8402E", "#2B4FA0"],
+      "materials": ["índice com pontilhado", "tira de errata colada"],
+      "viewport": "Três colunas de manual: filtros e índice, pergunta e resposta, ficha técnica e aviso.",
+      "risk": "A pergunta perde destaque se o índice e a ficha competirem com ela.",
+      "comp": ".impeccable/mocks/comp-c-indice.jpg"
+    }
+  ],
+  "steer": true
+}

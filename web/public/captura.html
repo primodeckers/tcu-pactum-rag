@@ -1,0 +1,10 @@
+<!doctype html>
+<html><body style="margin:0;background:#000">
+<iframe id="f" style="border:0;display:block"></iframe>
+<script>
+  const p = new URLSearchParams(location.search)
+  f.width = p.get('w') || 1280
+  f.height = p.get('h') || 720
+  f.src = p.get('src') || '/?exemplo'
+</script>
+</body></html>

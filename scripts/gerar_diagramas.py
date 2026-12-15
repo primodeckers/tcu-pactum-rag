@@ -326,7 +326,7 @@ def estagios() -> str:
     )
     c.append(rotulo(940, 128, "ESTÁGIO 2 · GERAÇÃO", AMARELO, 12.5, peso="700"))
     grupos = [
-        ("Abertos · Ollama na 4090", ["Llama · Qwen · Gemma", "7B–14B e 27B–32B"], 158),
+        ("Abertos · Ollama na 4090", ["Qwen 3 14B", "GPU local"], 158),
         ("Proprietários · API", ["GPT · Claude · Gemini", "Sabiá"], 262),
     ]
     for titulo, chips, y in grupos:
@@ -476,7 +476,7 @@ def infra() -> str:
     cartoes = [
         (40, "RTX 4090 · 24 GB", "estação do Renê", VERDE,
          [("Embeddings", "BGE-M3 · E5 · Qwen3"), ("Reranking", "bge-reranker-v2-m3"),
-          ("LLMs abertos", "Llama · Qwen · Gemma, via Ollama")]),
+          ("LLMs abertos", "Qwen 3 14B, via Ollama")]),
         (630, "APIs", "qualquer integrante", ROXO,
          [("LLMs proprietários", "GPT · Claude · Gemini"), ("Sabiá", "Maritaca"),
           ("LLM-juiz", "modelo maior, diferente dos avaliados")]),

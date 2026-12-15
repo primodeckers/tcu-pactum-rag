@@ -1,0 +1,7 @@
+{
+  "tool": "cursor GenerateImage",
+  "reference": ".impeccable/mocks/world/manual-hero.webp",
+  "direction": "0d6fbf55 challenger-manual",
+  "prompt": "Desktop web app UI 16:9, TCU-Pactum jurisprudence assistant in Portuguese, boxed-software reference manual world (section-board page, condensed grotesk caps, chrome-yellow button, binder holes, colored fore-edge tabs). Header with wordmark, filter fields PERÍODO/COLEGIADO/LEI, notice NÃO É SERVIÇO OFICIAL DO TCU; question bar with CONSULTAR; left column RESPOSTA with serif answer and colored [n] markers plus metrics line; right column opened excerpt [3] ACÓRDÃO 1378/2023 – PLENÁRIO with highlight; right fore edge rail of 10 colored tabs labeled with acórdão numbers, tab 3 extended.",
+  "approved": false
+}
