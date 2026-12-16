@@ -17,7 +17,7 @@ Os 153 candidatos já existem. O Opus, no piloto de 20, levou 2,1 segundos por p
 
 ## O que a demo de sábado mostra
 
-A demo usa os **10 pares já validados** (`golden_piloto_v0`) e o Recall já medido na config de produção: híbrida, K = 30, um passe do BGE, sem expansão. Se sobrar uma tarde antes de sábado, rodam os geradores nesses 10. A escala para 100 não entra na demo.
+A demo usa os **10 pares já validados** (`golden_piloto_v0`), o Recall da busca de produção e as respostas do Qwen, do Sabiá e do GPT nesses 10. A escala para 100 não entra na demo.
 
 ## O que fica para depois de sábado
 
@@ -25,7 +25,7 @@ Entre sábado 19/12 e 08/01: o juiz Opus no restante dos candidatos, a revisão 
 
 ## Gemma e os 30 chunks
 
-O Gemma 2 9B está com janela de 8.192 tokens (`num_ctx` em `configs/exemplo_estagio2.yaml`). A produção devolve 30 chunks de cerca de 400 tokens. Essa lista não cabe na janela. Limitação a resolver antes de comparar os quatro geradores nos 100: ou a janela do Gemma sobe, ou ele recebe menos trechos que Qwen, Sabiá e GPT. Enquanto isso, a comparação nos 10 pode rodar com essa ressalva.
+O Gemma 2 9B está com janela de 8.192 tokens (`num_ctx` em `configs/exemplo_estagio2.yaml`). A produção devolve 30 chunks. Essa lista não cabe na janela. Nas 10 respostas do piloto, a entrada que o Ollama avaliou ficou em cerca de 4 mil tokens, não nos 30 chunks. A série RAGAS do Gemma foi medida contra essa cauda truncada. Não é comparável direto com Sabiá e GPT, que receberam os 30 chunks. O Golden piloto tem 10 pares, não 30: cada modelo tem 10 respostas. Nos 10, a fidelidade e a correção factual ficaram em 0,968 e 0,404 no Sabiá, 0,989 e 0,516 no GPT, 0,742 e 0,266 no Qwen, e 0,647 e 0,311 no Gemma truncado. Custo US$ 9,44.
 
 ## Caso de borda: Acórdão 469/2026-Plenário
 
@@ -33,4 +33,4 @@ A pergunta do `multi_hop-004` pede certidão de acervo técnico (CAT) emitida pe
 
 ## O que o dashboard já mostra
 
-Fidelidade e correção factual vêm do RAGAS e a série dos 153 candidatos do Qwen já rodou (0,814 e 0,738 nas 138 respostas com frase). A tabela em `/dashboard` nomeia as duas colunas: Fidelidade (fração das frases da resposta que o juiz achou no enunciado) e Correção factual (também cobra o pedaço do enunciado que a resposta omitiu). A régua é 0 ou 1 por frase: o Opus quebra a resposta em frases curtas e pergunta se dá para tirar a frase direto do enunciado. Recall, citação, abstenção, latência e custo são código do projeto. Citação e abstenção dos geradores ainda não têm série. O que falta antes de 08/01 não é esta régua: é o Golden de 100 e os quatro geradores nele.
+Fidelidade e correção factual vêm do RAGAS e a série dos 153 candidatos do Qwen já rodou (0,814 e 0,738 nas 138 respostas com frase). A tabela em `/dashboard` nomeia as duas colunas: Fidelidade (fração das frases da resposta que o juiz achou no enunciado) e Correção factual (também cobra o pedaço do enunciado que a resposta omitiu). A régua é 0 ou 1 por frase: o Opus quebra a resposta em frases curtas e pergunta se dá para tirar a frase direto do enunciado. Recall, citação, abstenção e latência são código do projeto e já têm série nos 10: Sabiá, GPT e Qwen. A nota do juiz nessas 30 respostas é outra régua, de 0 a 10, e custou US$ 0,55. Médias: Sabiá 6,1, GPT 5,9, Qwen 4,0. O que falta antes de 08/01 é o Golden de 100 e os quatro geradores nele. O Gemma ainda não entra nos 30 chunks.

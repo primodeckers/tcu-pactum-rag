@@ -47,25 +47,25 @@ export const FAMILIAS_METRICA: FamiliaMetrica[] = [
       {
         nome: 'Citação',
         papel:
-          'Ainda sem série nos geradores. O código lê cada “Acórdão NÚMERO/ANO-COLEGIADO” da resposta. Precisão = citações que batem com o gabarito, divididas pelas citações feitas. Revocação = acórdãos do gabarito que foram citados, divididos pelos acórdãos do gabarito. Citou um número que não estava nos 30 chunks: conta como fora do contexto. Exemplo do que contaria: escrever Acórdão 519/2025-Plenário quando o 519/2025-Plenário está no gabarito.',
-        estado: 'código pronto, sem série',
+          'Nos 10 pares, com a busca de produção e K = 30. Sabiá: precisão 0,57 e revocação 0,65. GPT: 0,60 e 0,50. Qwen: 0,06 e 0,20. Precisão = citações que batem com o gabarito, divididas pelas citações feitas. Revocação = acórdãos do gabarito que foram citados. No multi_hop-004 os três ficam em zero: 469/2026 e 470/2022 não estavam nos 30 chunks.',
+        estado: 'medida nos 10',
       },
       {
         nome: 'Abstenção',
         papel:
-          'A resposta usa a frase “Não encontrei, nos acórdãos recuperados, fundamento para responder a esta pergunta.” Abstenção correta: a pergunta é fora de escopo, como os 15 sem_respaldo. Abstenção indevida: o gabarito tem acórdão e o modelo mesmo assim se recusou. A taxa dos geradores ainda não foi medida.',
-        estado: 'código pronto, sem série',
+          'A resposta usa a frase “Não encontrei, nos acórdãos recuperados, fundamento para responder a esta pergunta.” Nas duas premissas falsas dos 10, Sabiá e GPT usaram essa frase. O Qwen respondeu as duas. Abstenção correta: Sabiá e GPT 1,00; Qwen 0,00. Abstenção indevida: 0 nos três.',
+        estado: 'medida nos 10',
       },
       {
         nome: 'Latência',
         papel:
-          'Segundos de uma chamada, medidos no cliente. No juiz Opus, 20 pares, a mediana foi 2,1 s por par. Esse número não inclui a busca. A série de latência do Qwen, do Sabiá e do GPT nos 10 pares ainda não rodou.',
-        estado: 'medida no juiz',
+          'Segundos de uma chamada, medidos no cliente, sem a busca. Nos 10 pares: Sabiá 4,1 s, GPT 7,2 s, Qwen 16,3 s. No juiz Opus dos 20 pares do Golden, a mediana foi 2,1 s.',
+        estado: 'medida nos 10',
       },
       {
         nome: 'Custo',
         papel:
-          'Os 20 pares do juiz custaram cerca de US$ 0,07. A conta usada foi US$ 5 por milhão de tokens de entrada e US$ 25 por milhão de saída do Opus. O cliente do Qwen, do Sabiá e do GPT devolve custo zero: o código não tem a tabela de preço desses modelos.',
+          'O juiz Opus nas 30 respostas dos geradores custou US$ 0,55, a US$ 5 por milhão de tokens de entrada e US$ 25 por milhão de saída. Os 20 pares do Golden tinham custado cerca de US$ 0,07. O cliente do Qwen, do Sabiá e do GPT devolve custo zero: o código não tem a tabela de preço desses modelos.',
         estado: 'medida no juiz',
       },
     ],
@@ -132,6 +132,8 @@ export interface Metricas {
     tokens_saida?: number
     tok_s?: number
     n_trechos?: number
+    nota_juiz?: number
+    latencia_s?: number
     nota: string
   }[]
   experimentos: {
@@ -145,6 +147,44 @@ export interface Metricas {
       duvida: number
       funil: string
       mudaram: { id: string; anterior: string; novo: string }[]
+    } | null
+    geradores?: {
+      n_pares: number
+      k: number
+      juiz: string
+      regua: string
+      custo_juiz_usd: number
+      modelos: {
+        modelo: string
+        provedor: string
+        n: number
+        precisao_citacao: number | null
+        revocacao_citacao: number | null
+        latencia_s: number | null
+        tokens_entrada: number
+        tokens_saida: number
+        abstencao: { abstencao_correta: number | null; abstencao_indevida: number | null }
+        nota_juiz: number | null
+        nota_min: number | null
+        nota_max: number | null
+        custo_juiz_usd: number | null
+        exemplo_pior: { id: string; nota: number; motivo: string } | null
+      }[]
+    } | null
+    ragas_geradores?: {
+      pares: number
+      juiz: string
+      modelos: {
+        gerador: string
+        n: number
+        avaliados: number
+        abstencoes: number
+        fidelidade: number | null
+        correcao_factual: number | null
+        contexto: string
+        comparavel: boolean
+        nota: string
+      }[]
     } | null
     ragas?: {
       gerador: string

@@ -113,37 +113,185 @@
     {
       "modelo": "gemma2:9b",
       "provedor": "ollama",
-      "status": "medido",
-      "data": "2026-12-15",
-      "segundos_approx": 7,
-      "tokens_saida": 301,
-      "tok_s": 58,
-      "n_trechos": 10,
-      "nota": "smoke SSE /api/perguntar"
+      "status": "truncado",
+      "nota": "Janela de 8.192 tokens. A entrada ficou em cerca de 4 mil tokens, não nos 30 chunks. A fidelidade RAGAS usa essa cauda e não se compara com Sabiá e GPT. O Golden piloto tem 10 pares, não 30."
     },
     {
       "modelo": "qwen3:14b",
       "provedor": "ollama",
-      "status": "smoke_ok",
-      "nota": "streaming OK; sem série formal salva"
+      "status": "medido",
+      "nota_juiz": 4,
+      "latencia_s": 16.3,
+      "nota": "10 pares, K = 30. Nota do juiz 4,00 (de 2 a 8). Latência 16,30 s. Citação 0,06 / 0,20."
     },
     {
       "modelo": "sabia-4",
       "provedor": "maritaca",
-      "status": "smoke_ok",
-      "nota": "geração OK; sem stream nativo (caminho não-stream)"
+      "status": "medido",
+      "nota_juiz": 6.1,
+      "latencia_s": 4.1,
+      "nota": "10 pares, K = 30. Nota do juiz 6,10 (de 4 a 10). Latência 4,10 s. Citação 0,56 / 0,65."
     },
     {
       "modelo": "gpt-5.2",
       "provedor": "openai",
-      "status": "smoke_ok",
-      "nota": "geração OK; sem série formal salva"
+      "status": "medido",
+      "nota_juiz": 5.9,
+      "latencia_s": 7.2,
+      "nota": "10 pares, K = 30. Nota do juiz 5,90 (de 3 a 10). Latência 7,20 s. Citação 0,60 / 0,50."
     }
   ],
   "experimentos": {
     "status": "piloto de recuperação medido",
     "estagio1": "Piloto n=10, índice estagio1-estrutural-hibrida-rerank. Baseline Recall@10=0,60 Hit@10=0,70 MRR=0,45. Expansão Recall@10=0,75 Hit@10=0,80 MRR=0,48. Rerank BAAI/bge-reranker-v2-m3 no top 30: Recall@10=0,70 Hit@10=0,70 MRR=0,45. Produção hibrida_rerank k=30, sem expansão: Recall@10=0,60 Hit@10=0,70 Recall@30=0,85 Hit@30=0,90.",
-    "estagio2": "comparativo geradores + juiz LLM pendente",
+    "estagio2": "Qwen, Sabiá e GPT nos 10 pares, busca de produção k=30, com nota do Opus",
+    "geradores": {
+      "n_pares": 10,
+      "k": 30,
+      "juiz": "claude-opus-4-5",
+      "regua": "0 a 10",
+      "custo_juiz_usd": 0.5456,
+      "modelos": [
+        {
+          "modelo": "sabia-4",
+          "provedor": "maritaca",
+          "n": 10,
+          "precisao_citacao": 0.565,
+          "revocacao_citacao": 0.65,
+          "latencia_s": 4.1,
+          "tokens_entrada": 232140,
+          "tokens_saida": 3098,
+          "abstencao": {
+            "abstencao_correta": 1.0,
+            "abstencao_indevida": 0.0
+          },
+          "nota_juiz": 6.1,
+          "nota_min": 4,
+          "nota_max": 10,
+          "custo_juiz_usd": 0.1669,
+          "exemplo_pior": {
+            "id": "multi_hop-001",
+            "nota": 4,
+            "motivo": "Resposta aborda temas corretos, mas citações são problemáticas. Acórdão 894/2021-Plenário do gabarito não foi citado. Acórdão 2613/2026-Plenário foi citado para transparência, mas o trecho recuperado não sustenta a afirmação sobre vedação de sigilo genérico. Acórdão 547/2026-Plenário não contém info"
+          }
+        },
+        {
+          "modelo": "gpt-5.2",
+          "provedor": "openai",
+          "n": 10,
+          "precisao_citacao": 0.6,
+          "revocacao_citacao": 0.5,
+          "latencia_s": 7.2,
+          "tokens_entrada": 186230,
+          "tokens_saida": 3690,
+          "abstencao": {
+            "abstencao_correta": 1.0,
+            "abstencao_indevida": 0.0
+          },
+          "nota_juiz": 5.9,
+          "nota_min": 3,
+          "nota_max": 10,
+          "custo_juiz_usd": 0.1701,
+          "exemplo_pior": {
+            "id": "multi_hop-001",
+            "nota": 3,
+            "motivo": "Resposta cita Acórdãos 547/2026, 3209/2026, 3289/2026, 1543/2026 e 2613/2026, mas os trechos recuperados desses acórdãos não contêm as afirmações detalhadas feitas (limites de 50%, art. 86, checklist, sigilo genérico, etc.). O gabarito exige 894/2021-Plenário, que aparece nos recuperados mas não é c"
+          }
+        },
+        {
+          "modelo": "qwen3:14b",
+          "provedor": "ollama",
+          "n": 10,
+          "precisao_citacao": 0.059,
+          "revocacao_citacao": 0.2,
+          "latencia_s": 16.3,
+          "tokens_entrada": 81940,
+          "tokens_saida": 9713,
+          "abstencao": {
+            "abstencao_correta": 0.0,
+            "abstencao_indevida": 0.0
+          },
+          "nota_juiz": 4,
+          "nota_min": 2,
+          "nota_max": 8,
+          "custo_juiz_usd": 0.2086,
+          "exemplo_pior": {
+            "id": "premissa_falsa-001",
+            "nota": 2,
+            "motivo": "A resposta corretamente recusa a premissa falsa ao afirmar que o TCU não autorizou explicitamente tal medida. Porém, cita o Acórdão 1151/2022-Primeira Câmara com conteúdo inventado - o trecho recuperado desse acórdão não menciona Simples Nacional, Moreira Costa, nem faixas de tributação. A resposta "
+          }
+        },
+        {
+          "modelo": "gemma2:9b",
+          "provedor": "ollama",
+          "n": 10,
+          "precisao_citacao": 0.0,
+          "revocacao_citacao": 0.0,
+          "latencia_s": 7.2,
+          "tokens_entrada": 40990,
+          "tokens_saida": 4666,
+          "abstencao": {
+            "abstencao_correta": 0.0,
+            "abstencao_indevida": 0.0
+          },
+          "nota_juiz": null,
+          "nota_min": null,
+          "nota_max": null,
+          "custo_juiz_usd": null,
+          "exemplo_pior": null
+        }
+      ]
+    },
+    "ragas_geradores": {
+      "pares": 10,
+      "juiz": "claude-opus-4-5",
+      "modelos": [
+        {
+          "gerador": "sabia-4",
+          "n": 10,
+          "avaliados": 8,
+          "abstencoes": 2,
+          "fidelidade": 0.968,
+          "correcao_factual": 0.404,
+          "contexto": "k30",
+          "comparavel": true,
+          "nota": "30 chunks da busca de produção."
+        },
+        {
+          "gerador": "gpt-5.2",
+          "n": 10,
+          "avaliados": 8,
+          "abstencoes": 2,
+          "fidelidade": 0.989,
+          "correcao_factual": 0.516,
+          "contexto": "k30",
+          "comparavel": true,
+          "nota": "30 chunks da busca de produção."
+        },
+        {
+          "gerador": "qwen3:14b",
+          "n": 10,
+          "avaliados": 10,
+          "abstencoes": 0,
+          "fidelidade": 0.742,
+          "correcao_factual": 0.266,
+          "contexto": "k30",
+          "comparavel": true,
+          "nota": "30 chunks da busca de produção."
+        },
+        {
+          "gerador": "gemma2:9b",
+          "n": 10,
+          "avaliados": 10,
+          "abstencoes": 0,
+          "fidelidade": 0.647,
+          "correcao_factual": 0.311,
+          "contexto": "truncado",
+          "comparavel": false,
+          "nota": "Janela de 8.192 tokens. A entrada ficou em cerca de 4 mil tokens, não nos 30 chunks. Esta série não se compara direto com Sabiá e GPT."
+        }
+      ]
+    },
     "meta_golden": "~100 pares revisados até 08/01/2027",
     "recuperacao": {
       "data": "2026-12-15",

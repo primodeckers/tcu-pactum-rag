@@ -199,14 +199,25 @@ export default function Dashboard() {
 
         <section className="bloco" aria-labelledby="sec-smokes">
           <h2 id="sec-smokes">Geradores</h2>
+          <p className="linha-ui">
+            O número do Qwen, do Sabiá e do GPT é a nota média do juiz, de 0 a 10, nos 10 pares. O
+            Gemma continua no smoke.
+          </p>
           <ul className="ficha">
             {smokes.map((s) => (
               <li key={`${s.provedor}-${s.modelo}`}>
                 <span className="ficha-nome">{s.modelo}</span>
                 <span className="ficha-num">
-                  {s.tok_s != null ? `${s.tok_s} tok/s` : s.status.replace('_', ' ')}
+                  {s.nota_juiz != null
+                    ? fmt1(s.nota_juiz)
+                    : s.tok_s != null
+                      ? `${s.tok_s} tok/s`
+                      : s.status.replace('_', ' ')}
                 </span>
-                <span className="ficha-nota">{s.nota}</span>
+                <span className="ficha-nota">
+                  {s.modelo === 'gemma2:9b' ? 'Contexto truncado. ' : ''}
+                  {s.nota}
+                </span>
               </li>
             ))}
           </ul>
@@ -311,6 +322,82 @@ export default function Dashboard() {
             </div>
           ))}
         </section>
+
+        {e.ragas_geradores?.modelos?.length ? (
+          <section className="bloco" aria-labelledby="sec-ragas-geradores">
+            <h2 id="sec-ragas-geradores">RAGAS nos 10 pares</h2>
+            <p className="linha-ui">
+              O Golden piloto tem 10 pares, não 30. Sabiá, GPT e Qwen foram medidos nos 30 chunks.
+              O Gemma está marcado como contexto truncado: janela de 8.192 tokens, entrada de cerca
+              de 4 mil, e a fidelidade dele não se compara com a dos outros.
+            </p>
+            <ul className="ficha ficha-origem ficha-ragas">
+              <li className="ficha-cabeca">
+                <span className="ficha-nome">Modelo</span>
+                <span className="ficha-col">
+                  <span className="ficha-col-nome">Fidelidade</span>
+                </span>
+                <span className="ficha-col">
+                  <span className="ficha-col-nome">Correção factual</span>
+                </span>
+                <span className="ficha-nota">Contexto</span>
+              </li>
+              {e.ragas_geradores.modelos.map((modelo) => (
+                <li key={modelo.gerador}>
+                  <span className="ficha-nome">{modelo.gerador}</span>
+                  <span className="ficha-num">
+                    {modelo.fidelidade == null ? '—' : fmt2(modelo.fidelidade)}
+                  </span>
+                  <span className="ficha-num">
+                    {modelo.correcao_factual == null ? '—' : fmt2(modelo.correcao_factual)}
+                  </span>
+                  <span className="ficha-nota">
+                    {modelo.comparavel
+                      ? `30 chunks. ${modelo.avaliados} de ${modelo.n} com nota.`
+                      : `Contexto truncado. ${modelo.nota}`}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        {e.geradores?.modelos?.length ? (
+          <section className="bloco" aria-labelledby="sec-geradores">
+            <h2 id="sec-geradores">Nota do juiz nos 10 pares</h2>
+            <p className="linha-ui">
+              Uma chamada do Opus por resposta, nas 30 do Qwen, do Sabiá e do GPT. A régua é 0 a 10.
+              10 é resposta sustentada, com a citação certa. 0 é tese inventada ou premissa falsa
+              confirmada. Não é a fração 0 ou 1 do RAGAS. Custo US${' '}
+              {fmt2(e.geradores.custo_juiz_usd)}.
+            </p>
+            <ul className="ficha ficha-origem">
+              <li className="ficha-cabeca">
+                <span className="ficha-nome">Modelo</span>
+                <span className="ficha-num">Nota</span>
+                <span className="ficha-nota">Citação, tempo e o par mais baixo</span>
+              </li>
+              {e.geradores.modelos.map((modelo) => (
+                <li key={modelo.modelo}>
+                  <span className="ficha-nome">{modelo.modelo}</span>
+                  <span className="ficha-num">
+                    {modelo.nota_juiz == null ? '—' : fmt1(modelo.nota_juiz)}
+                  </span>
+                  <span className="ficha-nota">
+                    Precisão {modelo.precisao_citacao == null ? '—' : fmt2(modelo.precisao_citacao)}
+                    {' · '}revocação{' '}
+                    {modelo.revocacao_citacao == null ? '—' : fmt2(modelo.revocacao_citacao)}
+                    {' · '}
+                    {modelo.latencia_s == null ? '—' : fmt1(modelo.latencia_s)} s.
+                    {modelo.exemplo_pior
+                      ? ` Mais baixa: ${modelo.exemplo_pior.id}, nota ${modelo.exemplo_pior.nota}. ${modelo.exemplo_pior.motivo}`
+                      : ''}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
 
         <section className="bloco" aria-labelledby="sec-exp">
           <h2 id="sec-exp">Experimentos</h2>

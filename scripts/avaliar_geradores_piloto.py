@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import sys
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -24,11 +25,12 @@ from tcu_pactum.evaluation.citacao import avaliar_citacoes
 from tcu_pactum.generation.cliente import criar
 from tcu_pactum.generation.prompts import montar_mensagens
 from tcu_pactum.pipeline import carregar_buscador, filtros_da_consulta
-from tcu_pactum.schema import Candidato, RefAcordao, TipoPergunta
+from tcu_pactum.schema import Candidato, ItemGolden, RefAcordao, TipoPergunta
 
 RAIZ = Path(__file__).resolve().parents[1]
 CONFIG_BUSCA = RAIZ / "configs" / "exemplo_estagio1.yaml"
 CONTEXTOS = RAIZ / "data" / "avaliacao" / "contextos_piloto_k30.jsonl"
+CONTEXTOS_GEMMA = RAIZ / "data" / "avaliacao" / "contextos_gemma_k30.jsonl"
 SAIDA = RAIZ / "data" / "avaliacao" / "geradores_piloto_k30.jsonl"
 
 GERADORES = (
@@ -36,15 +38,17 @@ GERADORES = (
     ModeloConfig(provedor="maritaca", modelo="sabia-4"),
     ModeloConfig(provedor="openai", modelo="gpt-5.2"),
 )
+GEMMA = ModeloConfig(provedor="ollama", modelo="gemma2:9b", num_ctx=8192)
 
 
-def recuperar() -> None:
+def recuperar(destino: Path | None = None) -> None:
+    destino = destino or CONTEXTOS
     cfg = carregar(CONFIG_BUSCA)
     itens = list(ler_jsonl(cfg.golden, ItemGolden))
     print(f"busca k={cfg.recuperacao.k} itens={len(itens)}", flush=True)
     buscador = carregar_buscador(cfg)
-    CONTEXTOS.parent.mkdir(parents=True, exist_ok=True)
-    with CONTEXTOS.open("w", encoding="utf-8") as saida:
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    with destino.open("w", encoding="utf-8") as saida:
         for i, item in enumerate(itens, start=1):
             filtros = filtros_da_consulta(cfg.recuperacao, item.pergunta)
             candidatos = buscador.buscar(item.pergunta, cfg.recuperacao.k, filtros)
@@ -65,7 +69,7 @@ def recuperar() -> None:
             print(f"[{i}/{len(itens)}] {item.id} chunks={len(candidatos)}", flush=True)
     cliente = buscador.base.buscadores[1].cliente
     cliente.close()
-    print(f"arquivo={CONTEXTOS}", flush=True)
+    print(f"arquivo={destino}", flush=True)
 
 
 def ja_feitos() -> set[tuple[str, str]]:
@@ -180,30 +184,69 @@ def gerar() -> None:
     apis = GERADORES[1:]
     prontos = frozenset(feitos)
 
-    def serie(modelo: ModeloConfig) -> list[dict]:
-        saida_modelo = []
+    trava = threading.Lock()
+
+    def gravar(registro: dict) -> None:
+        with trava:
+            with SAIDA.open("a", encoding="utf-8") as saida:
+                saida.write(json.dumps(registro, ensure_ascii=False) + "\n")
+
+    def serie(modelo: ModeloConfig) -> None:
         for item in itens:
             registro = avaliar_um(item, modelo, prontos)
             if registro is not None:
-                saida_modelo.append(registro)
-        return saida_modelo
+                gravar(registro)
 
     with ThreadPoolExecutor(max_workers=2) as pool:
         futuros = [pool.submit(serie, modelo) for modelo in apis]
-        locais = serie(qwen)
-        remotos = [registro for futuro in futuros for registro in futuro.result()]
-    with SAIDA.open("a", encoding="utf-8") as saida:
-        for registro in locais + remotos:
-            saida.write(json.dumps(registro, ensure_ascii=False) + "\n")
+        serie(qwen)
+        for futuro in futuros:
+            futuro.result()
     linhas = [json.loads(l) for l in SAIDA.read_text(encoding="utf-8").splitlines() if l.strip()]
     resumir(linhas)
 
 
+def gerar_modelo(modelo: ModeloConfig, contextos: Path = CONTEXTOS) -> None:
+    carregar_dotenv()
+    if not contextos.exists():
+        raise SystemExit("falta a busca; rode antes com o argumento recuperar")
+    itens = [json.loads(l) for l in contextos.read_text(encoding="utf-8").splitlines() if l.strip()]
+    prontos = frozenset(ja_feitos())
+    SAIDA.parent.mkdir(parents=True, exist_ok=True)
+    print(f"modelo={modelo.modelo} num_ctx={modelo.num_ctx} pares={len(itens)}", flush=True)
+    with SAIDA.open("a", encoding="utf-8") as saida:
+        for item in itens:
+            registro = avaliar_um(item, modelo, prontos)
+            if registro is None:
+                continue
+            saida.write(json.dumps(registro, ensure_ascii=False) + "\n")
+            saida.flush()
+    linhas = [json.loads(l) for l in SAIDA.read_text(encoding="utf-8").splitlines() if l.strip()]
+    resumir([l for l in linhas if l.get("modelo") == modelo.modelo])
+
+
 def main() -> None:
-    if len(sys.argv) != 2 or sys.argv[1] not in {"recuperar", "gerar"}:
-        raise SystemExit("uso: avaliar_geradores_piloto.py recuperar|gerar")
+    if len(sys.argv) != 2 or sys.argv[1] not in {"recuperar", "gerar", "gemma"}:
+        raise SystemExit("uso: avaliar_geradores_piloto.py recuperar|gerar|gemma")
     if sys.argv[1] == "recuperar":
         recuperar()
+    elif sys.argv[1] == "gemma":
+        recuperar(CONTEXTOS_GEMMA)
+        if SAIDA.exists():
+            linhas = [
+                json.loads(l)
+                for l in SAIDA.read_text(encoding="utf-8").splitlines()
+                if l.strip() and json.loads(l).get("modelo") != GEMMA.modelo
+            ]
+            SAIDA.write_text(
+                "".join(json.dumps(l, ensure_ascii=False) + "\n" for l in linhas),
+                encoding="utf-8",
+            )
+            print(f"mantidos={len(linhas)} sem {GEMMA.modelo}", flush=True)
+        gerar_modelo(
+            ModeloConfig(provedor="ollama", modelo="gemma2:9b", num_ctx=32768),
+            CONTEXTOS_GEMMA,
+        )
     else:
         gerar()
 

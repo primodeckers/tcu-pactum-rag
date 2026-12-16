@@ -249,7 +249,11 @@ Toda a parte local roda em uma única estação com **NVIDIA RTX 4090 de 24 GB d
 
 **Cabeçalhos no dashboard.** Em `/dashboard`, a tabela RAGAS separa os dois números. A primeira coluna se chama **Fidelidade** e diz: fração das frases da resposta que o juiz achou no enunciado. A segunda se chama **Correção factual** e diz: também cobra o pedaço do enunciado que a resposta omitiu.
 
-**Origem.** Fidelidade e correção factual vêm do RAGAS e esta série já rodou. Recall, citação, abstenção, latência e custo são código do projeto. Recall do piloto, a latência e o custo do juiz Opus têm número. Citação e abstenção dos geradores têm o código pronto e ainda não têm série.
+**Origem.** Fidelidade e correção factual vêm do RAGAS e esta série já rodou. Recall, citação, abstenção, latência e custo são código do projeto. Nos 10 pares assinados, com a busca de produção e K = 30, Qwen, Sabiá e GPT já têm citação, abstenção e latência. O custo em dólar desses três continua zerado no cliente.
+
+**Nota do juiz nas 30 respostas (16/12/2026).** Uma chamada do Opus por resposta, sem RAGAS. A régua é 0 a 10: 10 é resposta sustentada com a citação certa, 0 é tese inventada ou premissa falsa confirmada. Médias: Sabiá 6,1, GPT 5,9, Qwen 4,0. Arquivo `data/avaliacao/juiz_geradores_piloto_k30.jsonl`. Custo US$ 0,55. O Golden piloto tem **10 pares**, não 30. As 30 notas são três modelos vezes esses 10.
+
+**Gemma e a janela.** O Gemma 2 9B está com `num_ctx` 8.192. Os 30 chunks da produção não cabem. A entrada que ele de fato avaliou ficou em cerca de 4 mil tokens. A série RAGAS do Gemma mede fidelidade contra esse contexto truncado. Não se compara direto com Sabiá e GPT, que viram os 30 chunks. Nos 10 pares, fidelidade e correção factual: Sabiá 0,968 e 0,404, GPT 0,989 e 0,516, Qwen 0,742 e 0,266, Gemma (contexto truncado) 0,647 e 0,311. Custo US$ 9,44. Arquivo `data/avaliacao/ragas_geradores_piloto_k30.jsonl`.
 
 **Régua.** Cada frase recebe 0 ou 1. O Opus quebra a resposta em frases curtas e pergunta se dá para tirar a frase direto do enunciado. 1 se dá, 0 se não dá. A nota do par é a fração de 1. Duas frases com 1 e uma com 0 dão 0,67. A fidelidade olha só as frases escritas. A correção factual também cobra o que ficou de fora.
 

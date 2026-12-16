@@ -13,12 +13,17 @@ from datetime import date
 from pathlib import Path
 
 from tcu_pactum.config import carregar
+from tcu_pactum.evaluation.abstencao import taxas
+from tcu_pactum.schema import TipoPergunta
 
 RAIZ = Path(__file__).resolve().parents[1]
 GOLDEN = RAIZ / "data" / "golden"
 RECALL = RAIZ / "data" / "avaliacao" / "recall_piloto_v0.json"
 REVALIDACAO = RAIZ / "data" / "golden" / "piloto_juiz_revalidacao_k30.jsonl"
 RAGAS = RAIZ / "data" / "avaliacao" / "ragas_candidatos_v0.jsonl"
+RAGAS_GERADORES = RAIZ / "data" / "avaliacao" / "ragas_geradores_piloto_k30.jsonl"
+GERADORES = RAIZ / "data" / "avaliacao" / "geradores_piloto_k30.jsonl"
+JUIZ_GERADORES = RAIZ / "data" / "avaliacao" / "juiz_geradores_piloto_k30.jsonl"
 SAIDA = RAIZ / "web" / "public" / "metricas.json"
 
 
@@ -90,8 +95,155 @@ def _ragas() -> list[dict] | None:
     return saida
 
 
+def _smokes(geradores: dict | None) -> list[dict]:
+    por = {m["modelo"]: m for m in (geradores or {}).get("modelos", [])}
+
+    def serie(modelo: str, provedor: str) -> dict:
+        medido = por.get(modelo)
+        if not medido or medido.get("nota_juiz") is None:
+            return {
+                "modelo": modelo,
+                "provedor": provedor,
+                "status": "smoke_ok",
+                "nota": "geração testada; sem série nos 10 pares",
+            }
+        return {
+            "modelo": modelo,
+            "provedor": provedor,
+            "status": "medido",
+            "nota_juiz": medido["nota_juiz"],
+            "latencia_s": medido["latencia_s"],
+            "nota": (
+                f"10 pares, K = 30. Nota do juiz {_pt(medido['nota_juiz'])} "
+                f"(de {medido['nota_min']} a {medido['nota_max']}). "
+                f"Latência {_pt(medido['latencia_s'])} s. "
+                f"Citação {_pt(medido['precisao_citacao'])} / {_pt(medido['revocacao_citacao'])}."
+            ),
+        }
+
+    return [
+        {
+            "modelo": "gemma2:9b",
+            "provedor": "ollama",
+            "status": "truncado",
+            "nota": (
+                "Janela de 8.192 tokens. A entrada ficou em cerca de 4 mil tokens, "
+                "não nos 30 chunks. A fidelidade RAGAS usa essa cauda e não se compara "
+                "com Sabiá e GPT. O Golden piloto tem 10 pares, não 30."
+            ),
+        },
+        serie("qwen3:14b", "ollama"),
+        serie("sabia-4", "maritaca"),
+        serie("gpt-5.2", "openai"),
+    ]
+
+
+def _ragas_geradores() -> dict | None:
+    if not RAGAS_GERADORES.exists():
+        return None
+    linhas = [r for r in carregar_jsonl(RAGAS_GERADORES) if not r.get("erro")]
+    if not linhas:
+        return None
+    por: dict[str, list[dict]] = {}
+    for linha in linhas:
+        por.setdefault(str(linha.get("gerador")), []).append(linha)
+    modelos = []
+    for gerador, grupo in por.items():
+        fid = [float(i["faithfulness"]) for i in grupo if i.get("faithfulness") is not None]
+        corr = [
+            float(i["factual_correctness"])
+            for i in grupo
+            if i.get("factual_correctness") is not None
+        ]
+        truncado = any(i.get("contexto") == "truncado" for i in grupo)
+        modelos.append(
+            {
+                "gerador": gerador,
+                "n": len(grupo),
+                "avaliados": len(fid),
+                "abstencoes": sum(1 for i in grupo if i.get("abstencao")),
+                "fidelidade": round(st.mean(fid), 3) if fid else None,
+                "correcao_factual": round(st.mean(corr), 3) if corr else None,
+                "contexto": "truncado" if truncado else "k30",
+                "comparavel": not truncado,
+                "nota": grupo[0].get("nota") or "",
+            }
+        )
+    return {
+        "pares": 10,
+        "juiz": linhas[0].get("juiz") or "",
+        "modelos": modelos,
+    }
+
+
 def _pt(valor: float) -> str:
     return f"{valor:.2f}".replace(".", ",")
+
+
+def _media(valores: list[float], casas: int = 3) -> float | None:
+    return round(st.mean(valores), casas) if valores else None
+
+
+def _geradores() -> dict | None:
+    if not GERADORES.exists():
+        return None
+    linhas = [r for r in carregar_jsonl(GERADORES) if not r.get("erro")]
+    if not linhas:
+        return None
+    notas: dict[tuple[str, str], dict] = {}
+    if JUIZ_GERADORES.exists():
+        for registro in carregar_jsonl(JUIZ_GERADORES):
+            if registro.get("erro") or registro.get("nota") is None:
+                continue
+            notas[(registro["id"], registro["modelo"])] = registro
+    por_modelo: dict[str, list[dict]] = {}
+    for linha in linhas:
+        por_modelo.setdefault(linha["modelo"], []).append(linha)
+    modelos = []
+    for modelo, grupo in por_modelo.items():
+        juiz = [notas[(g["id"], modelo)] for g in grupo if (g["id"], modelo) in notas]
+        pior = min(juiz, key=lambda r: r["nota"]) if juiz else None
+        modelos.append(
+            {
+                "modelo": modelo,
+                "provedor": grupo[0]["provedor"],
+                "n": len(grupo),
+                "precisao_citacao": _media(
+                    [g["precisao_citacao"] for g in grupo if g["precisao_citacao"] is not None]
+                ),
+                "revocacao_citacao": _media(
+                    [g["revocacao_citacao"] for g in grupo if g["revocacao_citacao"] is not None]
+                ),
+                "latencia_s": _media(
+                    [g["latencia_s"] for g in grupo if g["latencia_s"] is not None],
+                    1,
+                ),
+                "tokens_entrada": sum(g["tokens_entrada"] for g in grupo),
+                "tokens_saida": sum(g["tokens_saida"] for g in grupo),
+                "abstencao": taxas(
+                    [g["texto"] for g in grupo],
+                    [TipoPergunta(g["tipo"]) for g in grupo],
+                ),
+                "nota_juiz": _media([j["nota"] for j in juiz], 1),
+                "nota_min": min(j["nota"] for j in juiz) if juiz else None,
+                "nota_max": max(j["nota"] for j in juiz) if juiz else None,
+                "custo_juiz_usd": round(sum(j["custo_usd"] for j in juiz), 4) if juiz else None,
+                "exemplo_pior": (
+                    None
+                    if pior is None
+                    else {"id": pior["id"], "nota": pior["nota"], "motivo": pior["motivo"]}
+                ),
+            }
+        )
+    custo = round(sum(m["custo_juiz_usd"] or 0 for m in modelos), 4)
+    return {
+        "n_pares": 10,
+        "k": 30,
+        "juiz": "claude-opus-4-5",
+        "regua": "0 a 10",
+        "custo_juiz_usd": custo,
+        "modelos": modelos,
+    }
 
 
 def _texto_estagio1(recall: dict | None) -> str:
@@ -165,6 +317,7 @@ def main() -> None:
     veredictos = contagem(juizes, "veredicto")
     decisoes = contagem(revisao, "decisao")
     recall = json.loads(RECALL.read_text(encoding="utf-8")) if RECALL.exists() else None
+    geradores = _geradores()
 
     payload = {
         "gerado_em": date.today().isoformat(),
@@ -239,41 +392,17 @@ def main() -> None:
             "nota_media": round(st.mean(notas), 2),
             "custo_usd_approx": 0.07,
         },
-        "smokes": [
-            {
-                "modelo": "gemma2:9b",
-                "provedor": "ollama",
-                "status": "medido",
-                "data": "2026-12-15",
-                "segundos_approx": 7,
-                "tokens_saida": 301,
-                "tok_s": 58,
-                "n_trechos": 10,
-                "nota": "smoke SSE /api/perguntar",
-            },
-            {
-                "modelo": "qwen3:14b",
-                "provedor": "ollama",
-                "status": "smoke_ok",
-                "nota": "streaming OK; sem série formal salva",
-            },
-            {
-                "modelo": "sabia-4",
-                "provedor": "maritaca",
-                "status": "smoke_ok",
-                "nota": "geração OK; sem stream nativo (caminho não-stream)",
-            },
-            {
-                "modelo": "gpt-5.2",
-                "provedor": "openai",
-                "status": "smoke_ok",
-                "nota": "geração OK; sem série formal salva",
-            },
-        ],
+        "smokes": _smokes(geradores),
         "experimentos": {
             "status": "piloto de recuperação medido" if recall else "pendente",
             "estagio1": _texto_estagio1(recall),
-            "estagio2": "comparativo geradores + juiz LLM pendente",
+            "estagio2": (
+                "Qwen, Sabiá e GPT nos 10 pares, busca de produção k=30, com nota do Opus"
+                if geradores
+                else "comparativo geradores + juiz LLM pendente"
+            ),
+            "geradores": geradores,
+            "ragas_geradores": _ragas_geradores(),
             "meta_golden": "~100 pares revisados até 08/01/2027",
             "recuperacao": recall,
             "revalidacao_juiz": _revalidacao_juiz(),
