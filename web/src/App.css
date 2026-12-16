@@ -73,6 +73,7 @@
 .cabecalho {
   position: absolute;
   inset: 0 auto auto 0;
+  z-index: 4;
   width: calc(1231 * var(--u));
   height: calc(80 * var(--u));
 }
@@ -87,6 +88,29 @@
   font-size: calc(42 * var(--u));
   line-height: calc(48 * var(--u));
   letter-spacing: 0.02em;
+}
+
+.link-dashboard {
+  position: absolute;
+  right: calc(48 * var(--u));
+  top: calc(6 * var(--u));
+  z-index: 5;
+  font-family: var(--f-rotulo);
+  font-weight: 600;
+  font-size: calc(12.5 * var(--u));
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--tinta-suave);
+  border-bottom: 1px solid color-mix(in srgb, var(--contorno) 40%, transparent);
+  padding-bottom: 1px;
+  background: var(--pagina);
+}
+
+.link-dashboard:hover {
+  color: var(--tinta);
+  border-color: var(--tinta);
 }
 
 .filtros {
@@ -132,9 +156,10 @@
 
 .aviso {
   position: absolute;
-  left: calc(1000 * var(--u));
-  top: calc(36 * var(--u));
-  width: calc(190 * var(--u));
+  right: calc(48 * var(--u));
+  top: calc(28 * var(--u));
+  width: max-content;
+  max-width: calc(280 * var(--u));
   margin: 0;
   font-family: var(--f-rotulo);
   font-weight: 600;
@@ -805,6 +830,7 @@
 
   .cabecalho,
   .marca,
+  .link-dashboard,
   .filtros,
   .aviso,
   .pergunta,
@@ -820,6 +846,11 @@
     inset: auto;
     width: auto;
     height: auto;
+  }
+
+  .link-dashboard {
+    font-size: 12.5px;
+    justify-self: start;
   }
 
   .cabecalho {

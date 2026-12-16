@@ -3,7 +3,7 @@
 nome: estagio2-geradores
 estagio: 2
 corpus: data/processed/acordaos.jsonl
-golden: data/golden/golden_v0.jsonl
+golden: data/golden/golden_piloto_v0.jsonl
 
 chunking:
   estrategia: estrutural

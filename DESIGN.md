@@ -259,7 +259,7 @@ Cantos quase retos no aparato de papel (2–3u em pergunta, botão, trecho, filt
 - Mancha de pergaminho + fios + abas de lei embarcados; markdown (negrito/itálico) na resposta.
 - Corpus demo: 4.903 acórdãos (BGE); seletor alinhado a `configs/exemplo_estagio2.yaml` (`qwen3:14b`, `gemma2:9b`, …).
 - Streaming ponta a ponta; trechos e tokens sincronizados no primeiro pedaço.
-- Curadoria Golden: resultados do piloto Opus em `data/golden/`; UI de dashboard de revisão **ainda não** — prioridade atual é revisão humana do piloto.
+- Curadoria Golden: resultados do piloto em `data/golden/`. **`/dashboard`** separa a origem: fidelidade e correção factual vêm do RAGAS (série dos 153 já medida); Recall, citação, abstenção, latência e custo são código do projeto. A tabela RAGAS tem duas colunas com cabeçalho: Fidelidade (fração das frases da resposta que o juiz achou no enunciado) e Correção factual (também cobra o pedaço omitido). A régua de cada frase é 0 ou 1. Não é curadoria item a item. UI de revisão humana na tela **ainda não**.
 - Direção: este arquivo + `.impeccable/design.json`. Marcos: demo RAG **19/12**; Golden ~100 **08/01**.
 
 ## Do's and Don'ts

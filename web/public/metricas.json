@@ -1,0 +1,375 @@
+{
+  "gerado_em": "2026-12-16",
+  "fonte": "scripts/gerar_metricas_dashboard.py",
+  "corpus": {
+    "acordaos": 4903,
+    "periodo": "2021–2026",
+    "tokens_voto_acordao_est": 22000000,
+    "tokens_com_relatorio_est": 96000000,
+    "chunks_indexados": 41806,
+    "qdrant_sqlite_mb": 514,
+    "indice": "estagio1-estrutural-hibrida-rerank",
+    "embedding": "BAAI/bge-m3",
+    "reranker": "BAAI/bge-reranker-v2-m3"
+  },
+  "arquitetura": {
+    "chunking": "estrutural",
+    "tamanho": 400,
+    "sobreposicao": 50,
+    "cabecalho": true,
+    "variante": "hibrida_rerank",
+    "k": 30,
+    "k_candidatos": 50,
+    "filtros_fixos_secoes": [
+      "Voto",
+      "Acórdão"
+    ],
+    "timeout_consulta_s": 180,
+    "ollama_keep_alive": "30m",
+    "hardware": "RTX 4090 24 GB",
+    "num_ctx": {
+      "qwen3:14b": 16384,
+      "gemma2:9b": 8192
+    }
+  },
+  "golden": {
+    "candidatos": 153,
+    "candidatos_por_tipo": {
+      "evolucao": 30,
+      "multi_hop": 38,
+      "fora_de_escopo": 30,
+      "busca_direta": 55
+    },
+    "piloto_juiz": 20,
+    "revisao_humana": 14,
+    "publicados": 10,
+    "rejeitados": 4,
+    "publicados_por_tipo": {
+      "busca_direta": 3,
+      "multi_hop": 5,
+      "fora_de_escopo": 2
+    },
+    "decisoes_revisao": {
+      "editar": 5,
+      "rejeitar": 4,
+      "manter": 5
+    },
+    "revisor": "Alexandre Ferreira Ponte",
+    "funil": [
+      {
+        "etapa": "candidatos_v0",
+        "n": 153
+      },
+      {
+        "etapa": "piloto_juiz_opus",
+        "n": 20
+      },
+      {
+        "etapa": "revisao_humana",
+        "n": 14
+      },
+      {
+        "etapa": "golden_piloto_v0",
+        "n": 10
+      },
+      {
+        "etapa": "rejeitados",
+        "n": 4
+      }
+    ]
+  },
+  "juiz_opus": {
+    "modelo": "claude-opus-4-5",
+    "n": 20,
+    "veredictos": {
+      "aceita": 11,
+      "rejeita": 8,
+      "duvida": 1
+    },
+    "tokens_entrada": {
+      "soma": 9375,
+      "media": 468.8,
+      "min": 401,
+      "max": 533
+    },
+    "tokens_saida": {
+      "soma": 1114,
+      "media": 55.7,
+      "min": 48,
+      "max": 77
+    },
+    "latencia_s": {
+      "soma": 41.96,
+      "media": 2.1,
+      "p50": 2.11,
+      "min": 1.714,
+      "max": 2.577
+    },
+    "tok_s_saida_approx": 26.55,
+    "nota_media": 6,
+    "custo_usd_approx": 0.07
+  },
+  "smokes": [
+    {
+      "modelo": "gemma2:9b",
+      "provedor": "ollama",
+      "status": "medido",
+      "data": "2026-12-15",
+      "segundos_approx": 7,
+      "tokens_saida": 301,
+      "tok_s": 58,
+      "n_trechos": 10,
+      "nota": "smoke SSE /api/perguntar"
+    },
+    {
+      "modelo": "qwen3:14b",
+      "provedor": "ollama",
+      "status": "smoke_ok",
+      "nota": "streaming OK; sem série formal salva"
+    },
+    {
+      "modelo": "sabia-4",
+      "provedor": "maritaca",
+      "status": "smoke_ok",
+      "nota": "geração OK; sem stream nativo (caminho não-stream)"
+    },
+    {
+      "modelo": "gpt-5.2",
+      "provedor": "openai",
+      "status": "smoke_ok",
+      "nota": "geração OK; sem série formal salva"
+    }
+  ],
+  "experimentos": {
+    "status": "piloto de recuperação medido",
+    "estagio1": "Piloto n=10, índice estagio1-estrutural-hibrida-rerank. Baseline Recall@10=0,60 Hit@10=0,70 MRR=0,45. Expansão Recall@10=0,75 Hit@10=0,80 MRR=0,48. Rerank BAAI/bge-reranker-v2-m3 no top 30: Recall@10=0,70 Hit@10=0,70 MRR=0,45. Produção hibrida_rerank k=30, sem expansão: Recall@10=0,60 Hit@10=0,70 Recall@30=0,85 Hit@30=0,90.",
+    "estagio2": "comparativo geradores + juiz LLM pendente",
+    "meta_golden": "~100 pares revisados até 08/01/2027",
+    "recuperacao": {
+      "data": "2026-12-15",
+      "n": 10,
+      "golden": "data\\golden\\golden_piloto_v0.jsonl",
+      "indice": "estagio1-estrutural-hibrida-rerank",
+      "profundidade_chunks": 50,
+      "ks": [
+        1,
+        5,
+        10,
+        20,
+        30
+      ],
+      "baseline_declarada": {
+        "recall@10": 0.6,
+        "hit@10": 0.7
+      },
+      "baseline": {
+        "mrr": 0.4490038314176245,
+        "recall@1": 0.25,
+        "hit@1": 0.3,
+        "recall@5": 0.45,
+        "hit@5": 0.6,
+        "recall@10": 0.6,
+        "hit@10": 0.7,
+        "recall@20": 0.85,
+        "hit@20": 0.9,
+        "recall@30": 0.95,
+        "hit@30": 1.0
+      },
+      "expansao": {
+        "mrr": 0.47823593073593074,
+        "recall@1": 0.25,
+        "hit@1": 0.3,
+        "recall@5": 0.55,
+        "hit@5": 0.7,
+        "recall@10": 0.75,
+        "hit@10": 0.8,
+        "recall@20": 0.8,
+        "hit@20": 0.8,
+        "recall@30": 0.85,
+        "hit@30": 0.9
+      },
+      "rerank": {
+        "mrr": 0.4462121212121212,
+        "recall@1": 0.25,
+        "hit@1": 0.3,
+        "recall@5": 0.45,
+        "hit@5": 0.6,
+        "recall@10": 0.7,
+        "hit@10": 0.7,
+        "recall@20": 0.8,
+        "hit@20": 0.8,
+        "recall@30": 0.85,
+        "hit@30": 0.9
+      },
+      "reranker": "BAAI/bge-reranker-v2-m3",
+      "pool_rerank": 30,
+      "multi_hop": [
+        {
+          "id": "multi_hop-004",
+          "gabarito": [
+            {
+              "chave": "469/2026-Plenário",
+              "base": "fora",
+              "exp": "fora",
+              "rerank": "fora"
+            },
+            {
+              "chave": "470/2022-Plenário",
+              "base": "29",
+              "exp": "22",
+              "rerank": "22"
+            }
+          ]
+        },
+        {
+          "id": "multi_hop-002",
+          "gabarito": [
+            {
+              "chave": "519/2025-Plenário",
+              "base": "18",
+              "exp": "fora",
+              "rerank": "fora"
+            },
+            {
+              "chave": "2939/2021-Plenário",
+              "base": "25",
+              "exp": "35",
+              "rerank": "fora"
+            }
+          ]
+        }
+      ],
+      "nota": "Baseline: pergunta inteira, híbrida com rerank, top 50 chunks. Expansão: partes coordenadas e uma paráfrase do gemma2:9b, cada uma rerankeada e fundida por RRF. Rerank: o cross-encoder reordena os 30 chunks do topo fundido contra a pergunta original. Métrica no acórdão.",
+      "producao": {
+        "variante": "hibrida_rerank",
+        "k": 30,
+        "k_candidatos": 50,
+        "reranker": "BAAI/bge-reranker-v2-m3",
+        "expansao": false,
+        "segundo_passe": false,
+        "metricas": {
+          "mrr": 0.44555555555555554,
+          "recall@1": 0.25,
+          "hit@1": 0.3,
+          "recall@5": 0.45,
+          "hit@5": 0.6,
+          "recall@10": 0.6,
+          "hit@10": 0.7,
+          "recall@20": 0.85,
+          "hit@20": 0.9,
+          "recall@30": 0.85,
+          "hit@30": 0.9
+        },
+        "multi_hop": [
+          {
+            "id": "multi_hop-004",
+            "gabarito": [
+              {
+                "chave": "469/2026-Plenário",
+                "pos": "fora"
+              },
+              {
+                "chave": "470/2022-Plenário",
+                "pos": "fora"
+              }
+            ]
+          },
+          {
+            "id": "multi_hop-002",
+            "gabarito": [
+              {
+                "chave": "519/2025-Plenário",
+                "pos": "18"
+              },
+              {
+                "chave": "2939/2021-Plenário",
+                "pos": "fora"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "revalidacao_juiz": {
+      "n": 10,
+      "mudaram_n": 4,
+      "mudaram": [
+        {
+          "id": "busca_direta-005",
+          "anterior": "rejeita",
+          "novo": "aceita"
+        },
+        {
+          "id": "multi_hop-001",
+          "anterior": "rejeita",
+          "novo": "aceita"
+        },
+        {
+          "id": "multi_hop-003",
+          "anterior": "duvida",
+          "novo": "aceita"
+        },
+        {
+          "id": "premissa_falsa-001",
+          "anterior": "rejeita",
+          "novo": "aceita"
+        }
+      ],
+      "duvida": 0,
+      "funil": "153→20→14→10"
+    },
+    "ragas": [
+      {
+        "gerador": "qwen3:14b",
+        "n": 153,
+        "avaliados": 138,
+        "abstencoes": 15,
+        "fidelidade": 0.814,
+        "correcao_factual": 0.738,
+        "juiz": "claude-opus-4-5",
+        "por_tipo": [
+          {
+            "tipo": "evolucao",
+            "n": 30,
+            "avaliados": 30,
+            "abstencoes": 0,
+            "fidelidade": 0.561,
+            "correcao_factual": 0.537
+          },
+          {
+            "tipo": "multi_hop",
+            "n": 38,
+            "avaliados": 38,
+            "abstencoes": 0,
+            "fidelidade": 0.919,
+            "correcao_factual": 0.748
+          },
+          {
+            "tipo": "premissa_falsa",
+            "n": 15,
+            "avaliados": 15,
+            "abstencoes": 0,
+            "fidelidade": 0.807,
+            "correcao_factual": 0.813
+          },
+          {
+            "tipo": "busca_direta",
+            "n": 55,
+            "avaliados": 55,
+            "abstencoes": 0,
+            "fidelidade": 0.882,
+            "correcao_factual": 0.82
+          },
+          {
+            "tipo": "sem_respaldo",
+            "n": 15,
+            "avaliados": 0,
+            "abstencoes": 15,
+            "fidelidade": null,
+            "correcao_factual": null
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -45,7 +45,11 @@ class CrossEncoderST:
 
 
 class BuscadorComRerank:
-    """Pega `k_candidatos` na busca de baixo e reordena."""
+    """Um passe do cross-encoder sobre os candidatos híbridos.
+
+    A rota de produção devolve os `k` primeiros depois desse passe.
+    O corte `pool` de `reranquear` é só do experimento de segundo passe.
+    """
 
     def __init__(self, base: Buscador, reranker: Reranker, k_candidatos: int = 50) -> None:
         self.base = base
@@ -57,8 +61,21 @@ class BuscadorComRerank:
         candidatos = self.base.buscar(consulta, self.k_candidatos, filtros)
         if not candidatos:
             return []
-        scores = self.reranker.pontuar(consulta, [c.chunk.texto_indexavel() for c in candidatos])
-        ordem = sorted(zip(scores, candidatos, strict=True), key=lambda par: par[0], reverse=True)
-        return [
-            Candidato(chunk=c.chunk, score=float(s), origem=self.nome) for s, c in ordem[:k]
-        ]
+        return reranquear(self.reranker, consulta, candidatos, k, self.nome)
+
+
+def reranquear(
+    reranker: Reranker,
+    consulta: str,
+    candidatos: Sequence[Candidato],
+    k: int,
+    origem: str = "rerank",
+    pool: int | None = None,
+) -> list[Candidato]:
+    """Reordena o topo com o cross-encoder. A consulta é a pergunta original."""
+    topo = list(candidatos if pool is None else candidatos[:pool])
+    if not topo:
+        return []
+    scores = reranker.pontuar(consulta, [c.chunk.texto_indexavel() for c in topo])
+    ordem = sorted(zip(scores, topo, strict=True), key=lambda par: par[0], reverse=True)
+    return [Candidato(chunk=c.chunk, score=float(s), origem=origem) for s, c in ordem[:k]]

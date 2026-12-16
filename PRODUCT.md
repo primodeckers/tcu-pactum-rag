@@ -44,7 +44,7 @@ Corpus aberto do próprio TCU (acórdãos de 2021 a 2026, licitações e contrat
 - Pipeline em três momentos: ingestão offline, indexação offline (BGE-M3/Qdrant), consulta online (híbrida + SSE + UI).
 - Ollama local: `keep_alive=30m` entre consultas.
 - Exemplo já gerado (Qwen): atestado de capacidade técnica acima de 50% (Acórdãos 1621/2021, 1378/2023 e 534/2026-Plenário).
-- Não há métricas de qualidade publicáveis ainda; a tela não deve exibir números de acerto.
+- A tela de **consulta** (`/`) não exibe números de acerto. O **`/dashboard`** separa a origem: fidelidade e correção factual são RAGAS, já medidas nos 153 candidatos do Qwen (0,814 e 0,738 nas 138 respostas com frase; 15 abstenções sem nota). Recall, citação, abstenção, latência e custo são código do projeto. A tabela RAGAS tem cabeçalho nas duas colunas. A régua: o Opus quebra a resposta em frases curtas e marca 0 ou 1, conforme dê para tirar a frase direto do enunciado. A nota é a fração de 1.
 
 ## Product Principles
 

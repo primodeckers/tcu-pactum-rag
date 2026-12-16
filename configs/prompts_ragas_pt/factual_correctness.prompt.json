@@ -1,0 +1,32 @@
+{
+  "classe": "ClaimDecompositionPrompt",
+  "language": "portuguese",
+  "instruction": "Decomponha e divida cada uma das frases de entrada em uma ou mais declarações independentes. Cada declaração deve ser uma afirmação autônoma que pode ser verificada independentemente.\nSiga o nível de atomicidade e cobertura conforme mostrado nos exemplos.",
+  "examples": [
+    [
+      {
+        "response": "Charles Babbage foi um matemático, filósofo e crítico gastronômico francês.",
+        "atomicity": "low",
+        "coverage": "low"
+      },
+      {
+        "claims": [
+          "Charles Babbage foi um matemático e filósofo."
+        ]
+      }
+    ],
+    [
+      {
+        "response": "Albert Einstein foi um físico teórico alemão. Ele desenvolveu a teoria da relatividade e também contribuiu para o desenvolvimento da mecânica quântica.",
+        "atomicity": "low",
+        "coverage": "low"
+      },
+      {
+        "claims": [
+          "Albert Einstein foi um físico alemão.",
+          "Albert Einstein desenvolveu a relatividade e contribuiu para a mecânica quântica."
+        ]
+      }
+    ]
+  ]
+}

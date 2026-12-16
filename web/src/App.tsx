@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, FormEvent, KeyboardEvent } from 'react'
+import { Link } from 'react-router-dom'
 import './App.css'
 import { ErroApi, perguntar, type EventoStream } from './api'
 import { EXEMPLO } from './exemplo'
@@ -366,6 +367,7 @@ export default function App() {
 
         <header className="cabecalho">
           <h1 className="marca">TCU-PACTUM</h1>
+          <Link className="link-dashboard" to="/dashboard">Métricas</Link>
           <nav className="filtros" aria-label="Filtros da consulta">
             <button type="button" className="filtro filtro-periodo" popoverTarget="pop-periodo">
               {filtroAtivo('PERÍODO', periodo)}

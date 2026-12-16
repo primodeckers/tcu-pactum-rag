@@ -1,0 +1,42 @@
+{
+  "classe": "NLIStatementPrompt",
+  "language": "portuguese",
+  "instruction": "Sua tarefa é julgar a fidelidade de uma série de declarações com base em um contexto dado. Para cada declaração, você deve retornar verdict como 1 se a declaração puder ser diretamente inferida com base no contexto ou 0 se a declaração não puder ser diretamente inferida com base no contexto.",
+  "examples": [
+    [
+      {
+        "context": "John é um estudante na Universidade XYZ. Ele está cursando uma graduação em Computer Science. Ele está matriculado em várias disciplinas neste semestre, incluindo Data Structures, Algorithms e Database Management. John é um estudante dedicado e passa uma quantidade significativa de tempo estudando e completando trabalhos. Ele frequentemente fica até tarde na biblioteca para trabalhar em seus projetos.",
+        "statements": [
+          "John está cursando Biology.",
+          "John está fazendo um curso de Artificial Intelligence.",
+          "John é um estudante dedicado.",
+          "John tem um emprego de meio período."
+        ]
+      },
+      {
+        "statements": [
+          {
+            "statement": "John está cursando Biology.",
+            "reason": "A especialização de John é explicitamente declarada como Computer Science, não Biology.",
+            "verdict": 0
+          },
+          {
+            "statement": "John está fazendo um curso de Artificial Intelligence.",
+            "reason": "O contexto menciona cursos em Data Structures, Algorithms e Database Management, mas não menciona Artificial Intelligence.",
+            "verdict": 0
+          },
+          {
+            "statement": "John é um estudante dedicado.",
+            "reason": "O contexto afirma que John é um estudante dedicado que passa uma quantidade significativa de tempo estudando e completando trabalhos.",
+            "verdict": 1
+          },
+          {
+            "statement": "John tem um emprego de meio período.",
+            "reason": "Não há informação no contexto sobre John ter um emprego de meio período.",
+            "verdict": 0
+          }
+        ]
+      }
+    ]
+  ]
+}

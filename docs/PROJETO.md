@@ -177,6 +177,19 @@ A taxonomia e o guia podem ser seções do relatório, sem virar documentos sepa
 - [x] **Geração das perguntas** — a partir dos enunciados da Jurisprudência Selecionada (`scripts/gerar_golden.py`); **153** candidatos em `data/golden/candidatos_v0.jsonl`.
 - [ ] **Mínimo de 100 pares revisados** — meta **08/01/2027**; fluxo híbrido (Opus API + revisão humana/Claude Code).
 - [x] **Piloto juiz Opus (15/12)** — `scripts/piloto_juiz_golden.py` → `data/golden/piloto_juiz_opus.jsonl` (20 pares estratificados; 11/8/1; ~US$ 0,07).
+
+**Critérios do juiz.** O Opus recebe um prompt fixo e devolve só este JSON: `veredicto` (`aceita`, `rejeita` ou `duvida`), `nota` de 0 a 10 e `motivo` em uma frase. O script não transforma a nota em veredicto. Veredicto fora dessas três palavras vira `duvida`. Saída com teto de 256 tokens.
+
+No pré-filtro dos 20 (`scripts/piloto_juiz_golden.py`), os critérios são:
+
+- pergunta clara e realista em português;
+- resposta fiel aos acórdãos de suporte indicados, sem inventar tese;
+- tipo coerente com `busca_direta`, `multi_hop`, `evolucao` ou `fora_de_escopo`;
+- `fora_de_escopo` com resposta de abstenção ou com indicação de que não há respaldo.
+
+A amostra não é aleatória. O script pega, na ordem do arquivo, 7 buscas diretas, 5 multi-hop, 4 evoluções e 4 fora de escopo. O juiz vê a pergunta, a resposta de referência, os acórdãos de suporte e o enunciado de origem. Não vê a lista recuperada.
+
+No rejulgamento dos 10 publicados (`scripts/rejulgar_piloto_k30.py`), os dois primeiros critérios se repetem e entra um terceiro: o acórdão de suporte precisa aparecer entre os recuperados, ou a resposta declara ausência de respaldo. O prompt também fixa que o corpus vai de 2021 a 2026, para um acórdão de 2026 não ser tratado como data futura. Essa rodada gravou `data/golden/piloto_juiz_revalidacao_k30.jsonl` e não alterou o arquivo do pré-filtro.
 - [ ] **Revisão humana do piloto** — **agora:** conferir rejeita+dúvida (+ amostra aceita) e gravar `data/golden/piloto_revisao_humana.jsonl`.
 - [x] **Registro de cada item** 🟢
   - Campos: pergunta, resposta de referência, acórdãos de suporte, tipo de pergunta.
@@ -243,6 +256,25 @@ Cada etapa precisa ser intercambiável por configuração.
 
 - [ ] **Teste-piloto** — na GPU, com cerca de 20 perguntas, para medir tempos.
 - [ ] **Estágio 1 · recuperação** — rodar todas as combinações de chunking, embeddings e recuperação e medir só Recall@K, Hit@K e MRR, sem gerar respostas.
+  - **Piloto medido em 15/12/2026** no índice `estagio1-estrutural-hibrida-rerank`, Golden `golden_piloto_v0` (n=10). Métrica por acórdão, a partir de 50 chunks. O reranker `bge-reranker-v2-m3` já estava no pipeline; não foi trocado. O Golden não foi escalado e nenhum gerador rodou.
+  - **Baseline — Recall@10 = 0,60.** A pergunta inteira, busca híbrida e um passe do reranker, lista de 50 chunks, corte por acórdão. MRR 0,45. Recall@1/5/10/20/30 = 0,25 / 0,45 / 0,60 / 0,85 / 0,95. Hit@1/5/10/20/30 = 0,30 / 0,60 / 0,70 / 0,90 / 1,00. Hit@10 = 0,70. O 0,60 no top dez sai daí: em vários multi-hop só um dos dois acórdãos do gabarito cabe nas dez primeiras posições. O 0,95 em trinta conta acórdãos únicos nessa lista de 50 chunks. Repete a rodada anterior.
+    - **Por quê.** A pergunta multi-hop junta duas teses numa frase só. A busca ranqueia o trecho que casa com a frase inteira e deixa o segundo acórdão mais abaixo. Por isso o Recall sobe bastante de 10 (0,60) para 20 (0,85) e chega a 0,95 em 30.
+  - **Expansão — Recall@10 = 0,75.** A pergunta coordenada vira partes (`e quais/como/…`) e o `gemma2:9b` escreve uma linha de busca. Cada lista passa pelo rerank e as listas se fundem por RRF. MRR 0,48. Recall@1/5/10/20/30 = 0,25 / 0,55 / 0,75 / 0,80 / 0,85. Hit@1/5/10/20/30 = 0,30 / 0,70 / 0,80 / 0,80 / 0,90. Não entrou no assistente.
+    - **Por quê a expansão ajudou o top dez.** Cada parte da pergunta busca o seu acórdão. A fusão sobe o que várias buscas concordam em colocar perto do topo, e o Recall@10 passa de 0,60 para 0,75. Hit@10 passa de 0,70 para 0,80.
+    - **Por quê o corte 20 e o 30 pioram.** A mesma fusão reordena a lista. Acórdãos que a pergunta inteira já trazia por volta da posição 18–29 descem ou saem. Recall@20 cai de 0,85 para 0,80 e Recall@30 cai de 0,95 para 0,85. O ganho no topo custa alcance mais longe.
+  - **Segundo passe do reranker — Recall@10 = 0,70.** O `BAAI/bge-reranker-v2-m3` pontua de novo os 30 chunks do topo fundido, contra a pergunta original. MRR 0,45. Recall@1/5/10/20/30 = 0,25 / 0,45 / 0,70 / 0,80 / 0,85. Hit@1/5/10/20/30 = 0,30 / 0,60 / 0,70 / 0,80 / 0,90. Não entrou no assistente.
+    - **Por quê o re-ranking piorou.** O segundo passe só enxerga os 30 chunks que a expansão deixou no pool e os compara com a frase inteira. O que a expansão tinha empurrado para fora desse pool (519/2025, 2939/2021, 469/2026) não é reavaliado. O 470/2022 estava no pool e ficou na posição 22. A frase inteira favorece de novo o trecho que casa com as duas teses ao mesmo tempo, e o Recall@10 volta de 0,75 para 0,70 — acima da baseline (0,60), abaixo da expansão.
+  - **Posição dos multi-hop fora do top dez.** Nas três listas de 50 chunks, baseline / expansão / segundo passe: 519/2025-Plenário 18 / fora / fora; 2939/2021-Plenário 25 / 35 / fora dos 30; 470/2022-Plenário 29 / 22 / 22; 469/2026-Plenário fora dos 50 nas três.
+  - **Produção — Recall@30 = 0,85.** `hibrida_rerank`, um passe do `BAAI/bge-reranker-v2-m3`, `k: 30` chunks, sem expansão e sem segundo passe (`configs/exemplo_estagio1.yaml`). Confirmado na rota que a consulta devolve (30 chunks, cerca de 22 acórdãos únicos): MRR 0,45. Recall@1/5/10/20/30 = 0,25 / 0,45 / 0,60 / 0,85 / 0,85. Hit@1/5/10/20/30 = 0,30 / 0,60 / 0,70 / 0,90 / 0,90. Artefato: `data/avaliacao/recall_piloto_v0.json`.
+    - **Por quê 0,85 e não 0,95.** O 0,95 pedia o corte de 30 acórdãos numa lista de 50 chunks. A consulta devolve 30 chunks, que viram cerca de 22 acórdãos. O Recall@30 dessa lista é o recall do conjunto inteiro: 0,85. Hit@30 cai de 1,00 para 0,90 porque o `multi_hop-004` fica com os dois acórdãos fora desses 30 chunks. No que a consulta devolve, 519/2025-Plenário entra na posição 18; 2939/2021, 470/2022 e 469/2026 ficam de fora.
+  - **Rejulgamento com essa busca — 4 vereditos mudaram para aceita.** O Opus viu de novo os 10 pares publicados, agora com os acórdãos que a produção recupera (`scripts/rejulgar_piloto_k30.py`, `data/golden/piloto_juiz_revalidacao_k30.jsonl`). O arquivo antigo não foi sobrescrito. O funil continua 153 → 20 → 14 → 10.
+    - **Por quê mudaram.** A rodada anterior julgava o par sem a lista recuperada. Nesta, o juiz só aceita quando o acórdão de suporte aparece entre os 30 chunks. `busca_direta-005` foi de rejeita para aceita: o 318/2026-Plenário veio em 1º e confirma o parcelamento. `multi_hop-001` foi de rejeita para aceita: 894/2021 na posição 3 e 2613/2026 na 12. `multi_hop-003` foi de dúvida para aceita: 1002/2026 em 1º e 878/2026 na 6. `premissa_falsa-001` foi de rejeita para aceita: o 4668/2026-Segunda Câmara na posição 6 confirma que o TCU tratou a prática como irregular, e a resposta refuta a premissa.
+    - **`multi_hop-004` continua rejeita.** 469/2026-Plenário e 470/2022-Plenário não vieram nos 30 chunks. Sem os dois no contexto, o juiz não valida a resposta de referência.
+  - **Cronograma.** O Golden de 100 pares não entra na demo de 19/12. A conta e o que fica para 08/01 estão em `docs/LIMITACOES_CRONOGRAMA.md`.
+  - **Limitações conhecidas.**
+    - **Caso de borda — 469/2026-Plenário.** A pergunta do `multi_hop-004` pede certidão de acervo técnico (CAT) do Crea para empresa. O acórdão está no índice (12 chunks, Voto e Acórdão). O texto fala do art. 67 da Lei 14.133 e de inscrição no conselho. As expressões “certidão de acervo técnico”, “certidão de acervo” e “Crea” não aparecem nesse texto. A resposta de referência usa o 469 para o ponto de que a lei só exige inscrição regular. Esse elo não está escrito com as palavras da pergunta. A limitação é do corpus: a busca devolve o que o texto indexado contém. O pipeline ranqueou os trechos que existem.
+    - **Teste das duas correções, fora da produção** (`scripts/testar_correcao_multihop.py`, lista de 50 chunks, corte da consulta = chunk 30). Enriquecer a cópia em memória com termos tirados do próprio acórdão: 2939/2021 vai do chunk 33 para o 1, e o 470/2022 sai da lista. Reescrever a pergunta na hora da busca: 470/2022 vai do chunk 38 para o 24, e o 2939/2021 sai, junto com o 519/2025. O 469 continua fora dos 50 nas duas.
+    - **Por quê cada correção salva um e perde o outro.** As duas puxam o ranking para vocabulários diferentes. Enriquecer o índice aumenta o peso do texto que o 2939 já tem (a tese do contrato social) e esse acórdão sobe; o mesmo ruído — os termos gerados foram genéricos, como “medida cautelar” e “concorrência pública” — derruba o 470, que estava no limite da lista. Reescrever a pergunta encurta a busca para certidão de acervo e Crea, vocabulário que o 470 contém uma vez, e ele entra no top 30; a cláusula do 2939 deixa de ser buscada e ele sai. Termos copiados do próprio 469 não criam “Crea” nem “certidão de acervo”, e reescrever a pergunta sobre CAT não inventa “art. 67”. Nenhuma das duas entra na rota de produção: cada uma também empurra gabaritos que já estavam no top 30.
 - [ ] **Estágio 2 · geração** — fixar as uma ou duas melhores configurações de recuperação e comparar os modelos geradores.
 - [ ] **Cálculo das métricas**
 
@@ -258,6 +290,18 @@ Cada etapa precisa ser intercambiável por configuração.
   <img src="assets/avaliacao.svg" alt="Avaliação: se a resposta é abstenção, entra na taxa de abstenção; senão, passa pela exatidão da citação em código e pelas métricas Faithfulness e FactualCorrectness do RAGAS, que alimentam a taxa de alucinação e a conferência manual" width="100%">
 </p>
 
+### Glossário para a apresentação
+
+- **Baseline.** A medição de partida, feita antes das melhorias. As rodadas seguintes se comparam com ela.
+- **K.** Quantas posições do resultado entram na conta. K = 10 é o top dez. K = 30 são as trinta primeiras.
+- **Recall@K.** Dos acórdãos que a resposta deveria citar, a porcentagem que aparece nessas K posições. Dois acórdãos no gabarito e um só no top dez dão Recall@10 = 50%.
+- **Hit@K.** Indica se pelo menos um acórdão do gabarito aparece no top K. Basta um.
+- **Fidelidade.** Métrica do RAGAS, primeira coluna do dashboard. O Opus quebra a resposta em frases curtas. Cada frase recebe 0 ou 1: 1 se dá para tirar a frase direto do enunciado. A nota é a fração de 1, só no que foi escrito.
+- **Correção factual.** Métrica do RAGAS, segunda coluna do dashboard. A mesma régua de 0 ou 1, e também cobra o pedaço do enunciado que a resposta omitiu.
+- **Multi-hop.** Pergunta que exige cruzar dois ou mais acórdãos. Um documento sozinho não responde.
+- **Caso de borda.** Pergunta que exige uma informação que o texto do corpus não traz. O exemplo é o Acórdão 469/2026-Plenário: a pergunta pede certidão de acervo técnico do Crea, e esse texto fala de inscrição no conselho, sem essas palavras. A limitação é do corpus. O pipeline devolve os trechos que o índice contém.
+- **Produção hoje.** Busca híbrida (palavras-chave junto com busca por significado), um rerank com o modelo BGE, K = 30, sem reescrever a pergunta.
+
 <details open>
 <summary><b>📐 Definições das métricas</b> — para não haver ambiguidade no relatório</summary>
 
@@ -270,14 +314,28 @@ Cada etapa precisa ser intercambiável por configuração.
 - **Alucinação por afirmação** — fração das afirmações não sustentadas.
 - **Alucinação por resposta** — fração das respostas com ao menos uma afirmação não sustentada.
 - **Falsa confirmação do juiz** — entre as afirmações que a equipe marcou como não sustentadas, quantas o juiz aprovou. É o erro mais perigoso do juiz ([seção 8](#-8-o-que-a-literatura-muda-no-nosso-plano)).
-- **Abstenção** — respostas de abstenção não recebem nota de fidelidade: quase não têm afirmações, e a nota perderia o sentido. São avaliadas só pela taxa de abstenção.
+- **Fidelidade** — RAGAS. Fração das frases da resposta marcadas com 1. O Opus pergunta, frase a frase, se dá para tirar aquilo direto do enunciado. 0 ou 1 por frase. Omitir um trecho não baixa esta nota.
+- **Correção factual** — RAGAS, mode f1. A mesma marcação de 0 ou 1 nos dois sentidos: frases da resposta que estão no enunciado e frases do enunciado que a resposta trouxe. É a coluna que desce quando a resposta fica mais curta que o gabarito.
+- **Origem** — fidelidade e correção factual vêm do RAGAS e a série dos 153 já rodou. Recall, citação, abstenção, latência e custo são código do projeto. No `/dashboard`, as duas do RAGAS têm cabeçalho de coluna com essa régua.
+- **Abstenção** — respostas de abstenção não recebem nota de fidelidade: quase não têm afirmações, e a nota perderia o sentido. São avaliadas só pela taxa de abstenção. Código do projeto; a série dos geradores ainda não rodou.
 
 </details>
 
-- [ ] **LLM-as-a-Judge** 🟢 integração com o RAGAS pronta
+- [ ] **LLM-as-a-Judge** 🟢 integração com o RAGAS pronta; a série dos 153 candidatos já rodou (16/12)
   - Modelo de maior porte, diferente dos avaliados, via API.
-  - Uma amostra das notas conferida pela equipe.
-  - O RAGAS entra como apoio, com os prompts traduzidos uma vez, revisados à mão e versionados em `configs/prompts_ragas_pt/`.
+  - Uma amostra das notas conferida pela equipe. Ainda não feita.
+  - O RAGAS entra como apoio. Os prompts desta rodada estão em `configs/prompts_ragas_pt/`, traduzidos pelo Opus e ainda sem revisão humana.
+
+**Resultado.** Qwen 3 14B, juiz Claude Opus 4.5: fidelidade **0,814** e correção factual **0,738**, em `data/avaliacao/ragas_candidatos_v0.jsonl`. O dashboard arredonda para 0,81 e 0,74. A tabela tem cabeçalho: a primeira coluna é Fidelidade (fração das frases da resposta que o juiz achou no enunciado) e a segunda é Correção factual (também cobra o pedaço do enunciado que a resposta omitiu). A régua de cada frase é 0 ou 1.
+
+**Por quê a média usa 138 e o conjunto tem 153.** Os 153 vêm de `data/golden/candidatos_v0.jsonl`. O script que os gerou usa `qwen3:14b` por padrão; a linha só anota “candidato gerado por LLM” e não grava o nome do modelo. 138 respostas receberam as duas notas. As 15 da variante `sem_respaldo` têm como resposta a frase fixa “Não encontrei, nos acórdãos recuperados, fundamento para responder a esta pergunta.” `ragas_pt.avaliar` devolve as duas notas vazias e não chama o juiz: a frase não afirma um entendimento do TCU, então não há afirmação para conferir. Elas entram na contagem e ficam de fora da média.
+
+**Por quê o contexto não é a busca de produção.** Fidelidade e correção factual usam os enunciados da Jurisprudência Selecionada que o gerador recebeu (`enunciado_origem`). Não houve uma nova recuperação com K = 30.
+
+**Por quê Sabiá e GPT não têm nota.** Não existe arquivo de candidatos desses modelos. Sem a resposta escrita, o RAGAS não tem o que medir. O que há deles é o teste curto de geração.
+
+**Como rodou.** `scripts/avaliar_ragas_candidatos.py`, métricas Faithfulness e FactualCorrectness (mode f1). O SDK da Anthropic 2.21 recusou o argumento `temperature`, então a chamada foi sem temperatura. O saldo acabou no `busca_direta-033`; as linhas de erro não ficaram no arquivo, e a retomada fechou no `busca_direta-055`.
+
 - [ ] **Análise por tipo de pergunta** — busca direta, multi-hop, evolução e fora de escopo.
 - [ ] **Taxonomia de alucinações** — classificar os erros: número de acórdão inexistente, voto vencido tratado como decisão, entendimento superado apresentado como vigente etc.
 
@@ -389,7 +447,7 @@ Nota única de ponta a ponta esconde regressão de busca quando o gerador compen
 
 ### RAGAS e framework
 
-RAGAS [0.4.4, de 14/11/2026](https://github.com/vibrantlabsai/ragas/releases/tag/v0.4.4), API `ragas.metrics.collections`. A API antiga sai na 1.0. Faithfulness diz se a frase está no trecho recuperado, não se está certa; por isso vai junto com FactualCorrectness, que compara com a resposta de referência. A variante HHEM é um classificador treinado em inglês, fica de fora. Se o juiz for Claude, a temperatura tem que ir explícita: essa versão não manda.
+RAGAS [0.4.4, de 14/11/2026](https://github.com/vibrantlabsai/ragas/releases/tag/v0.4.4), API `ragas.metrics.collections`. A API antiga sai na 1.0. Faithfulness diz se a frase está no trecho recuperado, não se está certa; por isso vai junto com FactualCorrectness, que compara com a resposta de referência. A variante HHEM é um classificador treinado em inglês, fica de fora. A documentação do RAGAS 0.4 pede temperatura explícita no Claude porque a biblioteca não a enviava. Na rodada de 16/12 o SDK da Anthropic 2.21 recusou esse argumento, e a chamada seguiu sem temperatura.
 
 LangChain, LlamaIndex e código direto, com a mesma busca e o mesmo prompt, mandam a mesma requisição ([comparativo](https://thetechboss.com/langchain-vs-llamaindex-vs-custom-rag/)). O que muda é padrão escondido (abstenção, quantas tentativas) e uns 4 a 24 ms. Num benchmark isso vira variável solta. Ficamos com código nosso e usamos sentence-transformers, qdrant-client e RAGAS como biblioteca, não como framework.
 

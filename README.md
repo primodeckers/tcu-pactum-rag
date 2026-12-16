@@ -125,6 +125,8 @@ pie showData
 
 Todos os pares são revisados pela equipe.
 
+**Critérios do juiz.** O Opus devolve só JSON: `aceita`, `rejeita` ou `duvida`, uma nota de 0 a 10 e um motivo curto. A nota não vira veredicto sozinha. No pré-filtro de 20 pares (`scripts/piloto_juiz_golden.py`) ele exige pergunta clara, resposta fiel aos acórdãos de suporte, tipo coerente e, no fora de escopo, abstenção ou ausência de respaldo. A amostra segue a ordem do arquivo: 7 buscas diretas, 5 multi-hop, 4 evoluções e 4 fora de escopo. No rejulgamento dos 10 publicados, o suporte também precisa estar entre os chunks recuperados, senão o veredicto não aceita o par. O corpus é 2021–2026. Detalhe em [docs/PROJETO.md](docs/PROJETO.md).
+
 > [!TIP]
 > **Extensão opcional:** havendo disponibilidade, uma amostra será validada por especialistas externos, com a concordância medida pelo kappa de Cohen ou de Fleiss.
 
@@ -179,6 +181,22 @@ flowchart TD
     S2 --> AN["🔬 Análise por tipo de pergunta<br/>e taxonomia de erros"]
 ```
 
+Piloto de recuperação medido em 15/12/2026 (n=10, índice híbrido com um passe do reranker, sem geradores). Números em `data/avaliacao/recall_piloto_v0.json`.
+
+**Baseline — Recall@10 = 0,60.** Hit@10 = 0,70, Recall@20 = 0,85, Recall@30 = 0,95, numa lista de 50 chunks. A pergunta multi-hop junta duas teses. A busca sobe o trecho que casa com a frase inteira e deixa o segundo acórdão mais abaixo, então o top dez cobre cerca de seis em cada dez acórdãos do gabarito e o corte 30, ainda nessa lista longa, chega a 0,95.
+
+**Expansão — Recall@10 = 0,75.** Hit@10 = 0,80. A pergunta é partida nas orações (`e quais/como/…`), o `gemma2:9b` escreve uma linha de busca e as listas se fundem. Cada oração acha o seu acórdão, e o top dez sobe. Recall@20 cai para 0,80 e Recall@30 para 0,85: a fusão reordena a lista e acórdãos que já estavam perto da posição 20–30 descem ou saem.
+
+**Segundo passe do reranker — Recall@10 = 0,70.** Hit@10 volta a 0,70. O `BAAI/bge-reranker-v2-m3` repontua só os 30 chunks do topo fundido, contra a pergunta original. Quem a expansão tinha deixado fora desse pool não é reavaliado, e a frase inteira desfaz parte do ganho das orações. Fica entre a baseline (0,60) e a expansão (0,75). Não entrou no assistente.
+
+**Produção — Recall@30 = 0,85.** Hit@30 = 0,90. A consulta devolve 30 chunks (cerca de 22 acórdãos), com um passe do BGE e sem reescrever a pergunta. O 0,95 pedia 50 chunks. Nos 30 da consulta, o 519/2025 entra na posição 18; 2939/2021, 470/2022 e 469/2026 ficam de fora.
+
+**Rejulgamento — 4 vereditos passaram a aceita.** Com essa busca, o Opus reviu os 10 pares publicados (`data/golden/piloto_juiz_revalidacao_k30.jsonl`). O funil segue 153 → 20 → 14 → 10. `busca_direta-005` (rejeita → aceita): 318/2026 em 1º confirma o parcelamento. `multi_hop-001` (rejeita → aceita): 894/2021 na posição 3 e 2613/2026 na 12. `multi_hop-003` (dúvida → aceita): 1002/2026 em 1º e 878/2026 na 6. `premissa_falsa-001` (rejeita → aceita): 4668/2026-Segunda Câmara na posição 6 confirma a refutação da premissa.
+
+**`multi_hop-004` continua rejeita.** 469/2026 e 470/2022 não vieram nos 30 chunks, e o juiz não valida a resposta.
+
+**Limitações conhecidas.** Caso de borda: o 469/2026 está no índice, e o texto fala de inscrição no conselho (art. 67 da Lei 14.133), sem “certidão de acervo técnico” nem “Crea”. A pergunta exige esse vocabulário. A limitação é do corpus; o pipeline devolve os trechos que o texto contém. No teste das duas correções, fora da produção, enriquecer o índice levou o 2939 do chunk 33 para o 1 e tirou o 470; reescrever a pergunta levou o 470 do chunk 38 para o 24 e tirou o 2939. Cada uma puxa um vocabulário e solta o outro. O 469 continua fora dos 50. Nenhuma entra na rota de produção.
+
 ### 5️⃣ Análise e entrega
 
 - Cálculo das métricas e análise por tipo de pergunta
@@ -226,6 +244,26 @@ Toda a parte local roda em uma única estação com **NVIDIA RTX 4090 de 24 GB d
 | 🛡 | Segurança | Taxa de alucinação e taxa de abstenção correta |
 | 💰 | Viabilidade | Latência por consulta e custo por mil consultas (API × aquisição e energia da GPU) |
 | 🤝 | Confiabilidade | Conferência manual de uma amostra das notas do LLM-juiz |
+
+**RAGAS nos 153 candidatos (16/12/2026).** Qwen 3 14B, juiz Opus: fidelidade 0,814 e correção factual 0,738, em `data/avaliacao/ragas_candidatos_v0.jsonl`. A média usa 138 respostas. As 15 de `sem_respaldo` repetem a frase de abstenção e ficam sem nota, porque essa frase não afirma um entendimento. O contexto foi o enunciado que o gerador recebeu, não uma busca nova com K = 30. Sabiá e GPT não entram: não há arquivo de candidatos deles. Os prompts em `configs/prompts_ragas_pt/` foram traduzidos pelo Opus e ainda não passaram por revisão humana. O dashboard mostra 0,81 e 0,74.
+
+**Cabeçalhos no dashboard.** Em `/dashboard`, a tabela RAGAS separa os dois números. A primeira coluna se chama **Fidelidade** e diz: fração das frases da resposta que o juiz achou no enunciado. A segunda se chama **Correção factual** e diz: também cobra o pedaço do enunciado que a resposta omitiu.
+
+**Origem.** Fidelidade e correção factual vêm do RAGAS e esta série já rodou. Recall, citação, abstenção, latência e custo são código do projeto. Recall do piloto, a latência e o custo do juiz Opus têm número. Citação e abstenção dos geradores têm o código pronto e ainda não têm série.
+
+**Régua.** Cada frase recebe 0 ou 1. O Opus quebra a resposta em frases curtas e pergunta se dá para tirar a frase direto do enunciado. 1 se dá, 0 se não dá. A nota do par é a fração de 1. Duas frases com 1 e uma com 0 dão 0,67. A fidelidade olha só as frases escritas. A correção factual também cobra o que ficou de fora.
+
+### Glossário para a apresentação
+
+- **Baseline.** A medição de partida, feita antes das melhorias. As rodadas seguintes se comparam com ela.
+- **K.** Quantas posições do resultado entram na conta. K = 10 é o top dez. K = 30 são as trinta primeiras.
+- **Recall@K.** Dos acórdãos que a resposta deveria citar, a porcentagem que aparece nessas K posições. Dois acórdãos no gabarito e um só no top dez dão Recall@10 = 50%.
+- **Hit@K.** Indica se pelo menos um acórdão do gabarito aparece no top K. Basta um.
+- **Fidelidade.** Métrica do RAGAS. Cada frase da resposta recebe 0 ou 1, conforme dê para tirá-la direto do enunciado. A nota é a fração de 1. É a primeira coluna do dashboard.
+- **Correção factual.** Métrica do RAGAS, na mesma régua. Também cobra as frases do enunciado que a resposta omitiu. É a segunda coluna do dashboard.
+- **Multi-hop.** Pergunta que exige cruzar dois ou mais acórdãos. Um documento sozinho não responde.
+- **Caso de borda.** Pergunta que exige uma informação que o texto do corpus não traz. O exemplo é o Acórdão 469/2026-Plenário: a pergunta pede certidão de acervo técnico do Crea, e esse texto fala de inscrição no conselho, sem essas palavras. A limitação é do corpus. O pipeline devolve os trechos que o índice contém.
+- **Produção hoje.** Busca híbrida (palavras-chave junto com busca por significado), um rerank com o modelo BGE, K = 30, sem reescrever a pergunta.
 
 ## 📅 Cronograma
 

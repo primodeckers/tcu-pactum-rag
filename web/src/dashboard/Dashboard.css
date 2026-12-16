@@ -1,0 +1,326 @@
+.dash {
+  min-height: 100vh;
+  background: var(--mesa);
+  color: var(--tinta);
+  padding: 28px 20px 48px;
+}
+
+.dash-folha {
+  max-width: 760px;
+  margin: 0 auto;
+  background: var(--pagina);
+  border: 1.5px solid var(--contorno);
+  border-radius: 3px;
+  box-shadow: 2px 0 4px rgb(40 36 30 / 0.12);
+  padding: 28px 32px 22px;
+}
+
+.dash-folha .folha-topo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.dash-marca {
+  margin: 0;
+  font-family: var(--f-marca);
+  font-weight: 700;
+  font-size: 2rem;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+}
+
+.dash-nav {
+  font-family: var(--f-rotulo);
+  font-weight: 600;
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--tinta);
+  border-bottom: 1.5px solid var(--contorno);
+  padding-bottom: 1px;
+}
+
+.dash-nav:hover,
+.dash-nav:focus-visible {
+  background: color-mix(in srgb, var(--cromo) 35%, transparent);
+  outline: none;
+}
+
+.dash .hero {
+  margin: 0 0 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dash .hero-numero {
+  font-family: var(--f-ficha);
+  font-weight: 400;
+  font-size: clamp(3.4rem, 8vw, 5.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.dash .hero-rotulo {
+  font-family: var(--f-rotulo);
+  font-weight: 600;
+  font-size: 0.85rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+
+.dash .razao {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px 18px;
+  margin: 0 0 8px;
+  padding: 14px 0 4px;
+  border-top: 1.5px solid var(--contorno);
+}
+
+.dash .razao div {
+  min-width: 0;
+}
+
+.dash .razao dt {
+  font-family: var(--f-rotulo);
+  font-weight: 600;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+
+.dash .razao dd {
+  margin: 4px 0 0;
+  font-family: var(--f-ficha);
+  font-size: 1.35rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.dash .razao-miuda dd {
+  font-size: 1.05rem;
+}
+
+.dash .bloco {
+  margin-top: 26px;
+}
+
+.dash .origem-titulo {
+  margin: 18px 0 0;
+  font-family: var(--f-rotulo);
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tinta);
+}
+
+.dash .bloco h2 {
+  margin: 0 0 14px;
+  padding-bottom: 8px;
+  border-bottom: 1.5px solid var(--contorno);
+  font-family: var(--f-rotulo);
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.dash .barras {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.dash .barras li {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr 3.2rem;
+  align-items: center;
+  gap: 12px;
+}
+
+.dash .barra-rotulo {
+  font-family: var(--f-rotulo);
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.dash .barra-trilho {
+  display: block;
+  min-width: 0;
+}
+
+.dash .barra {
+  display: block;
+  height: 14px;
+  background: var(--tinta);
+  border-radius: 2px;
+}
+
+.dash .barra.destaque {
+  background: var(--cromo);
+  outline: 1.5px solid var(--contorno);
+  outline-offset: 0;
+}
+
+.dash .barra-n {
+  font-family: var(--f-ficha);
+  font-size: 1rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.dash .linha-ficha,
+.dash .linha-ui,
+.dash .ficha-nota,
+.dash .folha-rodape,
+.dash-carregando,
+.dash-erro {
+  font-family: var(--f-texto);
+  font-weight: 500;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: var(--tinta-suave);
+}
+
+.dash .linha-ficha,
+.dash .linha-ui {
+  margin: 12px 0 0;
+}
+
+.dash .ficha-nome {
+  color: var(--tinta);
+  font-weight: 700;
+}
+
+.dash .ficha-num {
+  font-family: var(--f-ficha);
+  font-size: 0.85rem;
+  color: var(--tinta);
+  font-variant-numeric: tabular-nums;
+}
+
+.dash .ficha {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.dash .ficha li {
+  display: grid;
+  grid-template-columns: 8.5rem 7rem 1fr;
+  gap: 10px;
+  align-items: baseline;
+  padding-bottom: 8px;
+  border-bottom: 1.5px solid color-mix(in srgb, var(--contorno) 28%, transparent);
+}
+
+.dash .ficha-origem li {
+  grid-template-columns: 9.5rem minmax(9rem, 13rem) 1fr;
+}
+
+.dash .ficha-ragas li {
+  grid-template-columns: 8.2rem minmax(8.5rem, 1fr) minmax(9.5rem, 1.05fr) minmax(11rem, 1.3fr);
+}
+
+.dash .ficha-cabeca {
+  align-items: end;
+}
+
+.dash .ficha-col-nome,
+.dash .ficha-cabeca .ficha-nome,
+.dash .ficha-cabeca .ficha-nota {
+  display: block;
+  font-family: var(--f-rotulo);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  color: var(--tinta);
+}
+
+.dash .ficha-col-regua {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--f-texto);
+  font-weight: 500;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--tinta-suave);
+}
+
+.dash .pendente {
+  color: var(--errata);
+  font-family: var(--f-rotulo);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+}
+
+.dash .folha-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 28px;
+  padding-top: 12px;
+  border-top: 1.5px solid var(--contorno);
+  font-family: var(--f-rotulo);
+  font-weight: 600;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.dash-erro {
+  color: var(--errata);
+}
+
+.dash ::selection {
+  background: color-mix(in srgb, var(--cromo) 55%, transparent);
+  color: var(--tinta);
+}
+
+@media (max-width: 640px) {
+  .dash {
+    padding: 16px 12px 32px;
+  }
+
+  .dash-folha {
+    padding: 20px 16px 16px;
+  }
+
+  .dash .razao {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dash .barras li,
+  .dash .ficha li {
+    grid-template-columns: 1fr auto;
+  }
+
+  .dash .barra-trilho {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+
+  .dash .ficha-nota {
+    grid-column: 1 / -1;
+  }
+}

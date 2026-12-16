@@ -18,8 +18,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import StreamingResponse
-from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 from tcu_pactum.assistente.servico import Assistente, Resposta
@@ -118,7 +117,24 @@ def criar_app(fabrica: Callable[[], Assistente] = carregar_do_ambiente) -> FastA
         )
 
     if WEB.exists():
-        app.mount("/", StaticFiles(directory=WEB, html=True), name="web")
+        indice = WEB / "index.html"
+
+        @app.get("/{caminho:path}")
+        def spa(caminho: str) -> FileResponse:
+            """Serve arquivos estáticos; rotas SPA (/dashboard) caem no index.html."""
+            if caminho.startswith("api/"):
+                raise HTTPException(404, "não encontrado")
+            alvo = (WEB / caminho).resolve()
+            try:
+                alvo.relative_to(WEB.resolve())
+            except ValueError as e:
+                raise HTTPException(404, "não encontrado") from e
+            if caminho and alvo.is_file():
+                return FileResponse(alvo)
+            if not indice.is_file():
+                raise HTTPException(404, "frontend não buildado")
+            return FileResponse(indice)
+
     return app
 
 

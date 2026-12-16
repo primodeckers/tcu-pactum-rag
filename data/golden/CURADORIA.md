@@ -24,6 +24,50 @@
 O nome em `--revisor` é quem **assume** a curadoria (vai em `revisado_por`).
 As observações registram assistência de Opus + Claude Code; a responsabilidade é humana.
 
+## Dashboard
+
+Painel de métricas do piloto: rota **`/dashboard`** no app Pactum (`web/`), alimentado por `web/public/metricas.json` (gerado com `scripts/gerar_metricas_dashboard.py`). Não é UI de curadoria item a item.
+
+Fidelidade e correção factual vêm do RAGAS. Recall, citação, abstenção, latência e custo são código do projeto. Na tabela RAGAS, a primeira coluna se chama Fidelidade (fração das frases da resposta que o juiz achou no enunciado) e a segunda se chama Correção factual (também cobra o pedaço do enunciado que a resposta omitiu). A régua de cada frase é 0 ou 1: o Opus quebra a resposta em frases curtas e pergunta se dá para tirar a frase direto do enunciado. A nota do par é a fração de 1.
+
+## Critérios do juiz
+
+O prompt está em `scripts/piloto_juiz_golden.py`. O Opus responde só com JSON: `veredicto` (`aceita`, `rejeita` ou `duvida`), `nota` de 0 a 10 e `motivo`. Nota fora do conjunto não muda o veredicto; veredicto irreconhecível vira `duvida`.
+
+Pré-filtro dos 20:
+
+- pergunta clara e realista em português;
+- resposta fiel aos acórdãos de suporte, sem inventar tese;
+- tipo coerente (`busca_direta`, `multi_hop`, `evolucao`, `fora_de_escopo`);
+- fora de escopo com abstenção ou com declaração de que não há respaldo.
+
+A amostra é a ordem do arquivo: 7, 5, 4 e 4. O juiz não vê os chunks recuperados nessa rodada.
+
+No rejulgamento (`scripts/rejulgar_piloto_k30.py`) os critérios de clareza, fidelidade e tipo se mantêm, e o suporte precisa aparecer entre os recuperados, ou a resposta declara ausência de respaldo. Acórdão de 2026 está dentro do corpus.
+
+## Revalidação do juiz (15/12/2026)
+
+Rodada nova em `piloto_juiz_revalidacao_k30.jsonl`: os 10 publicados, busca de produção (híbrida, k=30, BGE, sem expansão). O arquivo antigo `piloto_juiz_opus.jsonl` não foi sobrescrito. Nenhum par saiu ou entrou no funil: continua 153 → 20 → 14 → 10.
+
+Quatro vereditos mudaram, todos para aceita: `busca_direta-005` (rejeita), `multi_hop-001` (rejeita), `multi_hop-003` (dúvida) e `premissa_falsa-001` (rejeita). `multi_hop-004` segue rejeita, porque 469/2026 e 470/2022 não vieram nos 30 chunks. Dúvida nesta rodada: nenhuma. A fila dos três revisores ficou vazia.
+
+## Revisão humana (Renê, Alexandre, Elisângela)
+
+O script `scripts/revisar_golden.py` mostra, um por vez, só o que o juiz marcou como dúvida: pergunta, resposta e candidatos recuperados. Cada um registra aprovar ou rejeitar no próprio nome. Não publica Golden.
+
+```powershell
+.venv\Scripts\python.exe scripts\revisar_golden.py --revisor Rene
+.venv\Scripts\python.exe scripts\revisar_golden.py --revisor Alexandre
+.venv\Scripts\python.exe scripts\revisar_golden.py --revisor Elisangela
+.venv\Scripts\python.exe scripts\revisar_golden.py --resumo
+```
+
 ## Próximo
 
-Escalar o mesmo fluxo aos ~100 pares; publicar no Hugging Face com este README de método.
+Escalar o mesmo fluxo aos ~100 pares; publicar no Hugging Face com este README de método. O Golden deste piloto não foi escalado.
+
+Recall revalidado em 15/12/2026 no `golden_piloto_v0` (n=10), sem geradores. Baseline: Recall@10 = 0,60, Hit@10 = 0,70, Recall@20 = 0,85, Recall@30 = 0,95, Hit@30 = 1,00. Expansão de query: Recall@10 = 0,75, Hit@10 = 0,80; o corte 20 e o 30 pioram. Segundo passe do `BAAI/bge-reranker-v2-m3` no top 30 fundido: Recall@10 = 0,70, Hit@10 = 0,70. Produção adotada: híbrida com um passe do reranker, `k: 30` chunks, sem expansão. Confirmado: Recall@10 = 0,60, Recall@30 = 0,85, Hit@30 = 0,90. O 0,95 em trinta era numa lista de 50 chunks. No top 30 da produção, 519/2025 entra na posição 18; 2939/2021, 470/2022 e 469/2026 ficam de fora. Detalhe em `data/avaliacao/recall_piloto_v0.json` e no `/dashboard`.
+
+RAGAS dos 153 candidatos, em 16/12/2026, em `data/avaliacao/ragas_candidatos_v0.jsonl` e no `/dashboard`, nas colunas Fidelidade e Correção factual. Gerador tratado como `qwen3:14b` (padrão de `scripts/gerar_golden.py`; o jsonl não grava o modelo). Juiz `claude-opus-4-5`. Fidelidade 0,814 e correção factual 0,738 nas 138 respostas com conteúdo. As 15 `sem_respaldo` usam a frase de abstenção e ficam com nota vazia. Contexto e referência são os enunciados de origem, não a busca de produção. Sabiá e GPT não têm candidatos nesse arquivo. Prompts em `configs/prompts_ragas_pt/`, traduzidos automaticamente e sem revisão humana.
+
+Restrição conhecida (teste em `scripts/testar_correcao_multihop.py`, sem gravar no índice): enriquecer o texto do acórdão puxa o 2939/2021 do chunk 33 para o 1 e tira o 470/2022; reescrever a pergunta puxa o 470/2022 do chunk 38 para o 24 e tira o 2939/2021. O 469/2026 fica fora dos 50 nas duas. Os termos gerados do próprio texto foram genéricos e cada correção empurra outro gabarito para fora. Nenhuma entra em produção.

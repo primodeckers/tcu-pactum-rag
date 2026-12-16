@@ -1,0 +1,21 @@
+{
+  "classe": "StatementGeneratorPrompt",
+  "language": "portuguese",
+  "instruction": "Dada uma pergunta e uma resposta, analise a complexidade de cada frase na resposta. Divida cada frase em uma ou mais declarações totalmente compreensíveis. Certifique-se de que nenhum pronome seja usado em qualquer declaração.",
+  "examples": [
+    [
+      {
+        "question": "Quem foi Albert Einstein e pelo que ele é mais conhecido?",
+        "answer": "Ele foi um físico teórico nascido na Alemanha, amplamente reconhecido como um dos maiores e mais influentes físicos de todos os tempos. Ele foi mais conhecido por desenvolver a teoria da relatividade, também fez contribuições importantes para o desenvolvimento da teoria da mecânica quântica."
+      },
+      {
+        "statements": [
+          "Albert Einstein foi um físico teórico nascido na Alemanha.",
+          "Albert Einstein é reconhecido como um dos maiores e mais influentes físicos de todos os tempos.",
+          "Albert Einstein foi mais conhecido por desenvolver a teoria da relatividade.",
+          "Albert Einstein fez contribuições importantes para o desenvolvimento da teoria da mecânica quântica."
+        ]
+      }
+    ]
+  ]
+}
