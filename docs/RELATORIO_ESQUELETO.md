@@ -1,0 +1,176 @@
+# Esqueleto do relatório
+
+Rascunho de 20/12/2026 para o relatório de **08/01/2027** (4,0 pts). Formato (ensaio ou artigo) ainda em aberto; a estrutura abaixo serve aos dois e é a de artigo.
+
+Cada seção diz **o que já tem dado**, **onde está** e **o que falta**. Números do piloto valem para **10 pares** e não sustentam conclusão sobre modelos; entram como ilustração até o Golden chegar a ~100.
+
+**Legenda:** ✅ tem material · 🟡 parcial · ⏳ falta rodar ou escrever
+
+---
+
+## Título provisório
+
+*TCU-Pactum-RAG: um benchmark aberto de RAG para a jurisprudência do TCU, com modelos abertos em uma GPU contra APIs.*
+
+---
+
+## Resumo (≈ 150 palavras) — ⏳ escrever por último
+
+Preencher, nesta ordem: problema (acórdãos longos, entendimento que muda; alucinação em RAG jurídico), o que foi construído (corpus de 4.903 acórdãos de 2021 a 2026, Golden Dataset, pipeline, assistente), como foi medido (Recall@K no acórdão, fidelidade e correção factual, exatidão da citação, abstenção, custo), o resultado principal (**só depois do Golden de ~100**) e o que fica aberto.
+
+---
+
+## 1. Introdução — 🟡
+
+- **Problema.** Consultar acórdãos do TCU é trabalhoso: decisões longas (Relatório, Voto, Acórdão) e entendimento que muda com o tempo. Fonte: `README.md`, seção do problema.
+- **Por que RAG, e por que medir.** RAG ancora a resposta, mas falta evidência em português de qual configuração funciona melhor em controle externo. Fonte: `docs/PROJETO.md` §1 e §8.
+- **Pergunta de pesquisa.** Quais escolhas de chunking, embedding, recuperação e gerador dão a melhor precisão jurídica, a menor alucinação e o menor custo, e quanto um modelo aberto numa RTX 4090 fica atrás de uma API?
+- **Contribuições (confirmar o que se sustenta no fim):** (i) Golden Dataset aberto; (ii) pipeline reprodutível; (iii) comparação empírica em dois estágios; (iv) taxonomia de alucinações jurídicas; (v) guia de adoção.
+- ⏳ Escrever depois dos resultados, para não prometer o que não saiu.
+
+## 2. Trabalhos relacionados — 🟡
+
+Já há notas na `docs/PROJETO.md` §8. **Conferir cada referência na fonte antes de citar** (arXiv, versão, números), porque as notas foram escritas como guia interno, não como revisão.
+
+| Tema | O que dizer | Nota |
+|---|---|---|
+| **JurisTCU** | Dataset de recuperação sobre o TCU (16.045 documentos da Jurisprudência Selecionada até 06/2023, 150 consultas). Mede busca em enunciado. A diferença: aqui medimos resposta, citação e alucinação no inteiro teor, de 2021 a 2026. | Pode servir de teste extra da busca (150 consultas). |
+| **RAG jurídico e alucinação** | Taxas de alucinação em sistemas jurídicos; premissa falsa induz mais erro. | Justifica o tipo `premissa falsa` no Golden. |
+| **Juiz LLM** | O juiz confirma o que o texto não diz; achar a ausência de respaldo é mais difícil que achar contradição. | Justifica medir a falsa confirmação do juiz (ainda não medida). |
+| **Chunking e busca** | Chunking caro não ganha de forma estável do corte simples; reranker é o passo que mais sobe a qualidade. | Justifica o desenho do estágio 1. |
+| **Embeddings em português** | Ranking multilíngue não prevê o desempenho em português (MTEB-PT, MTEB-BR). | Qwen3-Embedding ainda não entrou no estágio 1. |
+| **Avaliação de RAG** | RAGAS (`Faithfulness`, `FactualCorrectness`). | Prompts traduzidos pelo Opus, sem revisão humana. |
+
+## 3. Corpus e dados — ✅
+
+- **Fonte:** dados abertos do TCU, licitações e contratos, 2021 a 2026, cobrindo a transição da Lei 8.666 para a 14.133.
+- **Números:** 4.903 acórdãos, 41.806 chunks indexados, índice Qdrant de ~514 MB. Fonte: `web/public/metricas.json` (`corpus`).
+- **Pré-processamento:** HTML para parágrafos, marcação do regime legal, seções Relatório, Voto e Acórdão. Código: `src/tcu_pactum/ingest/`.
+- ⏳ **Falta:** versionar o corpus limpo (política: raw, processed e índices fora do Git); conferir uma amostra à mão e relatar a taxa de erro de extração.
+
+## 4. Golden Dataset — 🟡
+
+- **Construção.** Candidatos gerados por LLM a partir dos enunciados da Jurisprudência Selecionada (153 em `candidatos_v0`), triagem pelo juiz Opus com a busca de produção anexada, revisão humana e assinatura. Funil do piloto: **153 → 20 → 14 → 10**. Fonte: `data/golden/CURADORIA.md`.
+- **Tipos de pergunta** no piloto: busca direta (3), multi-hop (5), fora de escopo / premissa falsa (2). Falta definir e usar o tipo `evolução` (entendimento que muda).
+- **Revisão.** Quem revisou, critérios de aceite e rejeição, e as quatro mudanças de veredicto após anexar a busca (rejeita para aceita). Está em `CURADORIA.md`.
+- ⏳ **Falta:** passar o Opus nos candidatos restantes; revisão humana pela equipe (1,5 a 3 h por pessoa); fechar ~100 pares; publicar no Hugging Face com o README de método; opcional, concordância entre revisores (kappa).
+- ⚠️ **Viés a declarar:** o Opus triou o Golden **e** é o juiz das métricas. Dizer isso na seção 9.
+
+## 5. Pipeline e assistente — ✅
+
+- **Pipeline:** chunking estrutural (400 tokens, 50 de sobreposição, cabeçalho contextual com número, colegiado, data e seção), busca híbrida (BM25 + densa BGE-M3, fusão RRF), filtros por metadados extraídos da pergunta, rerank com `bge-reranker-v2-m3`, K = 30 na produção. Fonte: `docs/PROJETO.md` §6 (Fase 3) e `src/tcu_pactum/`.
+- **Geração:** prompt de sistema com instrução de abstenção, citação no formato `Acórdão N/AAAA-Colegiado`. Clientes Ollama, OpenAI, Maritaca e Anthropic.
+- **Assistente:** FastAPI com SSE e interface React. Entra como demonstração, não como resultado.
+- 🧩 Figuras prontas: `docs/assets/pipeline.svg`, `infra.svg`, `avaliacao.svg`.
+
+## 6. Desenho experimental — 🟡
+
+- **Dois estágios.** Estágio 1: recuperação, sem gerar respostas. Estágio 2: fixar as 1 ou 2 melhores buscas e comparar geradores. Motivo: a busca limita o resto.
+- **Geradores:** Qwen 3 14B e Gemma 3 12B (Ollama, RTX 4090, `num_ctx` 32768); Sabiá 4 (Maritaca); GPT 5.2 (OpenAI). O Gemma 2 9B ficou fora por janela de 8k.
+- **Métricas** (definições em `docs/PROJETO.md` §6, Fase 4):
+  - recuperação: Recall@K, Hit@K e MRR, no nível do acórdão;
+  - geração: fidelidade e correção factual (RAGAS, 0 ou 1 por frase), exatidão da citação (precisão, revocação, citação ambígua, fora do contexto, inexistente);
+  - segurança: alucinação por afirmação e por resposta, abstenção correta e indevida;
+  - viabilidade: latência e custo por mil consultas;
+  - confiabilidade: conferência manual de uma amostra do juiz.
+- **Juiz:** Claude Opus 4.5 via API. ⚠️ O modelo entra em fim de vida em 22/01/2027; registrar a versão e a data das rodadas.
+- **Regra de reprodutibilidade** (nova, 20/12): gravar `num_ctx` e `tokens_entrada` por resposta e recusar a rodada se a entrada vier truncada. Ver seção 9.
+- ⏳ **Falta:** executor de experimentos com salvamento parcial e retomada; definir número de rodadas por modelo (recomendo no mínimo 3 nos locais); registrar commit, versão do Golden e versão dos modelos em cada rodada.
+
+## 7. Resultados
+
+### 7.1 Estágio 1 · recuperação — 🟡 (só piloto)
+
+Dados do piloto, n = 10, em `data/avaliacao/recall_piloto_v0.json`:
+
+| Variante | Recall@10 | Hit@10 | MRR |
+|---|:---:|:---:|:---:|
+| Baseline (híbrida) | 0,60 | 0,70 | 0,449 |
+| Com expansão de consulta | 0,75 | 0,80 | 0,478 |
+| Rerank do top 30 | 0,70 | 0,70 | 0,446 |
+| Produção (híbrida + rerank, K = 30, sem expansão) | 0,60 | 0,70 | 0,446 |
+
+- Na produção: Hit@30 = 0,90 e Recall@30 = 0,85.
+- **Caso de borda (469/2026-Plenário):** o acórdão está no índice, mas o texto não traz as palavras da pergunta (certidão de acervo técnico, Crea). Duas correções testadas fora da produção, cada uma salva um acórdão e perde outro. Em `docs/PROJETO.md`, limitações do estágio 1.
+- ⏳ **Falta:** rodar a matriz (chunking fixo, estrutural e semântico × BGE-M3, E5 e Qwen3-Embedding × BM25, densa e híbrida × com e sem rerank) no Golden de ~100, com intervalo de confiança; opcional, as 150 consultas do JurisTCU.
+
+### 7.2 Estágio 2 · geração — 🟡 (piloto, n = 10)
+
+| Gerador | Contexto | Fidelidade | Correção factual | Citação (prec. / rev.) | Latência | Nota do juiz |
+|---|---|:---:|:---:|:---:|:---:|:---:|
+| Sabiá 4 | 30 chunks | 0,968 | 0,404 | 0,56 / 0,65 | 4,1 s | 6,1 |
+| GPT 5.2 | 30 chunks | 0,989 | 0,516 | 0,60 / 0,50 | 7,2 s | 5,9 |
+| Gemma 3 12B | 30 chunks | 0,939 | 0,309 | 0,24 / 0,30 | 8,7 s | 5,9 |
+| Qwen 3 14B | 30 chunks | 0,932 | 0,266 | 0,48 / 0,45 | 13,1 s | 5,7 |
+| Gemma 2 9B | truncado | 0,647 | 0,311 | 0,00 / 0,00 | 7,2 s | 4,2 |
+
+Fontes: `data/avaliacao/geradores_piloto_k30.jsonl`, `ragas_geradores_piloto_k30.jsonl`, `juiz_geradores_piloto_k30.jsonl`. A média do RAGAS exclui as abstenções.
+
+Leituras possíveis, **a confirmar com mais pares**: fidelidade alta em todos com o contexto inteiro; a correção factual separa API de modelo local; os quatro com contexto inteiro se abstiveram nas duas premissas falsas; Qwen e Gemma 3 citaram acórdão fora do contexto.
+
+⏳ **Falta:** repetir nos ~100 pares, com rodadas repetidas e intervalo de confiança; custo por mil consultas (API contra aquisição e energia da 4090).
+
+### 7.3 Análise por tipo de pergunta — ⏳
+
+Busca direta, multi-hop, evolução e fora de escopo. No piloto, o `multi_hop-004` tem revocação zero em todos os modelos, porque dois acórdãos do gabarito não vieram nos 30 chunks: um caso para discutir o limite da busca sobre o do gerador.
+
+### 7.4 Abstenção e premissa falsa — 🟡
+
+Taxa de abstenção correta e indevida por modelo. No piloto, todos os modelos com contexto inteiro se abstiveram nas duas premissas falsas, e o Gemma 2 truncado respondeu as duas: o contexto truncado pode **parecer** uma falha do modelo. Só vale com mais de duas premissas falsas.
+
+## 8. Taxonomia de alucinações jurídicas — ⏳
+
+Classificar à mão os erros das respostas, com exemplo real de cada tipo. Categorias iniciais do plano:
+
+- número de acórdão inexistente;
+- acórdão real citado fora do contexto recuperado;
+- citação sem colegiado (a numeração reinicia por colegiado, então é ambígua);
+- voto vencido tratado como decisão;
+- entendimento superado apresentado como vigente (relevante na transição 8.666 → 14.133);
+- afirmação sem respaldo no trecho;
+- premissa falsa confirmada.
+
+Para cada categoria: definição, exemplo, frequência por modelo e se o RAGAS ou o juiz a pegaria. A parte "o juiz pegaria?" depende da conferência manual (seção 9).
+
+## 9. Ameaças à validade e limitações — 🟡 (já há material)
+
+1. **Truncamento silencioso do contexto (achado de 20/12).** O prompt com 30 chunks tem ~23 mil tokens. Medido no Ollama: com `num_ctx` 16384 o Qwen avaliou 8.194 tokens, e o Gemma 2 com 8192 avaliou 4.099; só com 32768 o prompt entrou inteiro. A primeira rodada do Qwen estava truncada e mudou: citação 0,06 para 0,48, juiz 4,0 para 5,7. **Dois pontos medidos não provam a regra "metade de `num_ctx`"**; antes de afirmar, testar outros valores e registrar a versão do Ollama. A lição vale para quem compara modelos locais: conferir `tokens_entrada`.
+2. **Juiz único e circular.** O Opus triou o Golden, julga o RAGAS e dá a nota 0 a 10. Falta amostra conferida à mão, taxa de falsa confirmação e, de preferência, um segundo juiz de outra família.
+3. **Prompts do RAGAS traduzidos sem revisão humana.**
+4. **Tamanho amostral.** n = 10 no piloto; sem intervalo de confiança.
+5. **Uma rodada por modelo.** Os modelos locais variam com a temperatura.
+6. **Recorte do corpus:** só licitações e contratos, 2021 a 2026, e só as seções Voto e Acórdão na busca de produção.
+7. **Limite do corpus** (caso 469/2026): a busca devolve o que o texto indexado contém.
+8. **Sem validação externa:** a validação por especialistas é extensão opcional.
+9. **Versões dos modelos mudam** (o Opus 4.5 sai em 22/01/2027): registrar versão e data.
+
+## 10. Guia prático para a Administração Pública — ⏳
+
+Recomendações que decorrem dos resultados, para quem pensa em adotar RAG em consulta de jurisprudência: o que fazer com abstenção e citação, quando um modelo local basta, o custo e a infraestrutura de uma 4090, o que a equipe tem de conferir à mão, e os riscos do contexto truncado. **Escrever só o que os dados sustentarem.**
+
+## 11. Conclusão e trabalhos futuros — ⏳
+
+Resumo dos achados, limitações principais e próximos passos (expansão do Golden até 250, validação por especialistas, outros ramos do direito, evolução de entendimento no tempo).
+
+## Apêndices — ⏳
+
+- A. Prompts: de sistema, do juiz e do RAGAS em português (`configs/prompts_ragas_pt/`).
+- B. Configurações dos experimentos (`configs/*.yaml`) e commit de cada rodada.
+- C. Exemplos de respostas por tipo de erro.
+- D. Custos (RAGAS US$ 9,44 + 4,07; juiz US$ 0,86 no piloto).
+- E. Como reproduzir (comandos do README).
+
+---
+
+## Caminho até 08/01
+
+| Quando | O que | Depende de |
+|---|---|---|
+| 21–23/12 | Opus nos candidatos restantes; fila de revisão humana aberta | chave Anthropic com saldo |
+| até 28/12 | Revisão humana do Golden (3 pessoas) | disponibilidade da equipe |
+| 28/12–02/01 | Estágio 1 no Golden; fixar 1 ou 2 buscas | Golden fechado |
+| 02–05/01 | Estágio 2 com 3 rodadas por modelo; taxonomia; amostra do juiz | estágio 1 |
+| 05–07/01 | Escrever seções 1, 2, 10, 11 e resumo; figuras | resultados |
+| 08/01 | Entrega do relatório e do GitHub público | — |
+
+As datas são sugestão: o gargalo é a revisão humana do Golden, e tudo depois dele fica espremido em ~10 dias. Se o Golden não passar de ~50 pares, **declarar isso** e apresentar o estágio 2 como piloto ampliado, em vez de esticar a conclusão.
