@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import date
 from enum import StrEnum
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -138,3 +139,5 @@ class ItemGolden(BaseModel):
     enunciado_origem: str | None = None
     revisado_por: list[str] = Field(default_factory=list)
     observacoes: str = ""
+    # ouro: assinado por humano. prata: só o juiz Opus aceitou, sem revisão humana.
+    nivel: Literal["ouro", "prata"] | None = None
