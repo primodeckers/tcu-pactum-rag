@@ -21,7 +21,7 @@
 > [!IMPORTANT]
 > **Estado em 15/12/2026**
 > - **Fase 1** — pronta: **4.903** acórdãos no recorte, indexados com **BGE-M3** (Voto + Acórdão).
-> - **Fase 2 / Golden** — **153** candidatos; piloto do juiz **Opus** em **20** pares (`data/golden/piloto_juiz_opus.jsonl`): **11 aceita · 8 rejeita · 1 dúvida** (~US$ 0,07). **Próximo:** revisão humana (Claude Code / equipe) dos rejeita+dúvida e amostra dos aceita → `piloto_revisao_humana.jsonl`; depois escalar aos ~100 (meta **08/01/2027**).
+> - **Fase 2 / Golden** — **153** candidatos. Revisão humana do piloto feita: 14 pares revisados (5 mantidos, 5 editados, 4 rejeitados), 10 assinados (**ouro**). Em 20/12 o Opus julgou os 139 candidatos restantes (99 aceita, 29 dúvida, 11 rejeita; US$ 0,63) e o `golden_v0.jsonl` reúne **10 ouro + 99 prata** (prata = só o juiz, sem humano). Falta a revisão humana da fila de 40 e da amostra de 20 da prata. Meta de revisão humana nos ~100: **08/01/2027**.
 > - **Geração** — Qwen 3 14B, Gemma 2 9B (smoke 15/12 ~58 tok/s), Sabiá 4 e GPT 5.2 testados. Sabiá/Maritaca: caminho **sem stream nativo** (API engasgava).
 > - **Juiz** — Claude Opus 4.5 via **API Anthropic** (`ANTHROPIC_API_KEY` no `.env` local). Claude Max / Claude Code **não substitui** a chave de API; serve para revisão assistida.
 > - **Assistente** — SSE ponta a ponta; timeout 180s; `keep_alive=30m`. `Gemma 3 27B` removido.
@@ -84,7 +84,7 @@
 | 🏠 Modelos locais | 7B a 14B | 7B a 14B, mais um de 27B a 32B como teto |
 | 👩‍⚖️ Juiz | Sem definição de onde roda | Via API |
 | 🧪 Experimentos | Matriz completa | Dois estágios: recuperação primeiro, geração depois |
-| 🎓 Especialistas | Parte do escopo | Extensão opcional; a equipe revisa todos os pares |
+| 🎓 Especialistas | Parte do escopo | Extensão opcional; a equipe revisa os pares (meta; ver nível ouro e prata na Fase 2) |
 
 ---
 
@@ -175,7 +175,7 @@ A taxonomia e o guia podem ser seções do relatório, sem virar documentos sepa
 > Dentro de "fora de escopo", incluir perguntas com **premissa falsa** — por exemplo, "qual acórdão autorizou X?" quando o TCU decidiu o contrário. Na literatura recente, é o tipo de pergunta que mais provoca alucinação ([seção 8](#-8-o-que-a-literatura-muda-no-nosso-plano)).
 
 - [x] **Geração das perguntas** — a partir dos enunciados da Jurisprudência Selecionada (`scripts/gerar_golden.py`); **153** candidatos em `data/golden/candidatos_v0.jsonl`.
-- [ ] **Mínimo de 100 pares revisados** — meta **08/01/2027**; fluxo híbrido (Opus API + revisão humana/Claude Code).
+- [ ] **Mínimo de 100 pares revisados por humano** — meta **08/01/2027**; fluxo híbrido (Opus API + revisão humana). **Situação em 20/12:** 109 pares em `data/golden/golden_v0.jsonl`, mas só 10 têm revisão humana (ouro). Os 99 da prata têm só a triagem do Opus. A meta só se cumpre com a revisão humana da fila e da prata.
 - [x] **Piloto juiz Opus (15/12)** — `scripts/piloto_juiz_golden.py` → `data/golden/piloto_juiz_opus.jsonl` (20 pares estratificados; 11/8/1; ~US$ 0,07).
 
 **Critérios do juiz.** O Opus recebe um prompt fixo e devolve só este JSON: `veredicto` (`aceita`, `rejeita` ou `duvida`), `nota` de 0 a 10 e `motivo` em uma frase. O script não transforma a nota em veredicto. Veredicto fora dessas três palavras vira `duvida`. Saída com teto de 256 tokens.
@@ -190,11 +190,20 @@ No pré-filtro dos 20 (`scripts/piloto_juiz_golden.py`), os critérios são:
 A amostra não é aleatória. O script pega, na ordem do arquivo, 7 buscas diretas, 5 multi-hop, 4 evoluções e 4 fora de escopo. O juiz vê a pergunta, a resposta de referência, os acórdãos de suporte e o enunciado de origem. Não vê a lista recuperada.
 
 No rejulgamento dos 10 publicados (`scripts/rejulgar_piloto_k30.py`), os dois primeiros critérios se repetem e entra um terceiro: o acórdão de suporte precisa aparecer entre os recuperados, ou a resposta declara ausência de respaldo. O prompt também fixa que o corpus vai de 2021 a 2026, para um acórdão de 2026 não ser tratado como data futura. Essa rodada gravou `data/golden/piloto_juiz_revalidacao_k30.jsonl` e não alterou o arquivo do pré-filtro.
-- [ ] **Revisão humana do piloto** — **agora:** conferir rejeita+dúvida (+ amostra aceita) e gravar `data/golden/piloto_revisao_humana.jsonl`.
+- [x] **Revisão humana do piloto** — Alexandre Ferreira Ponte revisou 14 pares: 5 mantidos, 5 editados, 4 rejeitados. Os 10 aceitos estão em `golden_piloto_v0.jsonl`. Cruzando com o Opus: dos 5 que ele aceitara, o humano manteve 4 e editou 1; dos 8 que ele rejeitara, manteve 1, editou 3 e rejeitou 4. Amostra pequena demais para estimar o erro da prata.
+- [x] **Juiz Opus nos demais candidatos (20/12)** — `scripts/julgar_candidatos_prata.py` → `data/golden/prata_juiz_opus.jsonl`. Foram 139 candidatos (os 153 menos os 10 ouro e os 4 rejeitados pelo humano): **99 aceita, 29 dúvida, 11 rejeita**, US$ 0,63. O prompt é o do piloto (pergunta, resposta, acórdãos de suporte e enunciado de origem), com a instrução de usar `duvida` na dúvida.
+  - **O veredicto não depende da busca.** Exigir que o suporte apareça nos 30 chunks, como no rejulgamento, aceitaria só o que a busca já acha e inflaria o Recall@K. A posição de cada acórdão de suporte nos 30 chunks é calculada em código e gravada em `suporte_nos_30`.
+  - **Suporte nos 30 chunks (prata aceita, 84 pares com suporte):** todos os acórdãos em 66, ao menos um em 79. Multi-hop: todos em 8 de 17. Evolução: todos em 0 de 5.
+- [x] **Golden em dois níveis (20/12)** — `scripts/montar_golden_dois_niveis.py`. O schema `ItemGolden` ganhou o campo `nivel` (`ouro` ou `prata`).
+  - `data/golden/golden_v0.jsonl`: 109 pares, **10 ouro** (assinados) e **99 prata** (só o Opus; `revisado_por` vazio e aviso em `observacoes`).
+  - `prata_fila_revisao.jsonl`: 40 pares (29 dúvidas e 11 rejeitas) para o humano decidir; 21 são de evolução.
+  - `prata_amostra_revisao.jsonl`: 20 pares da prata, sorteados por tipo com semente fixa (20261220), para medir a taxa de erro do Opus.
+  - **Composição da prata:** busca direta 49, multi-hop 17, evolução 5, fora de escopo 28. Em fora de escopo, **15 são `sem_respaldo`**: a mesma resposta de abstenção fixa e nenhum acórdão de suporte, então só testam abstenção e não entram no Recall. Os outros 13 são premissa falsa.
+  - **Cuidado:** a prata não é gabarito validado. Reportar ouro e prata separados e não tirar conclusão só da prata, porque o Opus também é o juiz das métricas de geração.
 - [x] **Registro de cada item** 🟢
   - Campos: pergunta, resposta de referência, acórdãos de suporte, tipo de pergunta.
   - Esquema `ItemGolden` em `src/tcu_pactum/schema.py`.
-- [ ] **Revisão em equipe / escala** — após validar o piloto, aplicar o mesmo fluxo aos ~100.
+- [ ] **Revisão humana da fila e da amostra** — dúvidas primeiro (14 são de evolução, o tipo que mais falta), depois os 11 rejeita e a amostra de 20 da prata, para medir a taxa de erro do Opus. Pode usar `scripts/revisar_golden.py`.
 - [ ] **Plus, se houver tempo e gente** — validar uma amostra com 2–3 especialistas e calcular a concordância (kappa de Cohen ou Fleiss).
 - [ ] **Expansão** — até 250 pares, se houver tempo.
 
@@ -427,8 +436,8 @@ tcu-pactum-rag/
 
 - [x] **Smoke Gemma 2 9B** — 15/12: cliente + `/api/perguntar` SSE; ~7 s, 301 tok out, ~58 tok/s, 10 trechos.
 - [x] **Chave Anthropic + piloto juiz** — Opus julgou 20 pares; resultados em `piloto_juiz_opus.jsonl`.
-- [ ] **Golden — revisão humana do piloto** — **próximo imediato** (Claude Code / equipe).
-- [ ] **Golden — fechar ~100** — até **08/01/2027**, após validar o fluxo no piloto.
+- [x] **Golden — revisão humana do piloto** — 14 revisados, 10 assinados (ouro).
+- [ ] **Golden — humano nos ~100** — até **08/01/2027**. Existem 109 pares (10 ouro, 99 prata); falta a revisão humana da fila de 40, da amostra de 20 e, se houver tempo, do restante da prata.
 - [ ] **Dashboard de curadoria** — tela na UI para registrar veredictos (depois da revisão do piloto).
 - [x] **Janela de contexto dos geradores locais** — 20/12: Qwen refeito a 32768 e `gemma3:12b` no lugar do Gemma 2 nos experimentos; ver o piloto nos 10 pares.
 - [ ] **Executor de experimentos** — com salvamento parcial e retomada. Deve gravar `num_ctx` e `tokens_entrada` por resposta e recusar a rodada se a entrada vier truncada.
@@ -498,7 +507,7 @@ Sugestão de distribuição das fases nos prazos da disciplina; não consta da p
 | 04/01 – 07/01 | 📝 Relatório, limpeza do repositório, publicação do dataset |
 | **08/01** | 🏁 **Relatório, Golden ~100 revisado e GitHub** |
 
-No dia **19/12** o marco é o **assistente RAG ao vivo** (busca + geração + UI). O Golden fechado (~100) fica para **08/01**, com pré-filtro automático e revisão manual enxuta.
+No dia **19/12** o marco é o **assistente RAG ao vivo** (busca + geração + UI). O Golden fechado (~100) fica para **08/01**, com pré-filtro automático e revisão manual enxuta. Em 20/12 já existe o `golden_v0.jsonl` com 10 ouro e 99 prata; a revisão humana é o que falta.
 
 ---
 
@@ -519,7 +528,7 @@ No dia **19/12** o marco é o **assistente RAG ao vivo** (busca + geração + UI
 
 | Risco | Mitigação |
 |---|---|
-| 🎓 Sem validação externa | A validação por especialistas é extensão opcional; o gabarito parte dos enunciados do TCU e a equipe revisa todos os pares |
+| 🎓 Sem validação externa | A validação por especialistas é extensão opcional; o gabarito parte dos enunciados do TCU e a equipe revisa os pares (meta; em 20/12 só 10 de 109 têm revisão humana, os outros são prata) |
 | 🖥️ Infraestrutura concentrada em uma única GPU | Execução em lote com salvamento parcial; modelos limitados a 24 GB; GPU em nuvem como contingência |
 | 👩‍⚖️ Viés do LLM-juiz | Conferir manualmente uma amostra das notas; juiz diferente dos modelos avaliados |
 | 🔒 LGPD e ética | Só decisões públicas; acórdãos sigilosos não estão na base aberta |

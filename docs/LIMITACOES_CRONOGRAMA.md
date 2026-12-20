@@ -15,6 +15,10 @@ A estimativa para sair dos 10 pares assinados e chegar a 100, com verificação,
 
 Os 153 candidatos já existem. O Opus, no piloto de 20, levou 2,1 segundos por par. A hora a duas horas cobrem o lote novo e a busca de produção anexada ao julgamento. No piloto, 10 de 20 julgados foram publicados. Nesse ritmo, os 133 que ainda não passaram pelo juiz rendem perto de 70 pares assinados, não 90.
 
+### Atualização de 20/12
+
+O gargalo de máquina foi vencido antes do esperado: o Opus julgou os 139 candidatos restantes em cerca de 10 minutos, por US$ 0,63, e saíram **99 aceitos**, não ~70 (taxa de 71%, contra 55% no piloto). O `golden_v0.jsonl` tem 109 pares, mas só **10 têm revisão humana**; os 99 da prata têm só a triagem do Opus e o piloto só deu 5 pares aceitos pelo Opus com revisão humana (4 mantidos, 1 editado, nenhum rejeitado), o que não basta para estimar o erro. A revisão humana da fila (40) e da amostra (20) é o que falta. Ressalvas: 15 dos 99 são `sem_respaldo` idênticos, e evolução tem só 5 pares aceitos. Ver `data/golden/CURADORIA.md`.
+
 ## O que a demo de sábado mostra
 
 A demo usa os **10 pares já validados** (`golden_piloto_v0`), o Recall da busca de produção e as respostas do Qwen, do Sabiá e do GPT nesses 10. A escala para 100 não entra na demo.

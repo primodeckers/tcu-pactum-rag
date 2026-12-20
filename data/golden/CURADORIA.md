@@ -9,6 +9,10 @@
 | `piloto_revisao_humana.jsonl` | Decisões manter/editar/rejeitar (rascunho assistido) |
 | `golden_piloto_v0.jsonl` | **Golden piloto** — só itens aceitos após curadoria assinada |
 | `piloto_rejeitados.jsonl` | Itens rejeitados (auditoria) |
+| `prata_juiz_opus.jsonl` | Veredicto do Opus nos 139 candidatos restantes, com `suporte_nos_30` (20/12) |
+| `golden_v0.jsonl` | **Golden em dois níveis**: 10 ouro + 99 prata, campo `nivel` |
+| `prata_fila_revisao.jsonl` | 40 pares (29 dúvidas, 11 rejeitas) para revisão humana |
+| `prata_amostra_revisao.jsonl` | 20 pares da prata sorteados por tipo, para medir a taxa de erro do Opus |
 
 ## Como publicar
 
@@ -62,9 +66,24 @@ O script `scripts/revisar_golden.py` mostra, um por vez, só o que o juiz marcou
 .venv\Scripts\python.exe scripts\revisar_golden.py --resumo
 ```
 
+## Golden em dois níveis (20/12/2026)
+
+O Opus julgou os 139 candidatos que ainda não tinham passado por humano (`scripts/julgar_candidatos_prata.py`): 99 aceita, 29 dúvida, 11 rejeita, US$ 0,63. Ficaram de fora os 10 ouro e os 4 que o humano rejeitou. O `scripts/montar_golden_dois_niveis.py` monta o `golden_v0.jsonl`:
+
+- **Ouro** (10): assinados por humano, vindos do `golden_piloto_v0.jsonl`.
+- **Prata** (99): aceitos só pelo Opus. `revisado_por` vazio e aviso em `observacoes`. **Não são gabarito validado.**
+
+**Por que o veredicto não usa a busca.** Na revalidação do piloto o suporte precisava aparecer nos 30 chunks. Para a prata isso aceitaria só o que a busca já acha e inflaria o Recall@K. Agora a posição de cada acórdão de suporte vai em `suporte_nos_30`, calculada em código.
+
+**Composição da prata:** busca direta 49, multi-hop 17, evolução 5, fora de escopo 28. Em fora de escopo, 15 são `sem_respaldo` (a mesma resposta de abstenção fixa, sem acórdão de suporte: só testam abstenção, não entram no Recall) e 13 são premissa falsa. Evolução ficou quase toda na fila: 14 dúvidas e 7 rejeitas.
+
+**Suporte nos 30 chunks (prata aceita com suporte, 84 pares):** todos os acórdãos em 66, ao menos um em 79. Multi-hop: todos em 8 de 17. Evolução: todos em 0 de 5.
+
+**Como usar.** Reportar ouro e prata separados. A amostra de 20 em `prata_amostra_revisao.jsonl` serve para medir a taxa de erro da prata: no piloto, dos 14 pares que o humano revisou, 5 eram aceitos pelo Opus: o humano manteve 4, editou 1 e não rejeitou nenhum. Dos 8 que o Opus rejeitara, o humano manteve 1, editou 3 e rejeitou 4. Cinco pares aceitos é amostra pequena para estimar o erro da prata. A fila de 40 vai para a revisão humana, dúvidas primeiro, via `scripts/revisar_golden.py`.
+
 ## Próximo
 
-Escalar o mesmo fluxo aos ~100 pares; publicar no Hugging Face com este README de método. O Golden deste piloto não foi escalado.
+Revisão humana da fila de 40 e da amostra de 20 da prata; publicar no Hugging Face com este README de método, com os níveis ouro e prata marcados.
 
 Recall revalidado em 15/12/2026 no `golden_piloto_v0` (n=10), sem geradores. Baseline: Recall@10 = 0,60, Hit@10 = 0,70, Recall@20 = 0,85, Recall@30 = 0,95, Hit@30 = 1,00. Expansão de query: Recall@10 = 0,75, Hit@10 = 0,80; o corte 20 e o 30 pioram. Segundo passe do `BAAI/bge-reranker-v2-m3` no top 30 fundido: Recall@10 = 0,70, Hit@10 = 0,70. Produção adotada: híbrida com um passe do reranker, `k: 30` chunks, sem expansão. Confirmado: Recall@10 = 0,60, Recall@30 = 0,85, Hit@30 = 0,90. O 0,95 em trinta era numa lista de 50 chunks. No top 30 da produção, 519/2025 entra na posição 18; 2939/2021, 470/2022 e 469/2026 ficam de fora. Detalhe em `data/avaliacao/recall_piloto_v0.json` e no `/dashboard`.
 

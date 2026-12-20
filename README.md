@@ -31,7 +31,7 @@
 ---
 
 > [!NOTE]
-> Projeto final de IA Generativa / LLMs (Prof. Marcelo Pita). **Estado em 15/12/2026:** corpus + índice BGE (**4.903**); assistente **SSE**; geração OK (Qwen, Gemma 2, Sabiá 4, GPT 5.2). Golden: piloto juiz **Opus** em 20 pares (11 aceita / 8 rejeita / 1 dúvida) — **próximo:** revisão humana; meta ~100 em **08/01**. **19/12:** demo RAG. Detalhe em [docs/PROJETO.md](docs/PROJETO.md).
+> Projeto final de IA Generativa / LLMs (Prof. Marcelo Pita). **Estado em 15/12/2026:** corpus + índice BGE (**4.903**); assistente **SSE**; geração OK (Qwen, Gemma 2, Sabiá 4, GPT 5.2). Golden: 10 pares **ouro** (assinados) e 99 **prata** (só o juiz Opus, 20/12) — **próximo:** revisão humana da fila e da amostra; meta ~100 revisados em **08/01**. **19/12:** demo RAG. Detalhe em [docs/PROJETO.md](docs/PROJETO.md).
 
 ## 🎯 O problema
 
@@ -123,7 +123,7 @@ pie showData
 | 🕰️ | Evolução jurisprudencial | Mudança de entendimento, inclusive na transição da 8.666 para a 14.133 |
 | 🚫 | Fora de escopo | Pergunta sem respaldo na base; mede se o modelo se abstém ou inventa |
 
-Todos os pares são revisados pela equipe.
+A meta é que todos os pares sejam revisados pela equipe. Em 20/12/2026 o `golden_v0.jsonl` tem dois níveis: **10 ouro**, assinados por humano, e **99 prata**, aceitos só pelo juiz Opus (campo `nivel`). Os resultados devem separar os dois níveis. Detalhes em `data/golden/CURADORIA.md`.
 
 **Critérios do juiz.** O Opus devolve só JSON: `aceita`, `rejeita` ou `duvida`, uma nota de 0 a 10 e um motivo curto. A nota não vira veredicto sozinha. No pré-filtro de 20 pares (`scripts/piloto_juiz_golden.py`) ele exige pergunta clara, resposta fiel aos acórdãos de suporte, tipo coerente e, no fora de escopo, abstenção ou ausência de respaldo. A amostra segue a ordem do arquivo: 7 buscas diretas, 5 multi-hop, 4 evoluções e 4 fora de escopo. No rejulgamento dos 10 publicados, o suporte também precisa estar entre os chunks recuperados, senão o veredicto não aceita o par. O corpus é 2021–2026. Detalhe em [docs/PROJETO.md](docs/PROJETO.md).
 
@@ -313,7 +313,7 @@ gantt
 - [x] Equipe definida
 - [x] Proposta de projeto redigida
 - [x] Coleta e corpus (4.903 acórdãos; índice BGE-M3)
-- [~] Golden Dataset (153 candidatos; piloto Opus 20 feito; **revisão humana do piloto agora**; ~100 até **08/01**)
+- [~] Golden Dataset (153 candidatos; 10 ouro assinados; 99 prata triados só pelo Opus em 20/12; **revisão humana da fila de 40 e da amostra de 20**; ~100 revisados até **08/01**)
 - [x] Pipeline RAG mapeado em 3 momentos (ingestão → indexação → consulta online)
 - [x] Assistente (FastAPI + React; SSE; timeout 180s; Maritaca sem stream nativo)
 - [x] Juiz Opus via API (chave local) + script `scripts/piloto_juiz_golden.py`

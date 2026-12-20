@@ -48,13 +48,15 @@ Já há notas na `docs/PROJETO.md` §8. **Conferir cada referência na fonte ant
 - **Pré-processamento:** HTML para parágrafos, marcação do regime legal, seções Relatório, Voto e Acórdão. Código: `src/tcu_pactum/ingest/`.
 - ⏳ **Falta:** versionar o corpus limpo (política: raw, processed e índices fora do Git); conferir uma amostra à mão e relatar a taxa de erro de extração.
 
-## 4. Golden Dataset — 🟡
+## 4. Golden Dataset — 🟡 (dois níveis desde 20/12)
 
 - **Construção.** Candidatos gerados por LLM a partir dos enunciados da Jurisprudência Selecionada (153 em `candidatos_v0`), triagem pelo juiz Opus com a busca de produção anexada, revisão humana e assinatura. Funil do piloto: **153 → 20 → 14 → 10**. Fonte: `data/golden/CURADORIA.md`.
-- **Tipos de pergunta** no piloto: busca direta (3), multi-hop (5), fora de escopo / premissa falsa (2). Falta definir e usar o tipo `evolução` (entendimento que muda).
+- **Dois níveis (20/12).** `data/golden/golden_v0.jsonl` tem 109 pares: **10 ouro** (assinados por humano, de `golden_piloto_v0.jsonl`) e **99 prata** (aceitos só pelo Opus nos 139 candidatos restantes, US$ 0,63; campo `nivel`). O veredicto do Opus não depende da busca, para não inflar o Recall@K; a posição do suporte nos 30 chunks é calculada à parte (`suporte_nos_30`). Fonte: `data/golden/CURADORIA.md`.
+- **Tipos de pergunta.** Ouro: busca direta 3, multi-hop 5, fora de escopo 2. Prata: busca direta 49, multi-hop 17, evolução 5, fora de escopo 28. Em fora de escopo, **15 são `sem_respaldo`** (mesma resposta de abstenção, sem acórdão de suporte: só testam abstenção) e 13 são premissa falsa. **Evolução quase não sobrou** (5 aceitos; 14 dúvidas e 7 rejeitas na fila).
+- **Taxa de erro da prata.** No piloto, dos 14 pares que o humano revisou, 5 eram aceitos pelo Opus: o humano manteve 4, editou 1 e não rejeitou nenhum. Dos 8 que o Opus rejeitara, o humano manteve 1, editou 3 e rejeitou 4. Cinco pares aceitos é amostra pequena para estimar o erro da prata. A amostra de 20 em `prata_amostra_revisao.jsonl` mede isso na prata; o resultado vira número do relatório.
 - **Revisão.** Quem revisou, critérios de aceite e rejeição, e as quatro mudanças de veredicto após anexar a busca (rejeita para aceita). Está em `CURADORIA.md`.
-- ⏳ **Falta:** passar o Opus nos candidatos restantes; revisão humana pela equipe (1,5 a 3 h por pessoa); fechar ~100 pares; publicar no Hugging Face com o README de método; opcional, concordância entre revisores (kappa).
-- ⚠️ **Viés a declarar:** o Opus triou o Golden **e** é o juiz das métricas. Dizer isso na seção 9.
+- ⏳ **Falta:** revisão humana da fila de 40 (dúvidas primeiro, 14 delas de evolução) e da amostra de 20 da prata; decidir o que fazer com os 15 `sem_respaldo`; gerar mais candidatos de evolução se a fila não bastar; publicar no Hugging Face com o README de método e os níveis marcados; opcional, concordância entre revisores (kappa). Resultados sempre separados em ouro e prata.
+- ⚠️ **Viés a declarar:** o Opus triou o Golden **e** é o juiz das métricas, e a prata não passou por humano. Dizer isso na seção 9.
 
 ## 5. Pipeline e assistente — ✅
 
