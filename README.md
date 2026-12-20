@@ -211,7 +211,8 @@ Versões fixadas em `configs/exemplo_estagio2.yaml` e no seletor do assistente (
 | Categoria | Modelo | Tag / id | Onde roda | Situação (14/12) |
 |---|---|---|---|---|
 | 🏠 Aberto | Qwen 3 14B | `qwen3:14b` | Ollama (4090) | geração + streaming testados |
-| 🏠 Leve | Gemma 2 9B | `gemma2:9b` (`num_ctx=8192`) | Ollama (4090) | smoke 15/12 OK (~58 tok/s no RAG) |
+| 🏠 Leve | Gemma 3 12B | `gemma3:12b` (`num_ctx=32768`) | Ollama (4090) | 10 pares com os 30 chunks, 20/12 |
+| 🏠 Leve (assistente) | Gemma 2 9B | `gemma2:9b` (`num_ctx=8192`) | Ollama (4090) | smoke 15/12 OK (~58 tok/s no RAG); fora dos experimentos, a janela não comporta K = 30 |
 | ☁️ PT-BR | Sabiá 4 | `sabia-4` | Maritaca API | geração testada |
 | ☁️ Proprietário | GPT 5.2 | `gpt-5.2` | OpenAI API | geração testada |
 | 🧬 Embeddings | BGE-M3 (ativo); E5-large candidato | — | 4090 | índice atual em BGE-M3 |
@@ -229,7 +230,7 @@ Orquestração: código próprio (sem LangChain/LlamaIndex). RAGAS como apoio à
 
 Toda a parte local roda em uma única estação com **NVIDIA RTX 4090 de 24 GB de VRAM**: embeddings, reranking e inferência dos LLMs abertos. É um equipamento de consumo, ao alcance do orçamento de um órgão público, e por isso define o cenário de soberania de dados do estudo.
 
-- **Capacidade:** Qwen 3 14B com folga; Gemma 2 9B como leve (`num_ctx=8192`) para caber na 4090.
+- **Capacidade:** Qwen 3 14B e Gemma 3 12B com `num_ctx=32768` cabem na 4090 com os 30 chunks (~23 mil tokens); o Gemma 2 9B (`num_ctx=8192`) só serve ao assistente, com K = 10.
 - **Ollama:** `keep_alive=30m` no cliente local, para não descarregar o modelo entre consultas.
 - **Comparabilidade:** a janela de contexto é configurada de forma explícita (`num_ctx` no YAML / por tag).
 - **Execução:** rodadas em lote, por script, com salvamento de resultados parciais.
@@ -251,9 +252,9 @@ Toda a parte local roda em uma única estação com **NVIDIA RTX 4090 de 24 GB d
 
 **Origem.** Fidelidade e correção factual vêm do RAGAS e esta série já rodou. Recall, citação, abstenção, latência e custo são código do projeto. Nos 10 pares assinados, com a busca de produção e K = 30, Qwen, Sabiá e GPT já têm citação, abstenção e latência. O custo em dólar desses três continua zerado no cliente.
 
-**Nota do juiz nas 30 respostas (16/12/2026).** Uma chamada do Opus por resposta, sem RAGAS. A régua é 0 a 10: 10 é resposta sustentada com a citação certa, 0 é tese inventada ou premissa falsa confirmada. Médias: Sabiá 6,1, GPT 5,9, Qwen 4,0. Arquivo `data/avaliacao/juiz_geradores_piloto_k30.jsonl`. Custo US$ 0,55. O Golden piloto tem **10 pares**, não 30. As 30 notas são três modelos vezes esses 10.
+**Nota do juiz nas 50 respostas (refeita em 20/12/2026).** Uma chamada do Opus por resposta, sem RAGAS. A régua é 0 a 10: 10 é resposta sustentada com a citação certa, 0 é tese inventada ou premissa falsa confirmada. Médias: Sabiá 6,1, GPT 5,9, Gemma 3 5,9, Qwen 5,7, Gemma 2 truncado 4,2. O Qwen valia 4,0 quando ainda era truncado a 8,2 mil tokens. Arquivo `data/avaliacao/juiz_geradores_piloto_k30.jsonl`. Custo US$ 0,86. O Golden piloto tem **10 pares**, não 30. As 50 notas são cinco modelos vezes esses 10.
 
-**Gemma e a janela.** O Gemma 2 9B está com `num_ctx` 8.192. Os 30 chunks da produção não cabem. A entrada que ele de fato avaliou ficou em cerca de 4 mil tokens. A série RAGAS do Gemma mede fidelidade contra esse contexto truncado. Não se compara direto com Sabiá e GPT, que viram os 30 chunks. Nos 10 pares, fidelidade e correção factual: Sabiá 0,968 e 0,404, GPT 0,989 e 0,516, Qwen 0,742 e 0,266, Gemma (contexto truncado) 0,647 e 0,311. Custo US$ 9,44. Arquivo `data/avaliacao/ragas_geradores_piloto_k30.jsonl`.
+**A janela de contexto.** O prompt com os 30 chunks tem cerca de 23 mil tokens, e o Ollama avalia só metade de `num_ctx`. O Gemma 2 9B (`num_ctx` 8.192) avaliou 4.099 tokens, e o Qwen com `num_ctx` 16.384 avaliou 8.194: os dois foram truncados na primeira rodada. Em 20/12 o Qwen foi refeito com `num_ctx` 32.768, e o `gemma3:12b` entrou no lugar do Gemma 2. Sabiá, GPT, Qwen e Gemma 3 viram os 30 chunks; o Gemma 2 ficou na série só como contexto truncado, sem comparação direta. Fidelidade e correção factual (RAGAS) nos 10 pares: Sabiá 0,968 e 0,404, GPT 0,989 e 0,516, Gemma 3 12B 0,939 e 0,309, Qwen 0,932 e 0,266, Gemma 2 truncado 0,647 e 0,311. Nota do Opus de 0 a 10: Sabiá 6,1, GPT 5,9, Gemma 3 5,9, Qwen 5,7, Gemma 2 truncado 4,2. Com 10 pares, Qwen e Gemma 3 não se distinguem. RAGAS: US$ 9,44 na primeira rodada e mais US$ 4,07 na refeita; juiz US$ 0,86. Arquivo `data/avaliacao/ragas_geradores_piloto_k30.jsonl`.
 
 **Régua.** Cada frase recebe 0 ou 1. O Opus quebra a resposta em frases curtas e pergunta se dá para tirar a frase direto do enunciado. 1 se dá, 0 se não dá. A nota do par é a fração de 1. Duas frases com 1 e uma com 0 dão 0,67. A fidelidade olha só as frases escritas. A correção factual também cobra o que ficou de fora.
 

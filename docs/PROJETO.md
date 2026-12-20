@@ -114,7 +114,7 @@ A taxonomia e o guia podem ser seções do relatório, sem virar documentos sepa
 - **Tudo por script** — cada experimento recebe um arquivo de configuração, roda do começo ao fim sem supervisão e salva resultados parciais e finais.
 - **Desenvolver com amostra** — cada etapa é testada com algumas dezenas de acórdãos e perguntas, na própria máquina ou via API; a versão completa roda na GPU depois de subir para o GitHub.
 - **Resultados no repositório** — os resultados voltam para o Git junto com a configuração usada.
-- **Janela de contexto explícita** — definir `num_ctx` no Ollama, igual para todos os modelos locais; o padrão é pequeno e trunca o contexto recuperado sem avisar.
+- **Janela de contexto explícita** — definir `num_ctx` no Ollama, igual para todos os modelos locais; o padrão é pequeno e trunca o contexto recuperado sem avisar. **Medido em 20/12:** o Ollama avalia só metade de `num_ctx` quando o prompt não cabe, e o prompt com 30 chunks tem cerca de 23 mil tokens. Para K = 30, `num_ctx` precisa ser 32768 e o `tokens_entrada` gravado na geração tem de ficar entre 17 e 24 mil. Se ficar em 4.099 ou 8.194, o modelo foi truncado.
 - **Teste-piloto primeiro** — cerca de 20 perguntas antes das rodadas completas, para medir o tempo por modelo.
 
 > [!WARNING]
@@ -233,8 +233,9 @@ Cada etapa precisa ser intercambiável por configuração.
 
   | Categoria | Modelo | Tag | Onde roda | Situação |
   |---|---|---|---|---|
-  | 🏠 Aberto | Qwen 3 14B | `qwen3:14b` | Ollama / 4090 | ✅ geração + streaming |
-  | 🏠 Leve | Gemma 2 9B | `gemma2:9b` (`num_ctx=8192`) | Ollama / 4090 | ✅ smoke 15/12 (~58 tok/s) |
+  | 🏠 Aberto | Qwen 3 14B | `qwen3:14b` (`num_ctx=32768` nos experimentos) | Ollama / 4090 | ✅ geração + streaming |
+  | 🏠 Leve | Gemma 3 12B | `gemma3:12b` (`num_ctx=32768`) | Ollama / 4090 | ✅ 10 pares com os 30 chunks (20/12) |
+  | 🏠 Leve (descartado nos experimentos) | Gemma 2 9B | `gemma2:9b` (`num_ctx=8192`) | Ollama / 4090 | smoke 15/12; janela de 8k não comporta os 30 chunks, fica só no assistente (K = 10) |
   | ☁️ PT-BR | Sabiá 4 | `sabia-4` | Maritaca | ✅ geração testada |
   | ☁️ Proprietário | GPT 5.2 | `gpt-5.2` | OpenAI | ✅ geração testada |
   | 🧬 Embeddings | BGE-M3 (ativo); E5 / Qwen3-Embedding candidatos | — | 4090 | índice atual = BGE |
@@ -277,9 +278,28 @@ Cada etapa precisa ser intercambiável por configuração.
     - **Por quê cada correção salva um e perde o outro.** As duas puxam o ranking para vocabulários diferentes. Enriquecer o índice aumenta o peso do texto que o 2939 já tem (a tese do contrato social) e esse acórdão sobe; o mesmo ruído — os termos gerados foram genéricos, como “medida cautelar” e “concorrência pública” — derruba o 470, que estava no limite da lista. Reescrever a pergunta encurta a busca para certidão de acervo e Crea, vocabulário que o 470 contém uma vez, e ele entra no top 30; a cláusula do 2939 deixa de ser buscada e ele sai. Termos copiados do próprio 469 não criam “Crea” nem “certidão de acervo”, e reescrever a pergunta sobre CAT não inventa “art. 67”. Nenhuma das duas entra na rota de produção: cada uma também empurra gabaritos que já estavam no top 30.
 - [ ] **Estágio 2 · geração** — fixar as uma ou duas melhores configurações de recuperação e comparar os modelos geradores.
 
-**Piloto nos 10 (16/12/2026).** O arquivo `golden_piloto_v0` tem 10 pares, não 30. Qwen 3 14B, Sabiá 4, GPT 5.2 e Gemma 2 9B responderam esses 10 com a busca de produção (K = 30, um passe do BGE, sem expansão): 10 respostas por modelo, 40 no total, em `data/avaliacao/geradores_piloto_k30.jsonl`. A janela do Gemma é de 8.192 tokens. Os 30 chunks não cabem. A entrada que o Ollama avaliou ficou em cerca de 4 mil tokens por resposta. A fidelidade RAGAS do Gemma usa essa cauda truncada, não os 30 chunks. Essa série não se compara direto com Sabiá e GPT. Fidelidade e correção factual nos 10: Sabiá 0,968 e 0,404, GPT 0,989 e 0,516, Qwen 0,742 e 0,266, Gemma truncado 0,647 e 0,311. Custo US$ 9,44, em `data/avaliacao/ragas_geradores_piloto_k30.jsonl`. Citação (precisão / revocação): Sabiá 0,57 / 0,65, GPT 0,60 / 0,50, Qwen 0,06 / 0,20. Latência média: 4,1 s, 7,2 s e 16,3 s. Nas duas premissas falsas, Sabiá e GPT usaram a frase de abstenção. O Qwen respondeu as duas. No `multi_hop-004` os três ficam com revocação zero, porque 469/2026 e 470/2022 não vieram nos 30 chunks.
+**Piloto nos 10 (16/12/2026, refeito em 20/12/2026).** O arquivo `golden_piloto_v0` tem 10 pares, não 30. Qwen 3 14B, Gemma 3 12B, Sabiá 4 e GPT 5.2 responderam esses 10 com a busca de produção (K = 30, um passe do BGE, sem expansão) e viram os 30 chunks inteiros: 17 a 24 mil tokens de entrada por resposta, conferidos no `tokens_entrada` gravado. O Gemma 2 9B ficou na série como contexto truncado. Respostas em `data/avaliacao/geradores_piloto_k30.jsonl`; notas RAGAS em `data/avaliacao/ragas_geradores_piloto_k30.jsonl`.
 
-**Nota do juiz.** Uma chamada do Claude Opus 4.5 por resposta, 30 no total, sem RAGAS. A régua é 0 a 10, diferente da fração 0 ou 1 da fidelidade. Médias: Sabiá 6,1, GPT 5,9, Qwen 4,0. Custo US$ 0,55. Arquivo `data/avaliacao/juiz_geradores_piloto_k30.jsonl`. A caixa acima continua aberta: faltam o Gemma e a mesma comparação nos ~100.
+**Correção de 20/12 · a janela do Ollama.** A primeira rodada do Qwen usou `num_ctx` 16384 e ele também foi truncado, não só o Gemma. Medido no Ollama: com 16384 o Qwen avaliou 8.194 tokens, e o Gemma 2 com 8192 avaliou 4.099, metade da janela em cada caso. O prompt completo tem 23.203 tokens. Os docs diziam que só o Gemma estava truncado. O Qwen foi refeito com `num_ctx` 32768 e agora vê o prompt inteiro. A série antiga dele (fidelidade 0,742, correção 0,266, citação 0,06 / 0,20, nota do juiz 4,0, as duas premissas falsas respondidas) foi descartada. O Gemma 2 não tem conserto, porque a janela é de 8k; a alternativa que cabe na 4090 é o `gemma3:12b`, com 128k de janela, rodado a 32768.
+
+Nos 10 pares. Só a última linha, o Gemma 2, é truncada; as outras quatro viram os 30 chunks:
+
+| Gerador | Contexto que o modelo viu | Fidelidade | Correção factual | Citação (precisão / revocação) | Latência média | Nota do juiz |
+|---|---|:---:|:---:|:---:|:---:|:---:|
+| Sabiá 4 | 30 chunks | 0,968 | 0,404 | 0,56 / 0,65 | 4,1 s | 6,1 |
+| GPT 5.2 | 30 chunks | 0,989 | 0,516 | 0,60 / 0,50 | 7,2 s | 5,9 |
+| Qwen 3 14B | 30 chunks (`num_ctx` 32768) | 0,932 | 0,266 | 0,48 / 0,45 | 13,1 s | 5,7 |
+| Gemma 3 12B | 30 chunks (`num_ctx` 32768) | 0,939 | 0,309 | 0,24 / 0,30 | 8,7 s | 5,9 |
+| Gemma 2 9B | truncado, ~4 mil tokens | 0,647 | 0,311 | 0,00 / 0,00 | 7,2 s | 4,2 |
+
+- **Fidelidade e correção factual** são RAGAS e a média exclui as abstenções (8 respostas avaliadas por modelo; o Gemma 2 não se absteve e tem 10). A nota do juiz é outra régua, de 0 a 10.
+- **Fidelidade fica alta (0,93 a 0,99) com o contexto inteiro.** O que separa os modelos é a correção factual: Sabiá 0,404 e GPT 0,516 contra 0,27 e 0,31 dos dois locais.
+- **Abstenção.** Sabiá, GPT, Qwen e Gemma 3 usaram a frase de abstenção nas duas premissas falsas. O Gemma 2 truncado respondeu as duas.
+- **Citação.** Qwen e Gemma 3 citaram acórdão fora do contexto recuperado (3 e 2 citações). Sabiá e GPT, nenhuma. No `multi_hop-004` os modelos ficam com revocação zero, porque 469/2026 e 470/2022 não vieram nos 30 chunks.
+- **Qwen contra Gemma 3.** Com 10 pares e 8 notas por modelo, a diferença entre os dois não é distinguível. A comparação só ganha força com o Golden de ~100.
+- **Custo.** A rodada original custou US$ 9,44 de RAGAS. Refazer o Qwen e rodar o Gemma 3 custou mais US$ 4,07. O juiz (próxima caixa) custou US$ 0,86 nas 50 respostas.
+
+**Nota do juiz.** Uma chamada do Claude Opus 4.5 por resposta, 50 no total (10 por gerador), sem RAGAS. A régua é 0 a 10, diferente da fração 0 ou 1 da fidelidade. Médias: Sabiá 6,1, GPT 5,9, Gemma 3 5,9, Qwen 5,7, Gemma 2 truncado 4,2. O Qwen subiu de 4,0 para 5,7 só por receber o contexto inteiro. Custo US$ 0,86. Arquivo `data/avaliacao/juiz_geradores_piloto_k30.jsonl`. A caixa acima continua aberta: falta a mesma comparação nos ~100.
 - [ ] **Cálculo das métricas**
 
 | Dimensão | Métricas | Código |
@@ -410,7 +430,8 @@ tcu-pactum-rag/
 - [ ] **Golden — revisão humana do piloto** — **próximo imediato** (Claude Code / equipe).
 - [ ] **Golden — fechar ~100** — até **08/01/2027**, após validar o fluxo no piloto.
 - [ ] **Dashboard de curadoria** — tela na UI para registrar veredictos (depois da revisão do piloto).
-- [ ] **Executor de experimentos** — com salvamento parcial e retomada.
+- [x] **Janela de contexto dos geradores locais** — 20/12: Qwen refeito a 32768 e `gemma3:12b` no lugar do Gemma 2 nos experimentos; ver o piloto nos 10 pares.
+- [ ] **Executor de experimentos** — com salvamento parcial e retomada. Deve gravar `num_ctx` e `tokens_entrada` por resposta e recusar a rodada se a entrada vier truncada.
 - [ ] **Alinhar Sabiá 3 vs `sabia-4`** — pendência documentada; não corrigir agora.
 
 Os desenhos saem de `python3 scripts/gerar_diagramas.py`. Muda o texto no script, não no SVG.
