@@ -1,13 +1,31 @@
-import { useEffect, useState } from 'react'
+import {
+  Children,
+  isValidElement,
+  useEffect,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from 'react'
 import { Link } from 'react-router-dom'
 import './Dashboard.css'
 import { FAMILIAS_METRICA, type Metricas } from './tipos'
 
 const fmt = (n: number) => n.toLocaleString('pt-BR')
-const fmt1 = (n: number) =>
-  n.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
-const fmt2 = (n: number) =>
-  n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const casas = (n: number | null | undefined, d: number) =>
+  n == null
+    ? '—'
+    : n.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d })
+const fmt1 = (n: number | null | undefined) => casas(n, 1)
+const fmt2 = (n: number | null | undefined) => casas(n, 2)
+
+const ROTULO_MODELO: Record<string, string> = {
+  'sabia-4': 'Sabiá 4',
+  'gpt-5.2': 'GPT 5.2',
+  'qwen3:14b': 'Qwen 3 14B',
+  'gemma2:9b': 'Gemma 2 9B',
+  'gemma3:12b': 'Gemma 3 12B',
+}
+const modelo = (id: string) => ROTULO_MODELO[id] ?? id
 
 const ROTULO_TIPO: Record<string, string> = {
   busca_direta: 'Busca direta',
@@ -39,9 +57,398 @@ const ROTULO_FUNIL: Record<string, string> = {
   golden_piloto_v0: 'Publicados',
 }
 
+const EXPLICA_FUNIL: Record<string, string> = {
+  candidatos_v0: 'Perguntas criadas',
+  piloto_juiz_opus: 'Avaliadas por uma IA',
+  revisao_humana: 'Passaram por revisão',
+  golden_piloto_v0: 'Aprovadas para o teste',
+}
+
+function Quadrante({ id, titulo, sub, children, nota }: {
+  id: string
+  titulo: string
+  sub: string
+  children: ReactNode
+  nota?: ReactNode
+}) {
+  return (
+    <section className={`quad quad-${id}`} aria-labelledby={`q-${id}`}>
+      <div className="quad-dentro">
+        <header className="quad-topo">
+          <h2 id={`q-${id}`}>{titulo}</h2>
+          <p>{sub}</p>
+        </header>
+        <div className="quad-corpo">{children}</div>
+        {nota ? <p className="quad-nota">{nota}</p> : null}
+      </div>
+    </section>
+  )
+}
+
+function Painel({ dados }: { dados: Metricas }) {
+  const { golden: g, experimentos: e } = dados
+  const funil = g.funil.filter((p) => p.etapa in ROTULO_FUNIL)
+  const base = Math.max(...funil.map((p) => p.n), 1)
+  const candidatos = e.ragas?.[0]
+  const pares = e.ragas_geradores
+  const juiz = e.geradores
+  const truncados = new Set(pares?.modelos.filter((m) => !m.comparavel).map((m) => m.gerador))
+  const comNota = [...(juiz?.modelos ?? [])]
+    .filter((m) => m.nota_juiz != null)
+    .sort(
+      (a, b) =>
+        Number(truncados.has(a.modelo)) - Number(truncados.has(b.modelo)) ||
+        (b.nota_juiz ?? 0) - (a.nota_juiz ?? 0),
+    )
+  const prod = e.recuperacao?.producao
+  const pct = (chave: string) => Math.round((prod?.metricas[chave] ?? 0) * 100)
+  const emDez = (chave: string) => Math.round((prod?.metricas[chave] ?? 0) * 10)
+
+  return (
+    <main className="cruz">
+      <Quadrante
+        id="funil"
+        titulo="Golden"
+        sub="Golden: as perguntas com gabarito, usadas na prova"
+        nota={`${fmt(g.rejeitados)} recusadas. Revisão: ${g.revisor}. Meta: cerca de 100 até 08/01/2027.`}
+      >
+        <ol className="funil">
+          {funil.map((p) => (
+            <li key={p.etapa} className={p.etapa === 'golden_piloto_v0' ? 'publicado' : undefined}>
+              <span className="rotulo">
+                {ROTULO_FUNIL[p.etapa]}
+                <small>{EXPLICA_FUNIL[p.etapa]}</small>
+              </span>
+              <span className="trilho" aria-hidden="true">
+                <span style={{ width: `${(p.n / base) * 100}%` }} />
+              </span>
+              <span className="numero">{fmt(p.n)}</span>
+            </li>
+          ))}
+        </ol>
+      </Quadrante>
+
+      <Quadrante
+        id="ragas"
+        titulo="RAGAS"
+        sub="Nota de 0 a 1. Quanto mais perto de 1, melhor"
+        nota={
+          <>
+            <b>Fidelidade:</b> não inventou. <b>Correção:</b> acertou e não omitiu.
+            Gemma 2 leu cerca de 4 mil tokens (janela de 8.192): não compare.
+          </>
+        }
+      >
+        <div className="series">
+          {candidatos ? (
+            <div className="serie serie-153">
+              <h3>{fmt(candidatos.n)} candidatos, {modelo(candidatos.gerador)}, sem busca</h3>
+              <dl>
+                <div>
+                  <dt>Fidelidade</dt>
+                  <dd>{fmt2(candidatos.fidelidade)}</dd>
+                  <dd className="explica">Quanto do que o modelo escreveu está na fonte.</dd>
+                </div>
+                <div>
+                  <dt>Correção factual</dt>
+                  <dd>{fmt2(candidatos.correcao_factual)}</dd>
+                  <dd className="explica">Quanto bate com a resposta esperada.</dd>
+                </div>
+              </dl>
+            </div>
+          ) : null}
+          {pares ? (
+            <div className="serie">
+              <h3>{fmt(pares.pares)} pares do Golden, busca K = 30</h3>
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Modelo</th>
+                    <th scope="col">Fidelidade</th>
+                    <th scope="col">Correção</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pares.modelos.map((m) => (
+                    <tr key={m.gerador} className={m.comparavel ? undefined : 'truncado'}>
+                      <th scope="row">
+                        {modelo(m.gerador)}
+                        {m.comparavel ? null : <span className="selo">Contexto truncado</span>}
+                      </th>
+                      <td>{fmt2(m.fidelidade)}</td>
+                      <td>{fmt2(m.correcao_factual)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : null}
+        </div>
+      </Quadrante>
+
+      <Quadrante
+        id="juiz"
+        titulo="Nota do juiz"
+        sub="IA corrigiu: 10 é certa, 0 é inventada. Fonte = acórdão citado"
+      >
+        <ol className="notas">
+          {comNota.map((m) => (
+            <li key={m.modelo} className={truncados.has(m.modelo) ? 'truncado' : undefined}>
+              <span className="rotulo">
+                {modelo(m.modelo)}
+                {truncados.has(m.modelo) ? (
+                  <small className="selo">Texto cortado: não compare</small>
+                ) : m.revocacao_citacao == null ? null : (
+                  <small>Das fontes certas, indicou {Math.round(m.revocacao_citacao * 100)}%</small>
+                )}
+              </span>
+              <span className="trilho" aria-hidden="true">
+                <span style={{ width: `${(m.nota_juiz ?? 0) * 10}%` }} />
+              </span>
+              <span className="numero">{fmt1(m.nota_juiz)}</span>
+            </li>
+          ))}
+        </ol>
+      </Quadrante>
+
+      <Quadrante
+        id="busca"
+        titulo="Busca"
+        sub={`Piloto de ${fmt(e.recuperacao?.n ?? 0)} pares, medido no acórdão. K = ${prod?.k ?? 30}`}
+      >
+        {prod ? (
+          <div className="busca">
+            <dl className="busca-alta">
+              <div>
+                <dt>Recall@30</dt>
+                <dd>{fmt2(prod.metricas['recall@30'])}</dd>
+                <dd className="explica">Dos acórdãos certos, {pct('recall@30')}% apareceram na busca, olhando 30 resultados.</dd>
+              </div>
+              <div>
+                <dt>Hit@30</dt>
+                <dd>{fmt2(prod.metricas['hit@30'])}</dd>
+                <dd className="explica">Em {emDez('hit@30')} de cada 10 perguntas veio pelo menos um acórdão certo.</dd>
+              </div>
+            </dl>
+            <dl className="busca-baixa">
+              <div>
+                <dt>Recall@10</dt>
+                <dd>{fmt2(prod.metricas['recall@10'])}</dd>
+                <dd className="explica">Nos 10 primeiros: {pct('recall@10')}% dos certos.</dd>
+              </div>
+              <div>
+                <dt>Hit@10</dt>
+                <dd>{fmt2(prod.metricas['hit@10'])}</dd>
+                <dd className="explica">Nos 10 primeiros: {emDez('hit@10')} de 10 perguntas.</dd>
+              </div>
+              <div>
+                <dt>MRR</dt>
+                <dd>{fmt2(prod.metricas.mrr)}</dd>
+                <dd className="explica">Posição do 1º certo. 1 é sempre no topo.</dd>
+              </div>
+            </dl>
+          </div>
+        ) : (
+          <p className="vazio">{e.estagio1}</p>
+        )}
+      </Quadrante>
+    </main>
+  )
+}
+
+function Tabela({ titulo, colunas, linhas }: {
+  titulo: string
+  colunas: string[]
+  linhas: ReactNode[][]
+}) {
+  return (
+    <section>
+      <h2>{titulo}</h2>
+      <table>
+        <thead>
+          <tr>
+            {colunas.map((c) => (
+              <th key={c} scope="col">{c}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {linhas.map((linha, i) => (
+            <tr key={i}>
+              {linha.map((celula, j) => (
+                <td key={j} data-coluna={colunas[j]}>{celula}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  )
+}
+
+function Abas({ children }: { children: ReactNode }) {
+  const [aba, setAba] = useState(0)
+  const tabelas = Children.toArray(children).filter(isValidElement) as ReactElement<{
+    titulo: string
+  }>[]
+
+  return (
+    <main className="detalhes">
+      <nav className="det-abas" aria-label="Detalhes">
+        {tabelas.map((t, i) => (
+          <button key={t.props.titulo} type="button" aria-pressed={i === aba} onClick={() => setAba(i)}>
+            {t.props.titulo}
+          </button>
+        ))}
+      </nav>
+      <div className="aba-conteudo" key={aba} tabIndex={0}>
+        {tabelas[aba]}
+      </div>
+    </main>
+  )
+}
+
+function Detalhes({ dados }: { dados: Metricas }) {
+  const { corpus: c, arquitetura: a, golden: g, juiz_opus: j, experimentos: e } = dados
+  const rec = e.recuperacao
+  const porTipo = [...(e.ragas?.[0]?.por_tipo ?? [])].sort(
+    (x, y) => ORDEM_TIPO.indexOf(x.tipo) - ORDEM_TIPO.indexOf(y.tipo),
+  )
+  const corridas = rec
+    ? ([
+        ['Baseline', rec.baseline],
+        ['Expansão', rec.expansao],
+        [`Rerank top ${rec.pool_rerank ?? 30}`, rec.rerank],
+        ['Produção', rec.producao?.metricas],
+      ] as const)
+    : []
+
+  return (
+    <Abas>
+      <Tabela
+        titulo="RAGAS por tipo, candidatos do Qwen"
+        colunas={['Tipo', 'Fidelidade', 'Correção factual', 'Com nota', 'O que a queda significa']}
+        linhas={porTipo.map((t) => [
+          ROTULO_TIPO[t.tipo] ?? t.tipo,
+          fmt2(t.fidelidade),
+          fmt2(t.correcao_factual),
+          `${t.avaliados} de ${t.n}`,
+          EXEMPLO_TIPO[t.tipo] ?? '',
+        ])}
+      />
+      <Tabela
+        titulo="Geradores nos 10 pares"
+        colunas={['Modelo', 'Precisão', 'Revocação', 'Latência', 'Par mais baixo do juiz']}
+        linhas={(e.geradores?.modelos ?? []).map((m) => [
+          modelo(m.modelo),
+          fmt2(m.precisao_citacao),
+          fmt2(m.revocacao_citacao),
+          m.latencia_s == null ? '—' : `${fmt1(m.latencia_s)} s`,
+          m.exemplo_pior
+            ? `${m.exemplo_pior.id}, nota ${m.exemplo_pior.nota}. ${m.exemplo_pior.motivo}`
+            : '—',
+        ])}
+      />
+      <Tabela
+        titulo="Recuperação"
+        colunas={['Corrida', 'Recall@10', 'Hit@10', 'Recall@20', 'Recall@30', 'Hit@30', 'MRR']}
+        linhas={corridas.flatMap(([nome, m]) =>
+          m
+            ? [[
+                nome,
+                fmt2(m['recall@10']),
+                fmt2(m['hit@10']),
+                fmt2(m['recall@20']),
+                fmt2(m['recall@30']),
+                fmt2(m['hit@30']),
+                fmt2(m.mrr),
+              ]]
+            : [],
+        )}
+      />
+      {rec ? (
+        <Tabela
+          titulo="Multi-hop: posição do acórdão do gabarito"
+          colunas={['Par', 'Acórdão', 'Baseline', 'Expansão', 'Rerank', 'Produção']}
+          linhas={rec.multi_hop.flatMap((item) =>
+            item.gabarito.map((alvo) => [
+              item.id,
+              alvo.chave,
+              alvo.base,
+              alvo.exp,
+              alvo.rerank ?? '—',
+              rec.producao?.multi_hop
+                .find((p) => p.id === item.id)
+                ?.gabarito.find((p) => p.chave === alvo.chave)?.pos ?? '—',
+            ]),
+          )}
+        />
+      ) : null}
+      <Tabela
+        titulo="Juiz no Golden"
+        colunas={['Medida', 'Valor']}
+        linhas={[
+          ['Modelo', j.modelo],
+          ['Pares julgados', fmt(j.n)],
+          [
+            'Vereditos',
+            `aceita ${j.veredictos.aceita ?? 0} · rejeita ${j.veredictos.rejeita ?? 0} · dúvida ${j.veredictos.duvida ?? 0}`,
+          ],
+          ['Nota média', fmt1(j.nota_media)],
+          ['Tokens', `${fmt(j.tokens_entrada.soma)} de entrada · ${fmt(j.tokens_saida.soma)} de saída`],
+          ['Velocidade', `${fmt1(j.tok_s_saida_approx)} tok/s · mediana ${fmt1(j.latencia_s.p50)} s`],
+          ['Custo', `US$ ${fmt2(j.custo_usd_approx)}`],
+          [
+            'Decisões da revisão',
+            `manter ${g.decisoes_revisao.manter ?? 0} · editar ${g.decisoes_revisao.editar ?? 0} · rejeitar ${g.decisoes_revisao.rejeitar ?? 0}`,
+          ],
+          ...(e.revalidacao_juiz
+            ? [[
+                'Juiz de novo',
+                `${e.revalidacao_juiz.mudaram_n} mudaram · dúvida ${e.revalidacao_juiz.duvida} · ${e.revalidacao_juiz.mudaram
+                  .map((m) => `${m.id} ${m.anterior}→${m.novo}`)
+                  .join(' · ')}`,
+              ]]
+            : []),
+        ]}
+      />
+      <Tabela
+        titulo="Arquitetura"
+        colunas={['Peça', 'Configuração']}
+        linhas={[
+          ['Corpus', `${fmt(c.acordaos)} acórdãos, ${c.periodo}, ${fmt(c.chunks_indexados)} chunks`],
+          ['Chunking', `${a.chunking} ${a.tamanho}/${a.sobreposicao}`],
+          ['Busca', `${a.variante}, k ${a.k} de ${a.k_candidatos}`],
+          ['Embedding', c.embedding],
+          ['Reranker', c.reranker],
+          ['Seções', a.filtros_fixos_secoes.join(' e ')],
+          ['Máquina', a.hardware],
+        ]}
+      />
+      <Tabela
+        titulo="Origem das métricas"
+        colunas={['Origem', 'Métrica', 'Estado', 'Como se mede']}
+        linhas={FAMILIAS_METRICA.flatMap((familia) =>
+          familia.itens.map((item) => [
+            familia.titulo,
+            item.nome,
+            familia.id === 'ragas' && e.ragas?.length ? 'medida' : item.estado,
+            familia.id === 'ragas' && e.ragas?.length
+              ? item.nome === 'Fidelidade'
+                ? 'O Opus marca 1 se a frase da resposta se infere direto do enunciado e 0 se não. A nota do par é a fração de 1.'
+                : 'Também cobra as frases do enunciado que a resposta deixou de fora.'
+              : item.papel,
+          ]),
+        )}
+      />
+    </Abas>
+  )
+}
+
 export default function Dashboard() {
   const [dados, setDados] = useState<Metricas | null>(null)
   const [erro, setErro] = useState<string | null>(null)
+  const [detalhes, setDetalhes] = useState(false)
 
   useEffect(() => {
     let vivo = true
@@ -61,422 +468,36 @@ export default function Dashboard() {
     }
   }, [])
 
-  if (erro) {
-    return (
-      <div className="dash">
-        <article className="dash-folha">
-          <p className="dash-erro">Não foi possível carregar as métricas. {erro}</p>
-          <Link className="dash-nav" to="/">Consulta</Link>
-        </article>
-      </div>
-    )
-  }
-
-  if (!dados) {
-    return (
-      <div className="dash">
-        <article className="dash-folha">
-          <p className="dash-carregando">Carregando métricas…</p>
-        </article>
-      </div>
-    )
-  }
-
-  const { corpus: c, arquitetura: a, golden: g, juiz_opus: j, smokes, experimentos: e } = dados
-  const rec = e.recuperacao
-  const barras = g.funil.filter((p) => p.etapa in ROTULO_FUNIL)
-  const base = Math.max(...barras.map((p) => p.n), 1)
-  const gemma = smokes.find((s) => s.modelo === 'gemma2:9b')
-
   return (
     <div className="dash">
-      <article className="dash-folha">
-        <header className="folha-topo">
-          <h1 className="dash-marca">TCU-PACTUM</h1>
-          <Link className="dash-nav" to="/">Consulta</Link>
-        </header>
-
-        <p className="hero">
-          <span className="hero-numero">{fmt(c.acordaos)}</span>
-          <span className="hero-rotulo">Acórdãos no índice · {c.periodo}</span>
-        </p>
-
-        <dl className="razao">
-          <div>
-            <dt>Chunks</dt>
-            <dd>{fmt(c.chunks_indexados)}</dd>
-          </div>
-          <div>
-            <dt>Publicados</dt>
-            <dd>{fmt(g.publicados)}</dd>
-          </div>
-          <div>
-            <dt>Juiz</dt>
-            <dd>{fmt(j.n)}</dd>
-          </div>
-          <div>
-            <dt>Latência</dt>
-            <dd>{fmt1(j.latencia_s.media)} s</dd>
-          </div>
-        </dl>
-
-        {rec?.producao ? (
-          <p className="linha-ficha">
-            Produção {rec.producao.variante} · k {rec.producao.k} · {rec.producao.reranker} · sem
-            expansão · Recall@30{' '}
-            <span className="ficha-num">{fmt2(rec.producao.metricas['recall@30'])}</span>
-            {' '}Hit@30 <span className="ficha-num">{fmt2(rec.producao.metricas['hit@30'])}</span>
+      <header className="dash-topo">
+        <h1>TCU-PACTUM</h1>
+        {dados ? (
+          <p>
+            {fmt(dados.corpus.acordaos)} acórdãos, {dados.corpus.periodo}. Retrato de{' '}
+            {dados.gerado_em.split('-').reverse().join('/')}.
           </p>
         ) : null}
-        {e.revalidacao_juiz ? (
-          <p className="linha-ficha">
-            Juiz de novo: {e.revalidacao_juiz.mudaram_n} mudaram · dúvida {e.revalidacao_juiz.duvida}{' '}
-            · funil {e.revalidacao_juiz.funil}
-            {e.revalidacao_juiz.mudaram.map((m) => (
-              <span key={m.id}>
-                {' '}· {m.id} {m.anterior}→{m.novo}
-              </span>
-            ))}
-          </p>
-        ) : null}
-
-        <section className="bloco" aria-labelledby="sec-funil">
-          <h2 id="sec-funil">Funil Golden</h2>
-          <ol className="barras">
-            {barras.map((passo) => {
-              const publicado = passo.etapa === 'golden_piloto_v0'
-              const largura = `${Math.max(6, (passo.n / base) * 100)}%`
-              return (
-                <li key={passo.etapa}>
-                  <span className="barra-rotulo">{ROTULO_FUNIL[passo.etapa]}</span>
-                  <span className="barra-trilho">
-                    <span
-                      className={publicado ? 'barra destaque' : 'barra'}
-                      style={{ width: largura }}
-                    />
-                  </span>
-                  <span className="barra-n">{fmt(passo.n)}</span>
-                </li>
-              )
-            })}
-          </ol>
-          <p className="linha-ficha">
-            Rejeitados {fmt(g.rejeitados)} · manter {g.decisoes_revisao.manter ?? 0} · editar{' '}
-            {g.decisoes_revisao.editar ?? 0} · rejeitar {g.decisoes_revisao.rejeitar ?? 0}
-            <span className="ficha-nome"> · {g.revisor}</span>
-          </p>
-        </section>
-
-        <section className="bloco" aria-labelledby="sec-juiz">
-          <h2 id="sec-juiz">Juiz {j.modelo}</h2>
-          <dl className="razao razao-miuda">
-            <div>
-              <dt>Entrada</dt>
-              <dd>{fmt(j.tokens_entrada.soma)}</dd>
-            </div>
-            <div>
-              <dt>Saída</dt>
-              <dd>{fmt(j.tokens_saida.soma)}</dd>
-            </div>
-            <div>
-              <dt>Tok/s</dt>
-              <dd>{fmt1(j.tok_s_saida_approx)}</dd>
-            </div>
-            <div>
-              <dt>Nota</dt>
-              <dd>{fmt1(j.nota_media)}</dd>
-            </div>
-            <div>
-              <dt>Custo</dt>
-              <dd>US$ {fmt1(j.custo_usd_approx)}</dd>
-            </div>
-          </dl>
-          <p className="linha-ficha">
-            Aceita {j.veredictos.aceita ?? 0} · rejeita {j.veredictos.rejeita ?? 0} · dúvida{' '}
-            {j.veredictos.duvida ?? 0} · p50 {fmt1(j.latencia_s.p50)} s
-          </p>
-        </section>
-
-        <section className="bloco" aria-labelledby="sec-smokes">
-          <h2 id="sec-smokes">Geradores</h2>
-          <p className="linha-ui">
-            O número do Qwen, do Sabiá e do GPT é a nota média do juiz, de 0 a 10, nos 10 pares. O
-            Gemma continua no smoke.
-          </p>
-          <ul className="ficha">
-            {smokes.map((s) => (
-              <li key={`${s.provedor}-${s.modelo}`}>
-                <span className="ficha-nome">{s.modelo}</span>
-                <span className="ficha-num">
-                  {s.nota_juiz != null
-                    ? fmt1(s.nota_juiz)
-                    : s.tok_s != null
-                      ? `${s.tok_s} tok/s`
-                      : s.status.replace('_', ' ')}
-                </span>
-                <span className="ficha-nota">
-                  {s.modelo === 'gemma2:9b' ? 'Contexto truncado. ' : ''}
-                  {s.nota}
-                </span>
-              </li>
-            ))}
-          </ul>
-          {gemma?.tokens_saida != null ? (
-            <p className="linha-ficha">
-              Gemma {gemma.tokens_saida} tok · ~{gemma.segundos_approx} s · {gemma.n_trechos} trechos
-            </p>
+        <nav>
+          {dados ? (
+            <button type="button" aria-pressed={detalhes} onClick={() => setDetalhes(!detalhes)}>
+              {detalhes ? 'Voltar aos quadrantes' : 'Ver detalhes'}
+            </button>
           ) : null}
-        </section>
-
-        <section className="bloco" aria-labelledby="sec-arq">
-          <h2 id="sec-arq">Arquitetura</h2>
-          <p className="linha-ui">
-            {a.chunking} {a.tamanho}/{a.sobreposicao} · {a.variante} · k {a.k}/{a.k_candidatos} ·{' '}
-            {a.filtros_fixos_secoes.join(' · ')} · {a.hardware} · {c.embedding}
-          </p>
-        </section>
-
-        <section className="bloco" aria-labelledby="sec-origem">
-          <h2 id="sec-origem">Origem das métricas</h2>
-          {FAMILIAS_METRICA.map((familia) => (
-            <div key={familia.id}>
-              <h3 className="origem-titulo">{familia.titulo}</h3>
-              <p className="linha-ui">
-                {familia.id === 'ragas' && e.ragas?.length
-                  ? 'A régua de cada frase é 0 ou 1. O Opus marca 1 se a frase se infere direto do enunciado e 0 se não se infere. A nota do par é a fração de 1: duas frases certas em três dão 0,67. Fidelidade usa só as frases da resposta. Correção factual também cobra as frases do enunciado que a resposta deixou de fora, e por isso o segundo número desce. 1,00 é todas. 0,00 é nenhuma.'
-                  : familia.entra}
-              </p>
-              {familia.id === 'ragas' && e.ragas?.length ? (
-                <ul className="ficha ficha-origem ficha-ragas">
-                  <li className="ficha-cabeca">
-                    <span className="ficha-nome">Par</span>
-                    <span className="ficha-col">
-                      <span className="ficha-col-nome">Fidelidade</span>
-                      <span className="ficha-col-regua">
-                        Fração das frases da resposta que o juiz achou no enunciado
-                      </span>
-                    </span>
-                    <span className="ficha-col">
-                      <span className="ficha-col-nome">Correção factual</span>
-                      <span className="ficha-col-regua">
-                        Também cobra o pedaço do enunciado que a resposta omitiu
-                      </span>
-                    </span>
-                    <span className="ficha-nota">O que a queda significa</span>
-                  </li>
-                  {e.ragas.map((g) => (
-                    <li key={g.gerador}>
-                      <span className="ficha-nome">{g.gerador}</span>
-                      <span className="ficha-num">
-                        {g.fidelidade == null ? '—' : fmt2(g.fidelidade)}
-                      </span>
-                      <span className="ficha-num">
-                        {g.correcao_factual == null ? '—' : fmt2(g.correcao_factual)}
-                      </span>
-                      <span className="ficha-nota">
-                        Queda de 0,07 no conjunto. O que o {g.gerador} escreveu está, em média, no
-                        enunciado, e falta um pedaço do gabarito. Juiz {g.juiz}. {g.avaliados} de{' '}
-                        {g.n} entram na média. {g.abstencoes} abstenções ficam de fora.
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-              {familia.id === 'ragas' && e.ragas?.some((g) => g.por_tipo?.length) ? (
-                <ul className="ficha ficha-origem ficha-ragas ficha-tipo">
-                  {e.ragas.flatMap((g) =>
-                    [...(g.por_tipo ?? [])]
-                      .sort(
-                        (a, b) =>
-                          (ORDEM_TIPO.indexOf(a.tipo) + 1 || 99) -
-                          (ORDEM_TIPO.indexOf(b.tipo) + 1 || 99),
-                      )
-                      .map((t) => (
-                        <li key={`${g.gerador}-${t.tipo}`}>
-                          <span className="ficha-nome">{ROTULO_TIPO[t.tipo] ?? t.tipo}</span>
-                          <span className="ficha-num">
-                            {t.fidelidade == null ? '—' : fmt2(t.fidelidade)}
-                          </span>
-                          <span className="ficha-num">
-                            {t.correcao_factual == null ? '—' : fmt2(t.correcao_factual)}
-                          </span>
-                          <span className="ficha-nota">
-                            {t.avaliados} de {t.n} com nota.
-                            {EXEMPLO_TIPO[t.tipo] ? ` ${EXEMPLO_TIPO[t.tipo]}` : ''}
-                          </span>
-                        </li>
-                      )),
-                  )}
-                </ul>
-              ) : (
-                <ul className="ficha ficha-origem">
-                  {familia.itens.map((item) => (
-                    <li key={item.nome}>
-                      <span className="ficha-nome">{item.nome}</span>
-                      <span className="ficha-num">{item.estado}</span>
-                      <span className="ficha-nota">{item.papel}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          ))}
-        </section>
-
-        {e.ragas_geradores?.modelos?.length ? (
-          <section className="bloco" aria-labelledby="sec-ragas-geradores">
-            <h2 id="sec-ragas-geradores">RAGAS nos 10 pares</h2>
-            <p className="linha-ui">
-              O Golden piloto tem 10 pares, não 30. Sabiá, GPT e Qwen foram medidos nos 30 chunks.
-              O Gemma está marcado como contexto truncado: janela de 8.192 tokens, entrada de cerca
-              de 4 mil, e a fidelidade dele não se compara com a dos outros.
-            </p>
-            <ul className="ficha ficha-origem ficha-ragas">
-              <li className="ficha-cabeca">
-                <span className="ficha-nome">Modelo</span>
-                <span className="ficha-col">
-                  <span className="ficha-col-nome">Fidelidade</span>
-                </span>
-                <span className="ficha-col">
-                  <span className="ficha-col-nome">Correção factual</span>
-                </span>
-                <span className="ficha-nota">Contexto</span>
-              </li>
-              {e.ragas_geradores.modelos.map((modelo) => (
-                <li key={modelo.gerador}>
-                  <span className="ficha-nome">{modelo.gerador}</span>
-                  <span className="ficha-num">
-                    {modelo.fidelidade == null ? '—' : fmt2(modelo.fidelidade)}
-                  </span>
-                  <span className="ficha-num">
-                    {modelo.correcao_factual == null ? '—' : fmt2(modelo.correcao_factual)}
-                  </span>
-                  <span className="ficha-nota">
-                    {modelo.comparavel
-                      ? `30 chunks. ${modelo.avaliados} de ${modelo.n} com nota.`
-                      : `Contexto truncado. ${modelo.nota}`}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-
-        {e.geradores?.modelos?.length ? (
-          <section className="bloco" aria-labelledby="sec-geradores">
-            <h2 id="sec-geradores">Nota do juiz nos 10 pares</h2>
-            <p className="linha-ui">
-              Uma chamada do Opus por resposta, nas 30 do Qwen, do Sabiá e do GPT. A régua é 0 a 10.
-              10 é resposta sustentada, com a citação certa. 0 é tese inventada ou premissa falsa
-              confirmada. Não é a fração 0 ou 1 do RAGAS. Custo US${' '}
-              {fmt2(e.geradores.custo_juiz_usd)}.
-            </p>
-            <ul className="ficha ficha-origem">
-              <li className="ficha-cabeca">
-                <span className="ficha-nome">Modelo</span>
-                <span className="ficha-num">Nota</span>
-                <span className="ficha-nota">Citação, tempo e o par mais baixo</span>
-              </li>
-              {e.geradores.modelos.map((modelo) => (
-                <li key={modelo.modelo}>
-                  <span className="ficha-nome">{modelo.modelo}</span>
-                  <span className="ficha-num">
-                    {modelo.nota_juiz == null ? '—' : fmt1(modelo.nota_juiz)}
-                  </span>
-                  <span className="ficha-nota">
-                    Precisão {modelo.precisao_citacao == null ? '—' : fmt2(modelo.precisao_citacao)}
-                    {' · '}revocação{' '}
-                    {modelo.revocacao_citacao == null ? '—' : fmt2(modelo.revocacao_citacao)}
-                    {' · '}
-                    {modelo.latencia_s == null ? '—' : fmt1(modelo.latencia_s)} s.
-                    {modelo.exemplo_pior
-                      ? ` Mais baixa: ${modelo.exemplo_pior.id}, nota ${modelo.exemplo_pior.nota}. ${modelo.exemplo_pior.motivo}`
-                      : ''}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-
-        <section className="bloco" aria-labelledby="sec-exp">
-          <h2 id="sec-exp">Experimentos</h2>
-          <p className="linha-ui">
-            Recall e Hit desta seção são código do projeto. Fidelidade e correção factual ficam na origem RAGAS
-            {e.ragas?.length ? ', com os números acima.' : ' e ainda não foram rodadas.'}
-          </p>
-          <p className={e.status === 'pendente' ? 'linha-ui pendente' : 'linha-ui'}>{e.status}</p>
-          {rec ? (
-            <>
-              <p className="linha-ficha">
-                Piloto {fmt(rec.n)} · {rec.indice}
-              </p>
-              <p className="linha-ficha">
-                Baseline Recall@10 <span className="ficha-num">{fmt2(rec.baseline['recall@10'])}</span>
-                {' '}Hit@10 <span className="ficha-num">{fmt2(rec.baseline['hit@10'])}</span>
-                {' '}@20 <span className="ficha-num">{fmt2(rec.baseline['recall@20'])}</span>
-                {' '}@30 <span className="ficha-num">{fmt2(rec.baseline['recall@30'])}</span>
-              </p>
-              <p className="linha-ficha">
-                Expansão Recall@10 <span className="ficha-num">{fmt2(rec.expansao['recall@10'])}</span>
-                {' '}Hit@10 <span className="ficha-num">{fmt2(rec.expansao['hit@10'])}</span>
-                {' '}@20 <span className="ficha-num">{fmt2(rec.expansao['recall@20'])}</span>
-                {' '}@30 <span className="ficha-num">{fmt2(rec.expansao['recall@30'])}</span>
-              </p>
-              {rec.rerank ? (
-                <p className="linha-ficha">
-                  Rerank top {rec.pool_rerank ?? 30} Recall@10{' '}
-                  <span className="ficha-num">{fmt2(rec.rerank['recall@10'])}</span>
-                  {' '}Hit@10 <span className="ficha-num">{fmt2(rec.rerank['hit@10'])}</span>
-                  {' '}@20 <span className="ficha-num">{fmt2(rec.rerank['recall@20'])}</span>
-                  {' '}@30 <span className="ficha-num">{fmt2(rec.rerank['recall@30'])}</span>
-                </p>
-              ) : null}
-              {rec.producao ? (
-                <p className="linha-ficha">
-                  Produção {rec.producao.variante} k {rec.producao.k} Recall@10{' '}
-                  <span className="ficha-num">{fmt2(rec.producao.metricas['recall@10'])}</span>
-                  {' '}Hit@10 <span className="ficha-num">{fmt2(rec.producao.metricas['hit@10'])}</span>
-                  {' '}@30 <span className="ficha-num">{fmt2(rec.producao.metricas['recall@30'])}</span>
-                  {' '}Hit@30 <span className="ficha-num">{fmt2(rec.producao.metricas['hit@30'])}</span>
-                </p>
-              ) : null}
-              {rec.producao?.multi_hop.map((item) => (
-                <p key={`prod-${item.id}`} className="linha-ficha">
-                  produção {item.id}
-                  {item.gabarito.map((alvo) => (
-                    <span key={alvo.chave}>
-                      {' '}· {alvo.chave} {alvo.pos}
-                    </span>
-                  ))}
-                </p>
-              ))}
-              {rec.multi_hop.map((item) => (
-                <p key={item.id} className="linha-ficha">
-                  {item.id}
-                  {item.gabarito.map((alvo) => (
-                    <span key={alvo.chave}>
-                      {' '}· {alvo.chave} base {alvo.base} / exp {alvo.exp}
-                      {alvo.rerank ? ` / rr ${alvo.rerank}` : ''}
-                    </span>
-                  ))}
-                </p>
-              ))}
-            </>
-          ) : (
-            <p className="linha-ui">{e.estagio1}.</p>
-          )}
-          <p className="linha-ui">
-            {e.estagio2}. {e.meta_golden}.
-          </p>
-        </section>
-
-        <footer className="folha-rodape">
-          <span>Snapshot</span>
-          <span className="ficha-num">{dados.gerado_em}</span>
-          <span>{rec ? 'Recall medido no piloto' : 'sem Recall@K inventado'}</span>
-        </footer>
-      </article>
+          <Link to="/">Consulta</Link>
+        </nav>
+      </header>
+      {erro ? (
+        <p className="dash-aviso erro" role="alert">
+          Não foi possível carregar as métricas ({erro}). Recarregue a página.
+        </p>
+      ) : !dados ? (
+        <p className="dash-aviso">Carregando métricas…</p>
+      ) : detalhes ? (
+        <Detalhes dados={dados} />
+      ) : (
+        <Painel dados={dados} />
+      )}
     </div>
   )
 }

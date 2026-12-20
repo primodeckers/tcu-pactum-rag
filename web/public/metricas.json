@@ -1,5 +1,5 @@
 {
-  "gerado_em": "2026-12-16",
+  "gerado_em": "2026-12-20",
   "fonte": "scripts/gerar_metricas_dashboard.py",
   "corpus": {
     "acordaos": 4903,
@@ -30,6 +30,10 @@
     "num_ctx": {
       "qwen3:14b": 16384,
       "gemma2:9b": 8192
+    },
+    "num_ctx_experimento": {
+      "qwen3:14b": 32768,
+      "gemma3:12b": 32768
     }
   },
   "golden": {
@@ -120,9 +124,17 @@
       "modelo": "qwen3:14b",
       "provedor": "ollama",
       "status": "medido",
-      "nota_juiz": 4,
-      "latencia_s": 16.3,
-      "nota": "10 pares, K = 30. Nota do juiz 4,00 (de 2 a 8). Latência 16,30 s. Citação 0,06 / 0,20."
+      "nota_juiz": 5.7,
+      "latencia_s": 13.1,
+      "nota": "10 pares, K = 30. Nota do juiz 5,70 (de 2 a 10). Latência 13,10 s. Citação 0,48 / 0,45."
+    },
+    {
+      "modelo": "gemma3:12b",
+      "provedor": "ollama",
+      "status": "medido",
+      "nota_juiz": 5.9,
+      "latencia_s": 8.7,
+      "nota": "10 pares, K = 30. Nota do juiz 5,90 (de 2 a 10). Latência 8,70 s. Citação 0,24 / 0,30."
     },
     {
       "modelo": "sabia-4",
@@ -150,7 +162,7 @@
       "k": 30,
       "juiz": "claude-opus-4-5",
       "regua": "0 a 10",
-      "custo_juiz_usd": 0.5456,
+      "custo_juiz_usd": 0.8557,
       "modelos": [
         {
           "modelo": "sabia-4",
@@ -199,29 +211,6 @@
           }
         },
         {
-          "modelo": "qwen3:14b",
-          "provedor": "ollama",
-          "n": 10,
-          "precisao_citacao": 0.059,
-          "revocacao_citacao": 0.2,
-          "latencia_s": 16.3,
-          "tokens_entrada": 81940,
-          "tokens_saida": 9713,
-          "abstencao": {
-            "abstencao_correta": 0.0,
-            "abstencao_indevida": 0.0
-          },
-          "nota_juiz": 4,
-          "nota_min": 2,
-          "nota_max": 8,
-          "custo_juiz_usd": 0.2086,
-          "exemplo_pior": {
-            "id": "premissa_falsa-001",
-            "nota": 2,
-            "motivo": "A resposta corretamente recusa a premissa falsa ao afirmar que o TCU não autorizou explicitamente tal medida. Porém, cita o Acórdão 1151/2022-Primeira Câmara com conteúdo inventado - o trecho recuperado desse acórdão não menciona Simples Nacional, Moreira Costa, nem faixas de tributação. A resposta "
-          }
-        },
-        {
           "modelo": "gemma2:9b",
           "provedor": "ollama",
           "n": 10,
@@ -234,11 +223,61 @@
             "abstencao_correta": 0.0,
             "abstencao_indevida": 0.0
           },
-          "nota_juiz": null,
-          "nota_min": null,
-          "nota_max": null,
-          "custo_juiz_usd": null,
-          "exemplo_pior": null
+          "nota_juiz": 4.2,
+          "nota_min": 2,
+          "nota_max": 10,
+          "custo_juiz_usd": 0.1786,
+          "exemplo_pior": {
+            "id": "busca_direta-005",
+            "nota": 2,
+            "motivo": "A resposta não utiliza o Acórdão 318/2026-Plenário que está nos trechos recuperados e trata exatamente do tema consultado. O modelo faz considerações genéricas sobre legislação e recomenda consultar advogado, sem extrair o conteúdo específico do acórdão recuperado que responde diretamente à pergunta"
+          }
+        },
+        {
+          "modelo": "qwen3:14b",
+          "provedor": "ollama",
+          "n": 10,
+          "precisao_citacao": 0.481,
+          "revocacao_citacao": 0.45,
+          "latencia_s": 13.1,
+          "tokens_entrada": 232350,
+          "tokens_saida": 3316,
+          "abstencao": {
+            "abstencao_correta": 1.0,
+            "abstencao_indevida": 0.0
+          },
+          "nota_juiz": 5.7,
+          "nota_min": 2,
+          "nota_max": 10,
+          "custo_juiz_usd": 0.1696,
+          "exemplo_pior": {
+            "id": "multi_hop-001",
+            "nota": 2,
+            "motivo": "A resposta cita Acórdão 1.823/2017-TCU-Plenário e Acórdão 547/2026-Plenário, mas nenhum deles está no gabarito (894/2021-Plenário e 2613/2026-Plenário). O trecho 1 menciona 547/2026-Plenário, mas não contém as informações detalhadas que a resposta atribui a ele (limites de 50%, art. 86, PNCP). A res"
+          }
+        },
+        {
+          "modelo": "gemma3:12b",
+          "provedor": "ollama",
+          "n": 10,
+          "precisao_citacao": 0.244,
+          "revocacao_citacao": 0.3,
+          "latencia_s": 8.7,
+          "tokens_entrada": 205034,
+          "tokens_saida": 3044,
+          "abstencao": {
+            "abstencao_correta": 1.0,
+            "abstencao_indevida": 0.0
+          },
+          "nota_juiz": 5.9,
+          "nota_min": 2,
+          "nota_max": 10,
+          "custo_juiz_usd": 0.1705,
+          "exemplo_pior": {
+            "id": "busca_direta-003",
+            "nota": 2,
+            "motivo": "A resposta não cita o Acórdão 2319/2021-Plenário (gabarito), que está nos recuperados e trata especificamente de equalização de propostas em licitações internacionais. Os acórdãos citados (1214/2021, 2761/2022, 1733/2025) existem nos recuperados, mas não tratam diretamente da norma para igualdade en"
+          }
         }
       ]
     },
@@ -269,17 +308,6 @@
           "nota": "30 chunks da busca de produção."
         },
         {
-          "gerador": "qwen3:14b",
-          "n": 10,
-          "avaliados": 10,
-          "abstencoes": 0,
-          "fidelidade": 0.742,
-          "correcao_factual": 0.266,
-          "contexto": "k30",
-          "comparavel": true,
-          "nota": "30 chunks da busca de produção."
-        },
-        {
           "gerador": "gemma2:9b",
           "n": 10,
           "avaliados": 10,
@@ -289,6 +317,28 @@
           "contexto": "truncado",
           "comparavel": false,
           "nota": "Janela de 8.192 tokens. A entrada ficou em cerca de 4 mil tokens, não nos 30 chunks. Esta série não se compara direto com Sabiá e GPT."
+        },
+        {
+          "gerador": "qwen3:14b",
+          "n": 10,
+          "avaliados": 8,
+          "abstencoes": 2,
+          "fidelidade": 0.932,
+          "correcao_factual": 0.266,
+          "contexto": "k30",
+          "comparavel": true,
+          "nota": "30 chunks da busca de produção."
+        },
+        {
+          "gerador": "gemma3:12b",
+          "n": 10,
+          "avaliados": 8,
+          "abstencoes": 2,
+          "fidelidade": 0.939,
+          "correcao_factual": 0.309,
+          "contexto": "k30",
+          "comparavel": true,
+          "nota": "30 chunks da busca de produção."
         }
       ]
     },

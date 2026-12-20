@@ -22,10 +22,13 @@ recuperacao:
 geradores:
   - provedor: ollama
     modelo: qwen3:14b
-    num_ctx: 16384
+    # 30 chunks = ~23 mil tokens; o Ollama avalia só metade de num_ctx, então 16384
+    # trunca em ~8 mil. 32768 leva o prompt inteiro.
+    num_ctx: 32768
   - provedor: ollama
-    modelo: gemma2:9b
-    num_ctx: 8192
+    modelo: gemma3:12b
+    num_ctx: 32768
+  # gemma2:9b fica de fora: janela de 8k não comporta os 30 chunks.
   - provedor: maritaca
     modelo: sabia-4
   - provedor: openai

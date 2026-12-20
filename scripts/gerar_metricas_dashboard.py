@@ -133,6 +133,7 @@ def _smokes(geradores: dict | None) -> list[dict]:
             ),
         },
         serie("qwen3:14b", "ollama"),
+        serie("gemma3:12b", "ollama"),
         serie("sabia-4", "maritaca"),
         serie("gpt-5.2", "openai"),
     ]
@@ -346,6 +347,9 @@ def main() -> None:
             "ollama_keep_alive": "30m",
             "hardware": "RTX 4090 24 GB",
             "num_ctx": {"qwen3:14b": 16384, "gemma2:9b": 8192},
+            # Experimento dos 10 pares: o prompt com 30 chunks tem ~23 mil tokens e o
+            # Ollama avalia só metade de num_ctx; 32768 leva o prompt inteiro.
+            "num_ctx_experimento": {"qwen3:14b": 32768, "gemma3:12b": 32768},
         },
         "golden": {
             "candidatos": len(candidatos),

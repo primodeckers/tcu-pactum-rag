@@ -1,8 +1,9 @@
 """RAGAS das respostas dos 10 pares, com a busca de produção.
 
-Sabiá, GPT e Qwen: os 30 chunks de contextos_piloto_k30.jsonl.
-Gemma: só a cauda do contexto que coube na janela (tokens_entrada da geração,
-cerca de 4 mil). A série do Gemma não se compara direto com as outras.
+Sabiá, GPT, Qwen (num_ctx 32768) e Gemma 3 12B (32768): os 30 chunks de
+contextos_piloto_k30.jsonl, conferidos pelo tokens_entrada gravado na geração.
+Gemma 2 9B: só a cauda do contexto que coube na janela (tokens_entrada da
+geração, cerca de 4 mil). A série do Gemma 2 não se compara direto com as outras.
 
 Não chama o juiz de veredicto. O Opus entra só como juiz do RAGAS.
 """

@@ -65,7 +65,7 @@ export const FAMILIAS_METRICA: FamiliaMetrica[] = [
       {
         nome: 'Custo',
         papel:
-          'O juiz Opus nas 30 respostas dos geradores custou US$ 0,55, a US$ 5 por milhão de tokens de entrada e US$ 25 por milhão de saída. Os 20 pares do Golden tinham custado cerca de US$ 0,07. O cliente do Qwen, do Sabiá e do GPT devolve custo zero: o código não tem a tabela de preço desses modelos.',
+          'O juiz Opus nas 40 respostas dos geradores custou US$ 0,72, a US$ 5 por milhão de tokens de entrada e US$ 25 por milhão de saída. Os 20 pares do Golden tinham custado cerca de US$ 0,07. O cliente do Qwen, do Sabiá e do GPT devolve custo zero: o código não tem a tabela de preço desses modelos.',
         estado: 'medida no juiz',
       },
     ],
@@ -99,6 +99,7 @@ export interface Metricas {
     ollama_keep_alive: string
     hardware: string
     num_ctx: Record<string, number>
+    num_ctx_experimento?: Record<string, number>
   }
   golden: {
     candidatos: number

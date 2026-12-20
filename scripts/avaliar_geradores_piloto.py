@@ -34,11 +34,15 @@ CONTEXTOS_GEMMA = RAIZ / "data" / "avaliacao" / "contextos_gemma_k30.jsonl"
 SAIDA = RAIZ / "data" / "avaliacao" / "geradores_piloto_k30.jsonl"
 
 GERADORES = (
-    ModeloConfig(provedor="ollama", modelo="qwen3:14b", num_ctx=16384),
+    # 32768: o prompt com 30 chunks tem ~23 mil tokens. O Ollama avalia só metade de
+    # num_ctx (16384 → 8.194 tokens medidos em 20/12), então o piloto original do Qwen
+    # viu cerca de um terço do contexto.
+    ModeloConfig(provedor="ollama", modelo="qwen3:14b", num_ctx=32768),
     ModeloConfig(provedor="maritaca", modelo="sabia-4"),
     ModeloConfig(provedor="openai", modelo="gpt-5.2"),
 )
 GEMMA = ModeloConfig(provedor="ollama", modelo="gemma2:9b", num_ctx=8192)
+GEMMA3 = ModeloConfig(provedor="ollama", modelo="gemma3:12b", num_ctx=32768)
 
 
 def recuperar(destino: Path | None = None) -> None:
@@ -225,10 +229,30 @@ def gerar_modelo(modelo: ModeloConfig, contextos: Path = CONTEXTOS) -> None:
     resumir([l for l in linhas if l.get("modelo") == modelo.modelo])
 
 
+def refazer(modelo: ModeloConfig) -> None:
+    """Descarta as linhas do modelo e gera de novo com os mesmos 30 chunks dos demais."""
+    if SAIDA.exists():
+        linhas = [
+            json.loads(linha)
+            for linha in SAIDA.read_text(encoding="utf-8").splitlines()
+            if linha.strip() and json.loads(linha).get("modelo") != modelo.modelo
+        ]
+        SAIDA.write_text(
+            "".join(json.dumps(registro, ensure_ascii=False) + "\n" for registro in linhas),
+            encoding="utf-8",
+        )
+        print(f"mantidos={len(linhas)} sem {modelo.modelo}", flush=True)
+    gerar_modelo(modelo, CONTEXTOS)
+
+
 def main() -> None:
-    if len(sys.argv) != 2 or sys.argv[1] not in {"recuperar", "gerar", "gemma"}:
-        raise SystemExit("uso: avaliar_geradores_piloto.py recuperar|gerar|gemma")
-    if sys.argv[1] == "recuperar":
+    if len(sys.argv) != 2 or sys.argv[1] not in {"recuperar", "gerar", "gemma", "qwen", "gemma3"}:
+        raise SystemExit("uso: avaliar_geradores_piloto.py recuperar|gerar|gemma|qwen|gemma3")
+    if sys.argv[1] == "qwen":
+        refazer(GERADORES[0])
+    elif sys.argv[1] == "gemma3":
+        refazer(GEMMA3)
+    elif sys.argv[1] == "recuperar":
         recuperar()
     elif sys.argv[1] == "gemma":
         recuperar(CONTEXTOS_GEMMA)
