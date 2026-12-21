@@ -198,7 +198,7 @@ No rejulgamento dos 10 publicados (`scripts/rejulgar_piloto_k30.py`), os dois pr
   - `data/golden/golden_v0.jsonl`: montado com 109 pares, **10 ouro** (assinados) e **99 prata**; depois da revisão da fila, 126 pares, **32 ouro** e **94 prata**; depois da amostra, **51 ouro** e **75 prata** (só o Opus; `revisado_por` vazio e aviso em `observacoes`).
   - `prata_fila_revisao.jsonl`: 40 pares (29 dúvidas e 11 rejeitas) para o humano decidir; 21 são de evolução.
   - `prata_amostra_revisao.jsonl`: 20 pares da prata, sorteados por tipo com semente fixa (20261220), para medir a taxa de erro do Opus.
-  - **Composição da prata:** busca direta 49, multi-hop 17, evolução 5, fora de escopo 28. Em fora de escopo, **15 são `sem_respaldo`**: a mesma resposta de abstenção fixa e nenhum acórdão de suporte, então só testam abstenção e não entram no Recall. Os outros 13 são premissa falsa.
+  - **Composição da prata:** busca direta 49, multi-hop 17, evolução 5, fora de escopo 28. Em fora de escopo, **15 são `sem_respaldo`**: a mesma resposta de abstenção fixa e nenhum acórdão de suporte, então só testam abstenção e não entram no Recall. Os outros 13 são premissa falsa. **Correção de 21/12:** o acórdão de origem desses pares não está na base, mas outros do mesmo tema estão (a base tem 205 acórdãos de aposentadoria ou pensão e 13 de quintos ou décimos), e a busca os traz. Em parte dos pares a pergunta tem resposta, e a abstenção como gabarito está errada. Os 15 vão ser revistos; até lá ficam fora das contas de abstenção.
   - **Cuidado:** a prata não é gabarito validado. Reportar ouro e prata separados e não tirar conclusão só da prata, porque o Opus também é o juiz das métricas de geração.
 - [x] **Registro de cada item** 🟢
   - Campos: pergunta, resposta de referência, acórdãos de suporte, tipo de pergunta.
@@ -329,6 +329,22 @@ Nos 10 pares. Só a última linha, o Gemma 2, é truncada; as outras quatro vira
 - **Custo.** A rodada original custou US$ 9,44 de RAGAS. Refazer o Qwen e rodar o Gemma 3 custou mais US$ 4,07. O juiz (próxima caixa) custou US$ 0,86 nas 50 respostas.
 
 **Nota do juiz.** Uma chamada do Claude Opus 4.5 por resposta, 50 no total (10 por gerador), sem RAGAS. A régua é 0 a 10, diferente da fração 0 ou 1 da fidelidade. Médias: Sabiá 6,1, GPT 5,9, Gemma 3 5,9, Qwen 5,7, Gemma 2 truncado 4,2. O Qwen subiu de 4,0 para 5,7 só por receber o contexto inteiro. Custo US$ 0,86. Arquivo `data/avaliacao/juiz_geradores_piloto_k30.jsonl`. A caixa acima continua aberta: falta a mesma comparação nos ~100.
+
+**Geradores nos 51 ouro, juiz corrigido (20 e 21/12/2026).** Quatro geradores com o contexto inteiro (Qwen 3 14B e Gemma 3 12B com `num_ctx` 32768, Sabiá 4, GPT 5.2), busca de produção com 30 chunks, 204 respostas (`scripts/avaliar_geradores_piloto.py golden ouro`). Juiz `gpt-6.3-astra`, esforço de raciocínio `low` (`scripts/julgar_respostas.py`). O juiz antigo, do Opus, via só os primeiros 240 caracteres de um chunk por acórdão e reclamava que o trecho “só traz a ementa”; o novo lê os chunks inteiros dos acórdãos citados e dos do gabarito e não sabe qual modelo respondeu.
+
+| Gerador | Nota | Busca direta (16) | Multi-hop (19) | Evolução (8) | Premissa falsa (4) | Citação (prec. / rev.) | Latência |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| GPT 5.2 | **8,3** | 8,1 | 8,2 | 7,8 | 10 | 0,53 / 0,46 | 5,8 s |
+| Sabiá 4 | 7,6 | 7,9 | 7,6 | 7,1 | 9,2 | 0,45 / 0,70 | 3,7 s |
+| Qwen 3 14B | 6,3 | 8,1 | 5,2 | 5,6 | 8,5 | 0,45 / 0,52 | 12,3 s |
+| Gemma 3 12B | 5,5 | 6,1 | 5,0 | 5,4 | 6,5 | 0,26 / 0,49 | 7,6 s |
+
+- **Diferenças pareadas** nos 47 pares sem `sem_respaldo`, com IC 95% por bootstrap: GPT − Sabiá 0,49 (−0,17 a 1,13), **empate**; Sabiá − Qwen 1,19 (0,51 a 1,89); Qwen − Gemma 3 1,00 (0,23 a 1,81).
+- **Leitura.** Dois grupos: GPT e Sabiá no alto, empatados; Qwen e Gemma 3 abaixo. Na busca direta o Qwen empata com os de API (8,1); a queda dos locais vem de multi-hop e evolução, que pedem juntar dois acórdãos. O erro que mais derruba a nota é atribuir a um acórdão uma tese que o trecho dele não sustenta. O Gemma 3 se absteve em 3 de 43 perguntas que tinham resposta.
+- **Premissa falsa:** os quatro recusaram a premissa nas 4. A abstenção nos `sem_respaldo` não conta: o gabarito desses pares está em revisão (ver `data/golden/CURADORIA.md`).
+- **Piloto re-julgado com o juiz novo** (50 respostas, US$ 2,09): GPT 8,6, Sabiá 7,1, Qwen 5,7, Gemma 3 5,0, Gemma 2 truncado 3,0. Com o Opus antigo eram 5,9, 6,1, 5,7, 5,9 e 4,2: o juiz que via 240 caracteres achatava as notas.
+- **Ressalva.** O juiz é da OpenAI e pode favorecer o GPT mesmo sem ver o nome do modelo. Falta a amostra cega com nota humana para medir a concordância. O viés poderia trocar a ordem entre GPT e Sabiá, que já empatam, não separar o topo dos locais.
+- **Arquivos e custo.** `data/avaliacao/geradores_golden_v0_ouro_k30.jsonl`, `juiz_gpt-6.3-astra_golden_v0_ouro_k30.jsonl` (US$ 9,15) e `juiz_gpt-6.3-astra_piloto_k30.jsonl`. A rodada do Opus nos 51 ouro (`juiz_geradores_golden_v0_ouro_k30.jsonl`) parou em 175 de 204 quando o crédito da Anthropic acabou e ficou só como registro.
 - [ ] **Cálculo das métricas**
 
 | Dimensão | Métricas | Código |

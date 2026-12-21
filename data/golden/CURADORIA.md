@@ -109,10 +109,10 @@ Renê Estevam Deckers revisou os 20 pares da amostra estratificada (`prata_amost
 | sem respaldo | 4 | 4 | 0 | 0 |
 | **Total** | **20** | **15** | **5** | **0** |
 
-- **Taxa de erro da prata.** Rejeição 0 de 20 (intervalo de 95%, Wilson: 0% a 16%). Edição 5 de 20 (25%; 11% a 47%). Sem os 4 `sem_respaldo`, que são fáceis, 5 de 16 (31%).
+- **Taxa de erro da prata.** Rejeição 0 de 20 (intervalo de 95%, Wilson: 0% a 16%). Edição 5 de 20 (25%; 11% a 47%). Sem os 4 `sem_respaldo`, 5 de 16 (31%).
 - **Tipo de defeito.** Só um par tinha resposta errada: `busca_direta-042` invertia a exceção do Acórdão 266/2024 (o prazo de um mês vale para os casos de antecipação justificada). Os outros: pergunta que troca o fato do enunciado (`busca_direta-009`, corrigir por reenviar; `busca_direta-018`, fusão entre duas licitantes), pergunta que não pede o que a resposta traz (`multi_hop-021`) e resposta incompleta (`multi_hop-016`).
 - **Leitura.** O Opus raramente aceita par inaproveitável, mas cerca de um em quatro tem defeito de formulação que só a revisão humana pegou. Os 20 viram ouro; a estimativa vale para os 75 que ficam na prata.
-- **Sem respaldo.** Os 4 da amostra vêm de acórdãos de pessoal que não estão na base (conferido); a abstenção está certa. Os 15 `sem_respaldo` são todos de pessoal e testam só a abstenção fácil, de tema alheio; a difícil, tema de licitação sem acórdão que responda, fica com as premissas falsas.
+- **Sem respaldo (corrigido em 21/12).** Na revisão, conferimos só que o acórdão de origem dos 4 da amostra não está na base e concluímos que a abstenção estava certa. Estava errado: a base tem acórdãos de pessoal (205 de aposentadoria ou pensão e 13 de quintos ou décimos, da Primeira e da Segunda Câmara), e a busca traz acórdãos do mesmo tema. No `sem_respaldo-014`, por exemplo, o 4667/2024-Primeira Câmara admite a incorporação do décimo residual. Os 15 `sem_respaldo` vão ser revistos contra os 30 chunks que a busca traz: os sem resposta na base ficam, os com resposta viram busca direta e os ambíguos saem. Até lá ficam fora das contas de abstenção e das comparações entre geradores.
 - **Busca.** Em dois pares a busca não traz o acórdão de suporte nos 30 (`busca_direta-018`, 1424/2026; `multi_hop-016`, 2378/2024). Não é defeito do par; aparece no Recall@K.
 
 ## Próximo

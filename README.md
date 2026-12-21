@@ -31,7 +31,7 @@
 ---
 
 > [!NOTE]
-> Projeto final de IA Generativa / LLMs (Prof. Marcelo Pita). **Estado em 15/12/2026:** corpus + índice BGE (**4.903**); assistente **SSE**; geração OK (Qwen, Gemma 2, Sabiá 4, GPT 5.2). Golden: 51 pares **ouro** (revisão humana) e 75 **prata** (só o juiz Opus), em 20/12 — **Recall@30 = 0,82 nos ouro e 0,88 na prata (20/12); **próximo:** geradores nos 51 ouro; meta ~100 revisados em **08/01**. **19/12:** demo RAG. Detalhe em [docs/PROJETO.md](docs/PROJETO.md).
+> Projeto final de IA Generativa / LLMs (Prof. Marcelo Pita). **Estado em 15/12/2026:** corpus + índice BGE (**4.903**); assistente **SSE**; geração OK (Qwen, Gemma 2, Sabiá 4, GPT 5.2). Golden: 51 pares **ouro** (revisão humana) e 75 **prata** (só o juiz Opus), em 20/12 — **Recall@30 = 0,82 nos ouro e 0,88 na prata (20/12); geradores nos 51 ouro com juiz corrigido: GPT 8,3 e Sabiá 7,6 empatam, Qwen 6,3, Gemma 3 5,5 (21/12); **próximo:** amostra cega do juiz e revisão dos `sem_respaldo`; meta ~100 revisados em **08/01**. **19/12:** demo RAG. Detalhe em [docs/PROJETO.md](docs/PROJETO.md).
 
 ## 🎯 O problema
 
@@ -255,6 +255,22 @@ Toda a parte local roda em uma única estação com **NVIDIA RTX 4090 de 24 GB d
 **Origem.** Fidelidade e correção factual vêm do RAGAS e esta série já rodou. Recall, citação, abstenção, latência e custo são código do projeto. Nos 10 pares assinados, com a busca de produção e K = 30, Qwen, Sabiá e GPT já têm citação, abstenção e latência. O custo em dólar desses três continua zerado no cliente.
 
 **Nota do juiz nas 50 respostas (refeita em 20/12/2026).** Uma chamada do Opus por resposta, sem RAGAS. A régua é 0 a 10: 10 é resposta sustentada com a citação certa, 0 é tese inventada ou premissa falsa confirmada. Médias: Sabiá 6,1, GPT 5,9, Gemma 3 5,9, Qwen 5,7, Gemma 2 truncado 4,2. O Qwen valia 4,0 quando ainda era truncado a 8,2 mil tokens. Arquivo `data/avaliacao/juiz_geradores_piloto_k30.jsonl`. Custo US$ 0,86. O Golden piloto tem **10 pares**, não 30. As 50 notas são cinco modelos vezes esses 10.
+
+**Geradores nos 51 ouro, juiz corrigido (20 e 21/12/2026).** Quatro geradores com o contexto inteiro (Qwen 3 14B e Gemma 3 12B com `num_ctx` 32768, Sabiá 4, GPT 5.2), busca de produção com 30 chunks, 204 respostas (`scripts/avaliar_geradores_piloto.py golden ouro`). Juiz `gpt-6.3-astra`, esforço de raciocínio `low` (`scripts/julgar_respostas.py`). O juiz antigo, do Opus, via só os primeiros 240 caracteres de um chunk por acórdão e reclamava que o trecho “só traz a ementa”; o novo lê os chunks inteiros dos acórdãos citados e dos do gabarito e não sabe qual modelo respondeu.
+
+| Gerador | Nota | Busca direta (16) | Multi-hop (19) | Evolução (8) | Premissa falsa (4) | Citação (prec. / rev.) | Latência |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| GPT 5.2 | **8,3** | 8,1 | 8,2 | 7,8 | 10 | 0,53 / 0,46 | 5,8 s |
+| Sabiá 4 | 7,6 | 7,9 | 7,6 | 7,1 | 9,2 | 0,45 / 0,70 | 3,7 s |
+| Qwen 3 14B | 6,3 | 8,1 | 5,2 | 5,6 | 8,5 | 0,45 / 0,52 | 12,3 s |
+| Gemma 3 12B | 5,5 | 6,1 | 5,0 | 5,4 | 6,5 | 0,26 / 0,49 | 7,6 s |
+
+- **Diferenças pareadas** nos 47 pares sem `sem_respaldo`, com IC 95% por bootstrap: GPT − Sabiá 0,49 (−0,17 a 1,13), **empate**; Sabiá − Qwen 1,19 (0,51 a 1,89); Qwen − Gemma 3 1,00 (0,23 a 1,81).
+- **Leitura.** Dois grupos: GPT e Sabiá no alto, empatados; Qwen e Gemma 3 abaixo. Na busca direta o Qwen empata com os de API (8,1); a queda dos locais vem de multi-hop e evolução, que pedem juntar dois acórdãos. O erro que mais derruba a nota é atribuir a um acórdão uma tese que o trecho dele não sustenta. O Gemma 3 se absteve em 3 de 43 perguntas que tinham resposta.
+- **Premissa falsa:** os quatro recusaram a premissa nas 4. A abstenção nos `sem_respaldo` não conta: o gabarito desses pares está em revisão (ver `data/golden/CURADORIA.md`).
+- **Piloto re-julgado com o juiz novo** (50 respostas, US$ 2,09): GPT 8,6, Sabiá 7,1, Qwen 5,7, Gemma 3 5,0, Gemma 2 truncado 3,0. Com o Opus antigo eram 5,9, 6,1, 5,7, 5,9 e 4,2: o juiz que via 240 caracteres achatava as notas.
+- **Ressalva.** O juiz é da OpenAI e pode favorecer o GPT mesmo sem ver o nome do modelo. Falta a amostra cega com nota humana para medir a concordância. O viés poderia trocar a ordem entre GPT e Sabiá, que já empatam, não separar o topo dos locais.
+- **Arquivos e custo.** `data/avaliacao/geradores_golden_v0_ouro_k30.jsonl`, `juiz_gpt-6.3-astra_golden_v0_ouro_k30.jsonl` (US$ 9,15) e `juiz_gpt-6.3-astra_piloto_k30.jsonl`. A rodada do Opus nos 51 ouro (`juiz_geradores_golden_v0_ouro_k30.jsonl`) parou em 175 de 204 quando o crédito da Anthropic acabou e ficou só como registro.
 
 **A janela de contexto.** O prompt com os 30 chunks tem cerca de 23 mil tokens, e o Ollama avalia só metade de `num_ctx`. O Gemma 2 9B (`num_ctx` 8.192) avaliou 4.099 tokens, e o Qwen com `num_ctx` 16.384 avaliou 8.194: os dois foram truncados na primeira rodada. Em 20/12 o Qwen foi refeito com `num_ctx` 32.768, e o `gemma3:12b` entrou no lugar do Gemma 2. Sabiá, GPT, Qwen e Gemma 3 viram os 30 chunks; o Gemma 2 ficou na série só como contexto truncado, sem comparação direta. Fidelidade e correção factual (RAGAS) nos 10 pares: Sabiá 0,968 e 0,404, GPT 0,989 e 0,516, Gemma 3 12B 0,939 e 0,309, Qwen 0,932 e 0,266, Gemma 2 truncado 0,647 e 0,311. Nota do Opus de 0 a 10: Sabiá 6,1, GPT 5,9, Gemma 3 5,9, Qwen 5,7, Gemma 2 truncado 4,2. Com 10 pares, Qwen e Gemma 3 não se distinguem. RAGAS: US$ 9,44 na primeira rodada e mais US$ 4,07 na refeita; juiz US$ 0,86. Arquivo `data/avaliacao/ragas_geradores_piloto_k30.jsonl`.
 

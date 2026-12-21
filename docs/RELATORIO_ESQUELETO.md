@@ -52,11 +52,11 @@ Já há notas na `docs/PROJETO.md` §8. **Conferir cada referência na fonte ant
 
 - **Construção.** Candidatos gerados por LLM a partir dos enunciados da Jurisprudência Selecionada (153 em `candidatos_v0`), triagem pelo juiz Opus com a busca de produção anexada, revisão humana e assinatura. Funil do piloto: **153 → 20 → 14 → 10**. Fonte: `data/golden/CURADORIA.md`.
 - **Dois níveis (20/12).** `data/golden/golden_v0.jsonl` tem 126 pares: **51 ouro** (10 do piloto e 41 da revisão humana de 20/12, fila e amostra) e **75 prata** (aceitos só pelo Opus nos 139 candidatos restantes, US$ 0,63; campo `nivel`). O veredicto do Opus não depende da busca, para não inflar o Recall@K; a posição do suporte nos 30 chunks é calculada à parte (`suporte_nos_30`). Fonte: `data/golden/CURADORIA.md`.
-- **Tipos de pergunta.** Ouro: busca direta 16, multi-hop 19, evolução 8, fora de escopo 8 (4 premissa falsa, 4 sem respaldo). Prata: busca direta 39, multi-hop 14, fora de escopo 22 (11 e 11). Os **15 `sem_respaldo`** têm a mesma resposta de abstenção, sem acórdão de suporte, e são todos de pessoal: testam só a abstenção fácil, de tema alheio; a difícil fica com as premissas falsas. **Evolução:** o gerador junta acórdãos sem relação e inventa a mudança; 18 dos 21 da fila saíram, e os 8 que ficaram são todos ouro. Na fila, o Opus acertou as 11 rejeições; das 29 dúvidas, 17 foram aproveitadas.
+- **Tipos de pergunta.** Ouro: busca direta 16, multi-hop 19, evolução 8, fora de escopo 8 (4 premissa falsa, 4 sem respaldo). Prata: busca direta 39, multi-hop 14, fora de escopo 22 (11 e 11). Os **15 `sem_respaldo`** têm a mesma resposta de abstenção, sem acórdão de suporte, e são todos de pessoal. **Corrigido em 21/12:** a base tem acórdãos de pessoal do mesmo tema e parte dessas perguntas tem resposta; os 15 estão em revisão e ficam fora das contas de abstenção. **Evolução:** o gerador junta acórdãos sem relação e inventa a mudança; 18 dos 21 da fila saíram, e os 8 que ficaram são todos ouro. Na fila, o Opus acertou as 11 rejeições; das 29 dúvidas, 17 foram aproveitadas.
 - **Taxa de erro da prata.** No piloto, dos 14 pares que o humano revisou, 5 eram aceitos pelo Opus: o humano manteve 4, editou 1 e não rejeitou nenhum. Dos 8 que o Opus rejeitara, o humano manteve 1, editou 3 e rejeitou 4. Cinco pares aceitos é amostra pequena para estimar o erro da prata. A amostra de 20 da prata (`prata_amostra_revisao.jsonl`) deu 15 mantidos, 5 editados e 0 rejeitados: rejeição 0% (intervalo de 95% até 16%), edição 25% (11% a 47%). Só um tinha resposta errada (`busca_direta-042`); os outros eram de formulação.
 - **Revisão.** Quem revisou, critérios de aceite e rejeição, e as quatro mudanças de veredicto após anexar a busca (rejeita para aceita). Está em `CURADORIA.md`.
 - ⏳ **Falta:** gerar de novo os pares de evolução a partir de acórdãos com a mesma tese; publicar no Hugging Face com o README de método e os níveis marcados; opcional, concordância entre revisores (kappa). Resultados sempre separados em ouro e prata.
-- ⚠️ **Viés a declarar:** o Opus triou o Golden **e** é o juiz das métricas, e a prata não passou por humano. Dizer isso na seção 9.
+- ⚠️ **Viés a declarar:** o Opus triou o Golden e a prata não passou por humano. O juiz das notas dos geradores passou a ser o `gpt-6.3-astra` em 21/12 (o crédito da Anthropic acabou), da mesma empresa do GPT 5.2 avaliado. Dizer isso na seção 9.
 
 ## 5. Pipeline e assistente — ✅
 
@@ -114,7 +114,25 @@ Dados do piloto, n = 10, em `data/avaliacao/recall_piloto_v0.json`:
 - **Caso de borda (469/2026-Plenário):** o acórdão está no índice, mas o texto não traz as palavras da pergunta (certidão de acervo técnico, Crea). Duas correções testadas fora da produção, cada uma salva um acórdão e perde outro. Em `docs/PROJETO.md`, limitações do estágio 1.
 - ⏳ **Falta:** rodar a matriz (chunking fixo, estrutural e semântico × BGE-M3, E5 e Qwen3-Embedding × BM25, densa e híbrida × com e sem rerank) no Golden v0, com intervalo de confiança; testar a correção do filtro de regime nas perguntas de evolução; opcional, as 150 consultas do JurisTCU.
 
-### 7.2 Estágio 2 · geração — 🟡 (piloto, n = 10)
+### 7.2 Estágio 2 · geração — 🟡 (51 ouro com juiz corrigido; falta RAGAS e a amostra cega do juiz)
+
+**Geradores nos 51 ouro, juiz corrigido (20 e 21/12/2026).** Quatro geradores com o contexto inteiro (Qwen 3 14B e Gemma 3 12B com `num_ctx` 32768, Sabiá 4, GPT 5.2), busca de produção com 30 chunks, 204 respostas (`scripts/avaliar_geradores_piloto.py golden ouro`). Juiz `gpt-6.3-astra`, esforço de raciocínio `low` (`scripts/julgar_respostas.py`). O juiz antigo, do Opus, via só os primeiros 240 caracteres de um chunk por acórdão e reclamava que o trecho “só traz a ementa”; o novo lê os chunks inteiros dos acórdãos citados e dos do gabarito e não sabe qual modelo respondeu.
+
+| Gerador | Nota | Busca direta (16) | Multi-hop (19) | Evolução (8) | Premissa falsa (4) | Citação (prec. / rev.) | Latência |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| GPT 5.2 | **8,3** | 8,1 | 8,2 | 7,8 | 10 | 0,53 / 0,46 | 5,8 s |
+| Sabiá 4 | 7,6 | 7,9 | 7,6 | 7,1 | 9,2 | 0,45 / 0,70 | 3,7 s |
+| Qwen 3 14B | 6,3 | 8,1 | 5,2 | 5,6 | 8,5 | 0,45 / 0,52 | 12,3 s |
+| Gemma 3 12B | 5,5 | 6,1 | 5,0 | 5,4 | 6,5 | 0,26 / 0,49 | 7,6 s |
+
+- **Diferenças pareadas** nos 47 pares sem `sem_respaldo`, com IC 95% por bootstrap: GPT − Sabiá 0,49 (−0,17 a 1,13), **empate**; Sabiá − Qwen 1,19 (0,51 a 1,89); Qwen − Gemma 3 1,00 (0,23 a 1,81).
+- **Leitura.** Dois grupos: GPT e Sabiá no alto, empatados; Qwen e Gemma 3 abaixo. Na busca direta o Qwen empata com os de API (8,1); a queda dos locais vem de multi-hop e evolução, que pedem juntar dois acórdãos. O erro que mais derruba a nota é atribuir a um acórdão uma tese que o trecho dele não sustenta. O Gemma 3 se absteve em 3 de 43 perguntas que tinham resposta.
+- **Premissa falsa:** os quatro recusaram a premissa nas 4. A abstenção nos `sem_respaldo` não conta: o gabarito desses pares está em revisão (ver `data/golden/CURADORIA.md`).
+- **Piloto re-julgado com o juiz novo** (50 respostas, US$ 2,09): GPT 8,6, Sabiá 7,1, Qwen 5,7, Gemma 3 5,0, Gemma 2 truncado 3,0. Com o Opus antigo eram 5,9, 6,1, 5,7, 5,9 e 4,2: o juiz que via 240 caracteres achatava as notas.
+- **Ressalva.** O juiz é da OpenAI e pode favorecer o GPT mesmo sem ver o nome do modelo. Falta a amostra cega com nota humana para medir a concordância. O viés poderia trocar a ordem entre GPT e Sabiá, que já empatam, não separar o topo dos locais.
+- **Arquivos e custo.** `data/avaliacao/geradores_golden_v0_ouro_k30.jsonl`, `juiz_gpt-6.3-astra_golden_v0_ouro_k30.jsonl` (US$ 9,15) e `juiz_gpt-6.3-astra_piloto_k30.jsonl`. A rodada do Opus nos 51 ouro (`juiz_geradores_golden_v0_ouro_k30.jsonl`) parou em 175 de 204 quando o crédito da Anthropic acabou e ficou só como registro.
+
+Piloto, n = 10 (juiz antigo, Opus com 240 caracteres por acórdão):
 
 | Gerador | Contexto | Fidelidade | Correção factual | Citação (prec. / rev.) | Latência | Nota do juiz |
 |---|---|:---:|:---:|:---:|:---:|:---:|
@@ -157,14 +175,15 @@ Para cada categoria: definição, exemplo, frequência por modelo e se o RAGAS o
 ## 9. Ameaças à validade e limitações — 🟡 (já há material)
 
 1. **Truncamento silencioso do contexto (achado de 20/12).** O prompt com 30 chunks tem ~23 mil tokens. Medido no Ollama: com `num_ctx` 16384 o Qwen avaliou 8.194 tokens, e o Gemma 2 com 8192 avaliou 4.099; só com 32768 o prompt entrou inteiro. A primeira rodada do Qwen estava truncada e mudou: citação 0,06 para 0,48, juiz 4,0 para 5,7. **Dois pontos medidos não provam a regra "metade de `num_ctx`"**; antes de afirmar, testar outros valores e registrar a versão do Ollama. A lição vale para quem compara modelos locais: conferir `tokens_entrada`.
-2. **Juiz único e circular.** O Opus triou o Golden, julga o RAGAS e dá a nota 0 a 10. Falta amostra conferida à mão, taxa de falsa confirmação e, de preferência, um segundo juiz de outra família.
-3. **Prompts do RAGAS traduzidos sem revisão humana.**
-4. **Tamanho amostral.** n = 10 no piloto; sem intervalo de confiança.
-5. **Uma rodada por modelo.** Os modelos locais variam com a temperatura.
-6. **Recorte do corpus:** só licitações e contratos, 2021 a 2026, e só as seções Voto e Acórdão na busca de produção.
-7. **Limite do corpus** (caso 469/2026): a busca devolve o que o texto indexado contém.
-8. **Sem validação externa:** a validação por especialistas é extensão opcional.
-9. **Versões dos modelos mudam** (o Opus 4.5 sai em 22/01/2027): registrar versão e data.
+2. **Juiz único e circular.** O Opus triou o Golden e julgou o RAGAS. A nota 0 a 10 dos geradores passou ao `gpt-6.3-astra`, da OpenAI, que avalia o GPT 5.2: risco de favorecer o próprio estilo. Falta amostra cega conferida à mão, taxa de falsa confirmação e, se houver crédito, o Opus com o juiz corrigido nos 10 do piloto como segundo juiz.
+3. **O juiz antigo via 240 caracteres.** O primeiro juiz das respostas mostrava ao Opus só o começo de um chunk por acórdão e achatava as notas (todas perto de 6). Com os chunks inteiros, o GPT foi de 5,9 para 8,6 no piloto e o Gemma 3 de 5,9 para 5,0. Vale como exemplo de como o desenho do juiz muda a conclusão.
+4. **Prompts do RAGAS traduzidos sem revisão humana.**
+5. **Tamanho amostral.** n = 10 no piloto; sem intervalo de confiança.
+6. **Uma rodada por modelo.** Os modelos locais variam com a temperatura.
+7. **Recorte do corpus:** licitações e contratos, 2021 a 2026, e só as seções Voto e Acórdão na busca de produção. O recorte (`ingest/recorte.py`) aceita o acórdão que cita a 8.666 ou a 14.133 no Voto ou no Acórdão, e isso deixa entrar acórdãos de pessoal que citam essas leis de passagem (205 de aposentadoria ou pensão). Foi isso que invalidou o gabarito dos `sem_respaldo`.
+8. **Limite do corpus** (caso 469/2026): a busca devolve o que o texto indexado contém.
+9. **Sem validação externa:** a validação por especialistas é extensão opcional.
+10. **Versões dos modelos mudam** (o Opus 4.5 sai em 22/01/2027): registrar versão e data.
 
 ## 10. Guia prático para a Administração Pública — ⏳
 
@@ -179,7 +198,7 @@ Resumo dos achados, limitações principais e próximos passos (expansão do Gol
 - A. Prompts: de sistema, do juiz e do RAGAS em português (`configs/prompts_ragas_pt/`).
 - B. Configurações dos experimentos (`configs/*.yaml`) e commit de cada rodada.
 - C. Exemplos de respostas por tipo de erro.
-- D. Custos (RAGAS US$ 9,44 + 4,07; juiz US$ 0,86 no piloto).
+- D. Custos (RAGAS US$ 9,44 + 4,07; juiz Opus US$ 0,86 no piloto e US$ 2,96 nos 51 ouro, interrompido; juiz `gpt-6.3-astra` US$ 2,09 no piloto e US$ 9,15 nos 51 ouro).
 - E. Como reproduzir (comandos do README).
 
 ---

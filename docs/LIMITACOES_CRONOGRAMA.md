@@ -19,6 +19,10 @@ Os 153 candidatos já existem. O Opus, no piloto de 20, levou 2,1 segundos por p
 
 O gargalo de máquina foi vencido antes do esperado: o Opus julgou os 139 candidatos restantes em cerca de 10 minutos, por US$ 0,63, e saíram **99 aceitos**, não ~70 (taxa de 71%, contra 55% no piloto). O `golden_v0.jsonl` tem 109 pares, mas só **10 têm revisão humana**; os 99 da prata têm só a triagem do Opus e o piloto só deu 5 pares aceitos pelo Opus com revisão humana (4 mantidos, 1 editado, nenhum rejeitado), o que não basta para estimar o erro. A revisão humana da fila (40) e da amostra (20) é o que falta. Ressalvas: 15 dos 99 são `sem_respaldo` idênticos, e evolução tem só 5 pares aceitos. Na mesma data a fila de 40 e esses 5 pares de evolução passaram por revisão humana: o `golden_v0.jsonl` ficou com 32 ouro e 94 prata. Depois veio a amostra de 20 da prata (0 rejeitados, 5 editados), e o Golden ficou com 51 ouro e 75 prata. Ver `data/golden/CURADORIA.md`. O Recall@K nos dois níveis levou minutos, não a hora prevista: Recall@30 = 0,82 nos ouro e 0,88 na prata, com evolução em 0,50 (`docs/PROJETO.md`, estágio 1).
 
+### Atualização de 21/12 · troca do juiz
+
+O crédito da API da Anthropic acabou em 20/12 com o juiz Opus em 175 de 204 respostas dos 51 ouro. O juiz das respostas passou a ser o `gpt-6.3-astra`, pela OpenAI, e foi corrigido no mesmo passo: lê os chunks inteiros e não sabe qual modelo respondeu. As 204 respostas custaram US$ 9,15, o piloto US$ 2,09. Com isso o projeto deixa de depender do Opus 4.5, que sai do ar em 22/01/2027. O RAGAS ainda usa o Opus; para rodar nos 51 ouro, ou volta o crédito da Anthropic ou ele passa a usar um modelo da OpenAI.
+
 ## O que a demo de sábado mostra
 
 A demo usa os **10 pares já validados** (`golden_piloto_v0`), o Recall da busca de produção e as respostas do Qwen, do Sabiá e do GPT nesses 10. A escala para 100 não entra na demo.
