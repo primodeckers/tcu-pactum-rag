@@ -7,6 +7,12 @@ Não chama o Opus. O cliente grava custo 0; o arquivo guarda os tokens.
 Uso, na raiz, em dois passos (o primeiro segura o Qdrant e a GPU):
   .venv/Scripts/python.exe scripts/avaliar_geradores_piloto.py recuperar
   .venv/Scripts/python.exe scripts/avaliar_geradores_piloto.py gerar
+
+No golden_v0, filtrado por nível, com os quatro geradores de contexto completo
+(Qwen 3 e Gemma 3 na GPU, um depois do outro; Sabiá e GPT na API, ao mesmo tempo).
+Arquivos separados do piloto, com sufixo golden_v0_<nivel>:
+  .venv/Scripts/python.exe scripts/avaliar_geradores_piloto.py golden ouro recuperar
+  .venv/Scripts/python.exe scripts/avaliar_geradores_piloto.py golden ouro gerar
 """
 
 from __future__ import annotations
@@ -32,6 +38,8 @@ CONFIG_BUSCA = RAIZ / "configs" / "exemplo_estagio1.yaml"
 CONTEXTOS = RAIZ / "data" / "avaliacao" / "contextos_piloto_k30.jsonl"
 CONTEXTOS_GEMMA = RAIZ / "data" / "avaliacao" / "contextos_gemma_k30.jsonl"
 SAIDA = RAIZ / "data" / "avaliacao" / "geradores_piloto_k30.jsonl"
+GOLDEN_V0 = RAIZ / "data" / "golden" / "golden_v0.jsonl"
+NIVEL: str | None = None
 
 GERADORES = (
     # 32768: o prompt com 30 chunks tem ~23 mil tokens. O Ollama avalia só metade de
@@ -45,10 +53,21 @@ GEMMA = ModeloConfig(provedor="ollama", modelo="gemma2:9b", num_ctx=8192)
 GEMMA3 = ModeloConfig(provedor="ollama", modelo="gemma3:12b", num_ctx=32768)
 
 
+def usar_golden(nivel: str) -> None:
+    """Aponta a rodada para o golden_v0 filtrado por nível, em arquivos próprios."""
+    global NIVEL, CONTEXTOS, SAIDA
+    NIVEL = nivel
+    CONTEXTOS = RAIZ / "data" / "avaliacao" / f"contextos_golden_v0_{nivel}_k30.jsonl"
+    SAIDA = RAIZ / "data" / "avaliacao" / f"geradores_golden_v0_{nivel}_k30.jsonl"
+
+
 def recuperar(destino: Path | None = None) -> None:
     destino = destino or CONTEXTOS
     cfg = carregar(CONFIG_BUSCA)
-    itens = list(ler_jsonl(cfg.golden, ItemGolden))
+    if NIVEL:
+        itens = [x for x in ler_jsonl(GOLDEN_V0, ItemGolden) if x.nivel == NIVEL]
+    else:
+        itens = list(ler_jsonl(cfg.golden, ItemGolden))
     print(f"busca k={cfg.recuperacao.k} itens={len(itens)}", flush=True)
     buscador = carregar_buscador(cfg)
     destino.parent.mkdir(parents=True, exist_ok=True)
@@ -229,6 +248,43 @@ def gerar_modelo(modelo: ModeloConfig, contextos: Path = CONTEXTOS) -> None:
     resumir([l for l in linhas if l.get("modelo") == modelo.modelo])
 
 
+def gerar_golden() -> None:
+    """Sabiá e GPT em paralelo na API; Qwen e depois Gemma 3 na GPU."""
+    carregar_dotenv()
+    if not CONTEXTOS.exists():
+        raise SystemExit("falta a busca; rode antes com golden <nivel> recuperar")
+    itens = [
+        json.loads(linha)
+        for linha in CONTEXTOS.read_text(encoding="utf-8").splitlines()
+        if linha.strip()
+    ]
+    prontos = frozenset(ja_feitos())
+    SAIDA.parent.mkdir(parents=True, exist_ok=True)
+    trava = threading.Lock()
+    print(f"golden_v0 nivel={NIVEL} pares={len(itens)} feitos={len(prontos)}", flush=True)
+
+    def serie(modelo: ModeloConfig) -> None:
+        for item in itens:
+            registro = avaliar_um(item, modelo, prontos)
+            if registro is None:
+                continue
+            with trava, SAIDA.open("a", encoding="utf-8") as saida:
+                saida.write(json.dumps(registro, ensure_ascii=False) + "\n")
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futuros = [pool.submit(serie, modelo) for modelo in GERADORES[1:]]
+        serie(GERADORES[0])
+        serie(GEMMA3)
+        for futuro in futuros:
+            futuro.result()
+    linhas = [
+        json.loads(linha)
+        for linha in SAIDA.read_text(encoding="utf-8").splitlines()
+        if linha.strip()
+    ]
+    resumir(linhas)
+
+
 def refazer(modelo: ModeloConfig) -> None:
     """Descarta as linhas do modelo e gera de novo com os mesmos 30 chunks dos demais."""
     if SAIDA.exists():
@@ -246,6 +302,15 @@ def refazer(modelo: ModeloConfig) -> None:
 
 
 def main() -> None:
+    if len(sys.argv) == 4 and sys.argv[1] == "golden" and sys.argv[2] in {"ouro", "prata"}:
+        usar_golden(sys.argv[2])
+        if sys.argv[3] == "recuperar":
+            recuperar()
+        elif sys.argv[3] == "gerar":
+            gerar_golden()
+        else:
+            raise SystemExit("uso: avaliar_geradores_piloto.py golden ouro|prata recuperar|gerar")
+        return
     if len(sys.argv) != 2 or sys.argv[1] not in {"recuperar", "gerar", "gemma", "qwen", "gemma3"}:
         raise SystemExit("uso: avaliar_geradores_piloto.py recuperar|gerar|gemma|qwen|gemma3")
     if sys.argv[1] == "qwen":

@@ -4,10 +4,12 @@ Uma chamada por resposta. Não usa RAGAS. Para se o custo passar de US$ 0,90.
 
 Uso, na raiz:
   .venv/Scripts/python.exe scripts/julgar_geradores_piloto.py
+  .venv/Scripts/python.exe scripts/julgar_geradores_piloto.py --rodada golden_v0_ouro --teto-usd 5
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 from pathlib import Path
@@ -89,6 +91,17 @@ def nota_valida(valor) -> int | None:
 
 
 def main() -> None:
+    global RESPOSTAS, CONTEXTOS, SAIDA, TETO_USD
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--rodada", help="ex.: golden_v0_ouro; sem ela, o piloto de 10 pares")
+    ap.add_argument("--teto-usd", type=float, default=TETO_USD)
+    args = ap.parse_args()
+    TETO_USD = args.teto_usd
+    if args.rodada:
+        pasta = RAIZ / "data" / "avaliacao"
+        RESPOSTAS = pasta / f"geradores_{args.rodada}_k30.jsonl"
+        CONTEXTOS = pasta / f"contextos_{args.rodada}_k30.jsonl"
+        SAIDA = pasta / f"juiz_geradores_{args.rodada}_k30.jsonl"
     carregar_dotenv()
     respostas = [r for r in ler_jsonl(RESPOSTAS) if not r.get("erro")]
     por_id = {c["id"]: c for c in ler_jsonl(CONTEXTOS)}
@@ -99,7 +112,7 @@ def main() -> None:
     }
     juiz = criar(
         ModeloConfig.model_validate(
-            {"provedor": "anthropic", "modelo": "claude-opus-4-5", "max_tokens": 256}
+            {"provedor": "anthropic", "modelo": "claude-opus-4-5", "max_tokens": 512}
         )
     )
     SAIDA.parent.mkdir(parents=True, exist_ok=True)
