@@ -31,7 +31,7 @@
 ---
 
 > [!NOTE]
-> Projeto final de IA Generativa / LLMs (Prof. Marcelo Pita). **Estado em 15/12/2026:** corpus + índice BGE (**4.903**); assistente **SSE**; geração OK (Qwen, Gemma 2, Sabiá 4, GPT 5.2). Golden: 51 pares **ouro** (revisão humana) e 75 **prata** (só o juiz Opus), em 20/12 — **próximo:** Recall@K nos 51 ouro; meta ~100 revisados em **08/01**. **19/12:** demo RAG. Detalhe em [docs/PROJETO.md](docs/PROJETO.md).
+> Projeto final de IA Generativa / LLMs (Prof. Marcelo Pita). **Estado em 15/12/2026:** corpus + índice BGE (**4.903**); assistente **SSE**; geração OK (Qwen, Gemma 2, Sabiá 4, GPT 5.2). Golden: 51 pares **ouro** (revisão humana) e 75 **prata** (só o juiz Opus), em 20/12 — **Recall@30 = 0,82 nos ouro e 0,88 na prata (20/12); **próximo:** geradores nos 51 ouro; meta ~100 revisados em **08/01**. **19/12:** demo RAG. Detalhe em [docs/PROJETO.md](docs/PROJETO.md).
 
 ## 🎯 O problema
 
@@ -190,6 +190,8 @@ Piloto de recuperação medido em 15/12/2026 (n=10, índice híbrido com um pass
 **Segundo passe do reranker — Recall@10 = 0,70.** Hit@10 volta a 0,70. O `BAAI/bge-reranker-v2-m3` repontua só os 30 chunks do topo fundido, contra a pergunta original. Quem a expansão tinha deixado fora desse pool não é reavaliado, e a frase inteira desfaz parte do ganho das orações. Fica entre a baseline (0,60) e a expansão (0,75). Não entrou no assistente.
 
 **Produção — Recall@30 = 0,85.** Hit@30 = 0,90. A consulta devolve 30 chunks (cerca de 22 acórdãos), com um passe do BGE e sem reescrever a pergunta. O 0,95 pedia 50 chunks. Nos 30 da consulta, o 519/2025 entra na posição 18; 2939/2021, 470/2022 e 469/2026 ficam de fora.
+
+**Golden v0 (20/12) — Recall@30 = 0,82 nos ouro.** A mesma rota de produção nos 47 pares ouro com acórdão de suporte (os 4 `sem_respaldo` não têm gabarito de busca): Recall@10 = 0,73, Hit@30 = 0,94, MRR = 0,64. Na prata (64 pares com gabarito), Recall@10 = 0,81 e Recall@30 = 0,88. Por tipo, nos ouro: busca direta 0,94, multi-hop 0,82, premissa falsa 1,00 e **evolução 0,50**: em 7 dos 8 pares de evolução o acórdão antigo, da 8.666, fica fora dos 30 chunks. Em 6 deles a pergunta cita a Lei 14.133 e o filtro de regime extraído da pergunta tira os acórdãos só da 8.666; sem o filtro, eles continuam fora. Sem o reranker o Recall@30 é quase o mesmo (0,81) e o MRR cai para 0,59; com 50 chunks o Recall@30 vai a 0,86. Script `scripts/avaliar_recall_golden.py`; artefatos `data/avaliacao/recall_golden_v0_ouro.json` e `recall_golden_v0_prata.json`.
 
 **Rejulgamento — 4 vereditos passaram a aceita.** Com essa busca, o Opus reviu os 10 pares publicados (`data/golden/piloto_juiz_revalidacao_k30.jsonl`). O funil segue 153 → 20 → 14 → 10. `busca_direta-005` (rejeita → aceita): 318/2026 em 1º confirma o parcelamento. `multi_hop-001` (rejeita → aceita): 894/2021 na posição 3 e 2613/2026 na 12. `multi_hop-003` (dúvida → aceita): 1002/2026 em 1º e 878/2026 na 6. `premissa_falsa-001` (rejeita → aceita): 4668/2026-Segunda Câmara na posição 6 confirma a refutação da premissa.
 

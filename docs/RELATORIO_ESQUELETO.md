@@ -81,7 +81,25 @@ Já há notas na `docs/PROJETO.md` §8. **Conferir cada referência na fonte ant
 
 ## 7. Resultados
 
-### 7.1 Estágio 1 · recuperação — 🟡 (só piloto)
+### 7.1 Estágio 1 · recuperação — 🟡 (Golden v0 medido; falta a matriz)
+
+Golden v0 (20/12), rota de produção (híbrida + reranker, 30 chunks), no acórdão. Fonte: `data/avaliacao/recall_golden_v0_ouro.json` e `recall_golden_v0_prata.json`.
+
+| Nível | Pares com gabarito | Recall@10 | Recall@30 | Hit@30 | MRR |
+|---|:---:|:---:|:---:|:---:|:---:|
+| Ouro | 47 | 0,73 | 0,82 | 0,94 | 0,64 |
+| Prata | 64 | 0,81 | 0,88 | 0,94 | 0,61 |
+
+| Tipo (ouro) | Pares | Recall@10 | Recall@30 | Hit@30 |
+|---|:---:|:---:|:---:|:---:|
+| Busca direta | 16 | 0,94 | 0,94 | 0,94 |
+| Multi-hop | 19 | 0,66 | 0,82 | 0,95 |
+| Evolução | 8 | 0,50 | 0,50 | 0,88 |
+| Premissa falsa | 4 | 0,75 | 1,00 | 1,00 |
+
+- **Evolução é o ponto fraco da busca:** em 7 de 8 pares o acórdão antigo (8.666) fica fora dos 30 chunks. Em 6, o filtro de regime extraído da pergunta (que cita a Lei 14.133) o exclui; sem o filtro ele continua fora, pelo vocabulário. É um achado para a discussão (seção 8).
+- Reranker: Recall@30 quase igual (0,81 → 0,82), MRR 0,59 → 0,64 nos ouro e 0,45 → 0,61 na prata. Com 50 chunks, Recall@30 0,86 e Hit@30 0,98 nos ouro.
+- Prata acima do ouro: o ouro concentra multi-hop e todo o tipo evolução, que são os mais difíceis.
 
 Dados do piloto, n = 10, em `data/avaliacao/recall_piloto_v0.json`:
 
@@ -94,7 +112,7 @@ Dados do piloto, n = 10, em `data/avaliacao/recall_piloto_v0.json`:
 
 - Na produção: Hit@30 = 0,90 e Recall@30 = 0,85.
 - **Caso de borda (469/2026-Plenário):** o acórdão está no índice, mas o texto não traz as palavras da pergunta (certidão de acervo técnico, Crea). Duas correções testadas fora da produção, cada uma salva um acórdão e perde outro. Em `docs/PROJETO.md`, limitações do estágio 1.
-- ⏳ **Falta:** rodar a matriz (chunking fixo, estrutural e semântico × BGE-M3, E5 e Qwen3-Embedding × BM25, densa e híbrida × com e sem rerank) no Golden de ~100, com intervalo de confiança; opcional, as 150 consultas do JurisTCU.
+- ⏳ **Falta:** rodar a matriz (chunking fixo, estrutural e semântico × BGE-M3, E5 e Qwen3-Embedding × BM25, densa e híbrida × com e sem rerank) no Golden v0, com intervalo de confiança; testar a correção do filtro de regime nas perguntas de evolução; opcional, as 150 consultas do JurisTCU.
 
 ### 7.2 Estágio 2 · geração — 🟡 (piloto, n = 10)
 

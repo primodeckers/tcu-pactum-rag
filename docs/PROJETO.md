@@ -285,6 +285,21 @@ Cada etapa precisa ser intercambiável por configuração.
   - **Rejulgamento com essa busca — 4 vereditos mudaram para aceita.** O Opus viu de novo os 10 pares publicados, agora com os acórdãos que a produção recupera (`scripts/rejulgar_piloto_k30.py`, `data/golden/piloto_juiz_revalidacao_k30.jsonl`). O arquivo antigo não foi sobrescrito. O funil continua 153 → 20 → 14 → 10.
     - **Por quê mudaram.** A rodada anterior julgava o par sem a lista recuperada. Nesta, o juiz só aceita quando o acórdão de suporte aparece entre os 30 chunks. `busca_direta-005` foi de rejeita para aceita: o 318/2026-Plenário veio em 1º e confirma o parcelamento. `multi_hop-001` foi de rejeita para aceita: 894/2021 na posição 3 e 2613/2026 na 12. `multi_hop-003` foi de dúvida para aceita: 1002/2026 em 1º e 878/2026 na 6. `premissa_falsa-001` foi de rejeita para aceita: o 4668/2026-Segunda Câmara na posição 6 confirma que o TCU tratou a prática como irregular, e a resposta refuta a premissa.
     - **`multi_hop-004` continua rejeita.** 469/2026-Plenário e 470/2022-Plenário não vieram nos 30 chunks. Sem os dois no contexto, o juiz não valida a resposta de referência.
+  - **Golden v0 (20/12) — Recall@30 = 0,82 nos ouro.** `scripts/avaliar_recall_golden.py --nivel ouro|prata`, mesma rota de produção (híbrida, reranker, 30 chunks), medida no acórdão. Pares sem acórdão de suporte (`sem_respaldo`) ficam de fora. Artefatos: `data/avaliacao/recall_golden_v0_ouro.json` e `recall_golden_v0_prata.json`.
+
+    | Nível | Pares com gabarito | Recall@1 | Recall@5 | Recall@10 | Recall@30 | Hit@30 | MRR |
+    |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+    | Ouro, produção | 47 | 0,35 | 0,63 | 0,73 | 0,82 | 0,94 | 0,64 |
+    | Ouro, sem reranker | 47 | 0,31 | 0,59 | 0,73 | 0,81 | 0,94 | 0,59 |
+    | Ouro, reranker e 50 chunks | 47 | 0,35 | 0,63 | 0,73 | 0,86 | 0,98 | 0,64 |
+    | Prata, produção | 64 | 0,45 | 0,73 | 0,81 | 0,88 | 0,94 | 0,61 |
+    | Prata, sem reranker | 64 | 0,27 | 0,53 | 0,70 | 0,86 | 0,91 | 0,45 |
+
+    - **Por tipo, nos ouro (produção).** Busca direta (16): Recall@30 0,94. Multi-hop (19): Recall@10 0,66, Recall@30 0,82, Hit@30 0,95. Premissa falsa (4): 1,00. **Evolução (8): Recall@30 0,50**, Hit@30 0,88. Na prata: busca direta (39) 0,92, multi-hop (14) 0,68, premissa falsa (11) 1,00.
+    - **Por quê evolução fica em 0,50.** Em 7 dos 8 pares o acórdão antigo, da 8.666, fica fora dos 30 chunks; em 6 desses o recente vem entre os 3 primeiros (no `evolucao-029` os dois ficam fora). Em 6 deles a pergunta cita só a Lei 14.133 e o filtro de regime extraído da pergunta (`retrieval/filtros_consulta.py`) aceita só acórdãos da 14.133 ou dos dois regimes; o antigo sai antes da busca. Tirar o filtro não basta: rodando sem ele, nenhum desses acórdãos antigos entra nos 30, porque a pergunta usa o vocabulário da lei nova. Correção a testar: não filtrar regime quando a pergunta indica transição (“com a entrada em vigor”, “evoluiu”, “após a vigência”) e fazer uma segunda busca dirigida ao regime anterior.
+    - **O reranker** quase não muda o Recall@30 (0,81 → 0,82 nos ouro), mas sobe o topo: MRR 0,59 → 0,64 nos ouro e 0,45 → 0,61 na prata.
+    - **30 chunks são em média 20 acórdãos distintos** (mínimo 6). Por isso Recall@20 e Recall@30 da produção são iguais; 50 chunks levam o Recall@30 a 0,86 e o Hit@30 a 0,98 nos ouro.
+    - **Comparação com o piloto (10 pares):** Recall@10 0,60 → 0,73; Recall@30 0,85 → 0,82.
   - **Cronograma.** O Golden de 100 pares não entra na demo de 19/12. A conta e o que fica para 08/01 estão em `docs/LIMITACOES_CRONOGRAMA.md`.
   - **Limitações conhecidas.**
     - **Caso de borda — 469/2026-Plenário.** A pergunta do `multi_hop-004` pede certidão de acervo técnico (CAT) do Crea para empresa. O acórdão está no índice (12 chunks, Voto e Acórdão). O texto fala do art. 67 da Lei 14.133 e de inscrição no conselho. As expressões “certidão de acervo técnico”, “certidão de acervo” e “Crea” não aparecem nesse texto. A resposta de referência usa o 469 para o ponto de que a lei só exige inscrição regular. Esse elo não está escrito com as palavras da pergunta. A limitação é do corpus: a busca devolve o que o texto indexado contém. O pipeline ranqueou os trechos que existem.
