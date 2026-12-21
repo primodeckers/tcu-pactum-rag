@@ -181,8 +181,22 @@ export interface Metricas {
         nota_max: number | null
         custo_juiz_usd: number | null
         exemplo_pior: { id: string; nota: number; motivo: string } | null
+        nota_por_tipo?: Record<string, number | null>
       }[]
     } | null
+    geradores_ouro?: Metricas['experimentos']['geradores']
+    comparacoes_ouro?: {
+      a: string
+      b: string
+      n: number
+      diferenca: number
+      ic95: [number, number]
+    }[] | null
+    juiz_piloto_comparado?: {
+      modelo: string
+      opus_antigo: number | null
+      novo: number | null
+    }[] | null
     ragas_geradores?: {
       pares: number
       juiz: string

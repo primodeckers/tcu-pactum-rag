@@ -99,7 +99,8 @@ function Painel({ dados }: { dados: Metricas }) {
   const base = Math.max(...funil.map((p) => p.n), 1)
   const candidatos = e.ragas?.[0]
   const pares = e.ragas_geradores
-  const juiz = e.geradores
+  const juiz = e.geradores_ouro ?? e.geradores
+  const topo = e.comparacoes_ouro?.[0]
   const truncados = new Set(pares?.modelos.filter((m) => !m.comparavel).map((m) => m.gerador))
   const comNota = [...(juiz?.modelos ?? [])]
     .filter((m) => m.nota_juiz != null)
@@ -206,7 +207,20 @@ function Painel({ dados }: { dados: Metricas }) {
       <Quadrante
         id="juiz"
         titulo="Nota do juiz"
-        sub="IA corrigiu: 10 é certa, 0 é inventada. Fonte = acórdão citado"
+        sub={
+          e.geradores_ouro
+            ? `${fmt(e.geradores_ouro.n_pares)} pares ouro. 10 é certa, 0 é inventada. O juiz não sabe qual modelo respondeu`
+            : 'IA corrigiu: 10 é certa, 0 é inventada. Fonte = acórdão citado'
+        }
+        nota={
+          e.geradores_ouro && topo ? (
+            <>
+              {modelo(topo.a)} e {modelo(topo.b)} empatam: diferença {fmt2(topo.diferenca)}, intervalo de{' '}
+              {fmt2(topo.ic95[0])} a {fmt2(topo.ic95[1])}. Juiz {e.geradores_ouro.juiz}, da OpenAI: pode
+              favorecer o GPT.
+            </>
+          ) : undefined
+        }
       >
         <ol className="notas">
           {comNota.map((m) => (
@@ -376,6 +390,44 @@ function Detalhes({ dados }: { dados: Metricas }) {
           EXEMPLO_TIPO[t.tipo] ?? '',
         ])}
       />
+      {e.geradores_ouro ? (
+        <Tabela
+          titulo={`Geradores nos ${e.geradores_ouro.n_pares} ouro`}
+          colunas={['Modelo', 'Nota', 'Busca direta', 'Multi-hop', 'Evolução', 'Premissa falsa', 'Citação', 'Latência']}
+          linhas={[...e.geradores_ouro.modelos]
+            .sort((a, b) => (b.nota_juiz ?? 0) - (a.nota_juiz ?? 0))
+            .map((m) => [
+              modelo(m.modelo),
+              fmt1(m.nota_juiz),
+              fmt1(m.nota_por_tipo?.busca_direta),
+              fmt1(m.nota_por_tipo?.multi_hop),
+              fmt1(m.nota_por_tipo?.evolucao),
+              fmt1(m.nota_por_tipo?.premissa_falsa),
+              `${fmt2(m.precisao_citacao)} / ${fmt2(m.revocacao_citacao)}`,
+              m.latencia_s == null ? '—' : `${fmt1(m.latencia_s)} s`,
+            ])}
+        />
+      ) : null}
+      {e.comparacoes_ouro?.length ? (
+        <Tabela
+          titulo="Diferença de nota"
+          colunas={['Comparação', 'Pares', 'Diferença', 'Intervalo de 95%', 'Leitura']}
+          linhas={e.comparacoes_ouro.map((c) => [
+            `${modelo(c.a)} − ${modelo(c.b)}`,
+            fmt(c.n),
+            fmt2(c.diferenca),
+            `${fmt2(c.ic95[0])} a ${fmt2(c.ic95[1])}`,
+            c.ic95[0] > 0 ? 'diferença real' : 'empate',
+          ])}
+        />
+      ) : null}
+      {e.juiz_piloto_comparado?.length ? (
+        <Tabela
+          titulo="Juiz antigo e novo"
+          colunas={['Modelo', 'Opus, 240 caracteres', `${e.geradores_ouro?.juiz ?? 'Novo'}, trechos inteiros`]}
+          linhas={e.juiz_piloto_comparado.map((j) => [modelo(j.modelo), fmt1(j.opus_antigo), fmt1(j.novo)])}
+        />
+      ) : null}
       <Tabela
         titulo="Geradores nos 10 pares"
         colunas={['Modelo', 'Precisão', 'Revocação', 'Latência', 'Par mais baixo do juiz']}

@@ -7,6 +7,7 @@ Uso:
 from __future__ import annotations
 
 import json
+import random
 import statistics as st
 from collections import Counter
 from datetime import date
@@ -28,6 +29,11 @@ RAGAS = RAIZ / "data" / "avaliacao" / "ragas_candidatos_v0.jsonl"
 RAGAS_GERADORES = RAIZ / "data" / "avaliacao" / "ragas_geradores_piloto_k30.jsonl"
 GERADORES = RAIZ / "data" / "avaliacao" / "geradores_piloto_k30.jsonl"
 JUIZ_GERADORES = RAIZ / "data" / "avaliacao" / "juiz_geradores_piloto_k30.jsonl"
+JUIZ_NOVO = "gpt-6.3-astra"
+GERADORES_OURO = RAIZ / "data" / "avaliacao" / "geradores_golden_v0_ouro_k30.jsonl"
+JUIZ_OURO = RAIZ / "data" / "avaliacao" / f"juiz_{JUIZ_NOVO}_golden_v0_ouro_k30.jsonl"
+JUIZ_PILOTO_NOVO = RAIZ / "data" / "avaliacao" / f"juiz_{JUIZ_NOVO}_piloto_k30.jsonl"
+MODELOS_OURO = ("gpt-5.2", "sabia-4", "qwen3:14b", "gemma3:12b")
 SAIDA = RAIZ / "web" / "public" / "metricas.json"
 
 
@@ -189,15 +195,27 @@ def _media(valores: list[float], casas: int = 3) -> float | None:
     return round(st.mean(valores), casas) if valores else None
 
 
-def _geradores() -> dict | None:
-    if not GERADORES.exists():
+def _familia_par(item_id: str, tipo: str) -> str:
+    for prefixo in ("premissa_falsa", "sem_respaldo"):
+        if item_id.startswith(prefixo):
+            return prefixo
+    return tipo
+
+
+def _geradores(
+    respostas: Path = GERADORES,
+    juiz_path: Path = JUIZ_GERADORES,
+    n_pares: int = 10,
+    juiz_nome: str = "claude-opus-4-5",
+) -> dict | None:
+    if not respostas.exists():
         return None
-    linhas = [r for r in carregar_jsonl(GERADORES) if not r.get("erro")]
+    linhas = [r for r in carregar_jsonl(respostas) if not r.get("erro")]
     if not linhas:
         return None
     notas: dict[tuple[str, str], dict] = {}
-    if JUIZ_GERADORES.exists():
-        for registro in carregar_jsonl(JUIZ_GERADORES):
+    if juiz_path.exists():
+        for registro in carregar_jsonl(juiz_path):
             if registro.get("erro") or registro.get("nota") is None:
                 continue
             notas[(registro["id"], registro["modelo"])] = registro
@@ -208,6 +226,9 @@ def _geradores() -> dict | None:
     for modelo, grupo in por_modelo.items():
         juiz = [notas[(g["id"], modelo)] for g in grupo if (g["id"], modelo) in notas]
         pior = min(juiz, key=lambda r: r["nota"]) if juiz else None
+        por_tipo: dict[str, list[int]] = {}
+        for j in juiz:
+            por_tipo.setdefault(_familia_par(j["id"], j["tipo"]), []).append(j["nota"])
         modelos.append(
             {
                 "modelo": modelo,
@@ -233,6 +254,7 @@ def _geradores() -> dict | None:
                 "nota_min": min(j["nota"] for j in juiz) if juiz else None,
                 "nota_max": max(j["nota"] for j in juiz) if juiz else None,
                 "custo_juiz_usd": round(sum(j["custo_usd"] for j in juiz), 4) if juiz else None,
+                "nota_por_tipo": {t: _media(v, 1) for t, v in sorted(por_tipo.items())},
                 "exemplo_pior": (
                     None
                     if pior is None
@@ -242,13 +264,63 @@ def _geradores() -> dict | None:
         )
     custo = round(sum(m["custo_juiz_usd"] or 0 for m in modelos), 4)
     return {
-        "n_pares": 10,
+        "n_pares": n_pares,
         "k": 30,
-        "juiz": "claude-opus-4-5",
+        "juiz": juiz_nome,
         "regua": "0 a 10",
         "custo_juiz_usd": custo,
         "modelos": modelos,
     }
+
+
+def _comparacoes_ouro() -> list[dict] | None:
+    """Diferença pareada de nota entre modelos vizinhos, com IC 95% por bootstrap.
+
+    Fora os sem_respaldo, cujo gabarito de abstenção está em revisão.
+    """
+    if not JUIZ_OURO.exists():
+        return None
+    nota = {
+        (r["id"], r["modelo"]): r["nota"]
+        for r in carregar_jsonl(JUIZ_OURO)
+        if r.get("nota") is not None and not r["id"].startswith("sem_respaldo")
+    }
+    ids = sorted({i for i, _ in nota})
+    gerador = random.Random(20261221)
+    saida = []
+    for a, b in zip(MODELOS_OURO, MODELOS_OURO[1:], strict=False):
+        dif = [nota[(i, a)] - nota[(i, b)] for i in ids if (i, a) in nota and (i, b) in nota]
+        if not dif:
+            continue
+        medias = sorted(st.mean(gerador.choices(dif, k=len(dif))) for _ in range(5000))
+        saida.append(
+            {
+                "a": a,
+                "b": b,
+                "n": len(dif),
+                "diferenca": round(st.mean(dif), 2),
+                "ic95": [round(medias[124], 2), round(medias[4874], 2)],
+            }
+        )
+    return saida
+
+
+def _juiz_piloto_comparado() -> list[dict] | None:
+    """Média por modelo nos 10 pares: Opus antigo (240 caracteres) e o juiz novo."""
+    if not JUIZ_PILOTO_NOVO.exists() or not JUIZ_GERADORES.exists():
+        return None
+    antigo: dict[str, list[int]] = {}
+    for r in carregar_jsonl(JUIZ_GERADORES):
+        if r.get("nota") is not None:
+            antigo.setdefault(r["modelo"], []).append(r["nota"])
+    novo: dict[str, list[int]] = {}
+    for r in carregar_jsonl(JUIZ_PILOTO_NOVO):
+        if r.get("nota") is not None:
+            novo.setdefault(r["modelo"], []).append(r["nota"])
+    return [
+        {"modelo": m, "opus_antigo": _media(antigo.get(m, []), 1), "novo": _media(v, 1)}
+        for m, v in sorted(novo.items(), key=lambda kv: -st.mean(kv[1]))
+    ]
 
 
 def _texto_estagio1(recall: dict | None) -> str:
@@ -407,6 +479,7 @@ def main() -> None:
     decisoes = contagem(revisao, "decisao")
     recall = json.loads(RECALL.read_text(encoding="utf-8")) if RECALL.exists() else None
     geradores = _geradores()
+    geradores_ouro = _geradores(GERADORES_OURO, JUIZ_OURO, 51, JUIZ_NOVO)
     golden_v0 = _golden_v0()
     recall_golden = _recall_golden()
     if golden_v0:
@@ -512,11 +585,17 @@ def main() -> None:
             ),
             "estagio1": _texto_golden(recall_golden) or _texto_estagio1(recall),
             "estagio2": (
-                "Qwen, Sabiá e GPT nos 10 pares, busca de produção k=30, com nota do Opus"
+                "Quatro geradores nos 51 pares ouro, busca de produção k=30, "
+                f"juiz {JUIZ_NOVO} cego ao modelo e com os chunks inteiros"
+                if geradores_ouro
+                else "Qwen, Sabiá e GPT nos 10 pares, busca de produção k=30, com nota do Opus"
                 if geradores
                 else "comparativo geradores + juiz LLM pendente"
             ),
             "geradores": geradores,
+            "geradores_ouro": geradores_ouro,
+            "comparacoes_ouro": _comparacoes_ouro(),
+            "juiz_piloto_comparado": _juiz_piloto_comparado(),
             "ragas_geradores": _ragas_geradores(),
             "meta_golden": "~100 pares revisados até 08/01/2027",
             "recuperacao": recall,
