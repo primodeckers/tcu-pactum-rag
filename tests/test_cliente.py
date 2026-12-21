@@ -84,6 +84,16 @@ def test_chat_completions_openai_e_maritaca():
     gerador.gerar([{"role": "user", "content": "oi"}], formato_json=True)
     assert visto["corpo"]["response_format"] == {"type": "json_object"}
 
+    juiz = ChatCompletionsGerador(
+        "gpt-6.3-astra",
+        api_key="sk-teste",
+        base_url="https://api.openai.com/v1",
+        enviar=enviar,
+        esforco="low",
+    )
+    juiz.gerar([{"role": "user", "content": "oi"}])
+    assert visto["corpo"]["reasoning_effort"] == "low"
+
     maritaca = ChatCompletionsGerador(
         "sabia-4",
         api_key="mk-teste",

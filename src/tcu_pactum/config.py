@@ -55,6 +55,8 @@ class ModeloConfig(_Base):
     max_tokens: int = 1024
     num_ctx: int | None = None
     """Ollama. Sem isso ele corta o contexto no padrão, que é curto."""
+    esforco: Literal["none", "low", "medium", "high"] | None = None
+    """OpenAI: reasoning_effort. Vazio é none, o que a geração usa."""
 
     @model_validator(mode="after")
     def _num_ctx_local(self) -> ModeloConfig:

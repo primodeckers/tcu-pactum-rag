@@ -228,6 +228,7 @@ class ChatCompletionsGerador:
         enviar: Enviar | None = None,
         *,
         campo_limite: str | None = None,
+        esforco: str = "none",
     ):
         if not api_key:
             raise ValueError("api_key não pode ser vazia")
@@ -236,6 +237,7 @@ class ChatCompletionsGerador:
         self.base_url = base_url.rstrip("/")
         self.temperatura = temperatura
         self.max_tokens = max_tokens
+        self.esforco = esforco
         self.enviar = enviar or (lambda url, corpo, headers: post_json(url, corpo, headers))
         if campo_limite:
             self.campo_limite = campo_limite
@@ -254,8 +256,9 @@ class ChatCompletionsGerador:
             self.campo_limite: self.max_tokens,
         }
         # gpt-5.x só aceita temperature com reasoning_effort=none; Maritaca ok.
+        # O juiz pode pedir esforço maior (low, medium, high); a geração fica em none.
         if self.campo_limite == "max_completion_tokens":
-            corpo["reasoning_effort"] = "none"
+            corpo["reasoning_effort"] = self.esforco
         else:
             corpo["temperature"] = self.temperatura
         if formato_json:
@@ -428,6 +431,7 @@ def criar(modelo: ModeloConfig) -> GeradorLLM:
             base_url=base_env or base_padrao,
             temperatura=modelo.temperatura,
             max_tokens=modelo.max_tokens,
+            esforco=modelo.esforco or "none",
         )
 
     if modelo.provedor == "anthropic":
