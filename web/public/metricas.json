@@ -46,41 +46,76 @@
     },
     "piloto_juiz": 20,
     "revisao_humana": 14,
-    "publicados": 10,
-    "rejeitados": 4,
+    "publicados": 126,
+    "rejeitados": 27,
     "publicados_por_tipo": {
-      "busca_direta": 3,
-      "multi_hop": 5,
-      "fora_de_escopo": 2
+      "busca_direta": 55,
+      "multi_hop": 33,
+      "fora_de_escopo": 30,
+      "evolucao": 8
     },
     "decisoes_revisao": {
-      "editar": 5,
-      "rejeitar": 4,
-      "manter": 5
+      "editar": 24,
+      "rejeitar": 27,
+      "manter": 27
     },
-    "revisor": "Alexandre Ferreira Ponte",
+    "revisor": "Alexandre Ferreira Ponte (piloto) e Renê Estevam Deckers (fila e amostra)",
     "funil": [
       {
         "etapa": "candidatos_v0",
         "n": 153
       },
       {
-        "etapa": "piloto_juiz_opus",
-        "n": 20
+        "etapa": "juiz_opus",
+        "n": 153
       },
       {
         "etapa": "revisao_humana",
-        "n": 14
+        "n": 78
       },
       {
-        "etapa": "golden_piloto_v0",
-        "n": 10
+        "etapa": "ouro",
+        "n": 51
       },
       {
-        "etapa": "rejeitados",
-        "n": 4
+        "etapa": "prata",
+        "n": 75
       }
-    ]
+    ],
+    "v0": {
+      "total": 126,
+      "ouro": 51,
+      "prata": 75,
+      "por_nivel_tipo": {
+        "ouro": {
+          "busca_direta": 16,
+          "multi_hop": 19,
+          "premissa_falsa": 4,
+          "evolucao": 8,
+          "sem_respaldo": 4
+        },
+        "prata": {
+          "busca_direta": 39,
+          "multi_hop": 14,
+          "premissa_falsa": 11,
+          "sem_respaldo": 11
+        }
+      },
+      "revisados_humano": 78,
+      "rejeitados": 27,
+      "decisoes": {
+        "editar": 24,
+        "rejeitar": 27,
+        "manter": 27
+      },
+      "amostra_prata": {
+        "n": 20,
+        "manter": 15,
+        "editar": 5,
+        "rejeitar": 0
+      },
+      "revisores": "Alexandre Ferreira Ponte (piloto) e Renê Estevam Deckers (fila e amostra)"
+    }
   },
   "juiz_opus": {
     "modelo": "claude-opus-4-5",
@@ -154,8 +189,8 @@
     }
   ],
   "experimentos": {
-    "status": "piloto de recuperação medido",
-    "estagio1": "Piloto n=10, índice estagio1-estrutural-hibrida-rerank. Baseline Recall@10=0,60 Hit@10=0,70 MRR=0,45. Expansão Recall@10=0,75 Hit@10=0,80 MRR=0,48. Rerank BAAI/bge-reranker-v2-m3 no top 30: Recall@10=0,70 Hit@10=0,70 MRR=0,45. Produção hibrida_rerank k=30, sem expansão: Recall@10=0,60 Hit@10=0,70 Recall@30=0,85 Hit@30=0,90.",
+    "status": "recuperação medida no Golden v0",
+    "estagio1": "Golden v0, 47 pares ouro com gabarito, produção k=30: Recall@10=0,73 Recall@30=0,82 Hit@30=0,94 MRR=0,64. Prata (64): Recall@10=0,81 Recall@30=0,88 Hit@30=0,94.",
     "estagio2": "Qwen, Sabiá e GPT nos 10 pares, busca de produção k=30, com nota do Opus",
     "geradores": {
       "n_pares": 10,
@@ -486,6 +521,212 @@
             ]
           }
         ]
+      }
+    },
+    "recuperacao_golden": {
+      "ouro": {
+        "data": "2026-12-20",
+        "pares": 51,
+        "n": 47,
+        "sem_gabarito": 4,
+        "k_chunks": 30,
+        "metricas": {
+          "producao": {
+            "mrr": 0.6418101992570078,
+            "recall@1": 0.35106382978723405,
+            "hit@1": 0.48936170212765956,
+            "recall@5": 0.6276595744680851,
+            "hit@5": 0.8297872340425532,
+            "recall@10": 0.7340425531914894,
+            "hit@10": 0.8723404255319149,
+            "recall@20": 0.8191489361702128,
+            "hit@20": 0.9361702127659575,
+            "recall@30": 0.8191489361702128,
+            "hit@30": 0.9361702127659575
+          },
+          "sem_rerank": {
+            "mrr": 0.5937352245862885,
+            "recall@1": 0.30851063829787234,
+            "hit@1": 0.425531914893617,
+            "recall@5": 0.5851063829787234,
+            "hit@5": 0.8085106382978723,
+            "recall@10": 0.7340425531914894,
+            "hit@10": 0.9148936170212766,
+            "recall@20": 0.8085106382978723,
+            "hit@20": 0.9361702127659575,
+            "recall@30": 0.8085106382978723,
+            "hit@30": 0.9361702127659575
+          },
+          "rerank_50": {
+            "mrr": 0.6433318970369594,
+            "recall@1": 0.35106382978723405,
+            "hit@1": 0.48936170212765956,
+            "recall@5": 0.6276595744680851,
+            "hit@5": 0.8297872340425532,
+            "recall@10": 0.7340425531914894,
+            "hit@10": 0.8723404255319149,
+            "recall@20": 0.8297872340425532,
+            "hit@20": 0.9361702127659575,
+            "recall@30": 0.8617021276595744,
+            "hit@30": 0.9787234042553191
+          }
+        },
+        "por_tipo": {
+          "busca_direta": {
+            "n": 16,
+            "mrr": 0.7433035714285714,
+            "recall@1": 0.625,
+            "hit@1": 0.625,
+            "recall@5": 0.875,
+            "hit@5": 0.875,
+            "recall@10": 0.9375,
+            "hit@10": 0.9375,
+            "recall@20": 0.9375,
+            "hit@20": 0.9375,
+            "recall@30": 0.9375,
+            "hit@30": 0.9375
+          },
+          "evolucao": {
+            "n": 8,
+            "mrr": 0.6458333333333334,
+            "recall@1": 0.25,
+            "hit@1": 0.5,
+            "recall@5": 0.4375,
+            "hit@5": 0.875,
+            "recall@10": 0.5,
+            "hit@10": 0.875,
+            "recall@20": 0.5,
+            "hit@20": 0.875,
+            "recall@30": 0.5,
+            "hit@30": 0.875
+          },
+          "multi_hop": {
+            "n": 19,
+            "mrr": 0.6336257309941521,
+            "recall@1": 0.23684210526315788,
+            "hit@1": 0.47368421052631576,
+            "recall@5": 0.5263157894736842,
+            "hit@5": 0.8421052631578947,
+            "recall@10": 0.6578947368421053,
+            "hit@10": 0.8421052631578947,
+            "recall@20": 0.8157894736842105,
+            "hit@20": 0.9473684210526315,
+            "recall@30": 0.8157894736842105,
+            "hit@30": 0.9473684210526315
+          },
+          "premissa_falsa": {
+            "n": 4,
+            "mrr": 0.26666666666666666,
+            "recall@1": 0.0,
+            "hit@1": 0.0,
+            "recall@5": 0.5,
+            "hit@5": 0.5,
+            "recall@10": 0.75,
+            "hit@10": 0.75,
+            "recall@20": 1.0,
+            "hit@20": 1.0,
+            "recall@30": 1.0,
+            "hit@30": 1.0
+          }
+        },
+        "fora_dos_30": 16,
+        "evolucao_n": 8,
+        "evolucao_incompletos": 7
+      },
+      "prata": {
+        "data": "2026-12-20",
+        "pares": 75,
+        "n": 64,
+        "sem_gabarito": 11,
+        "k_chunks": 30,
+        "metricas": {
+          "producao": {
+            "mrr": 0.6117012761544012,
+            "recall@1": 0.4453125,
+            "hit@1": 0.484375,
+            "recall@5": 0.7265625,
+            "hit@5": 0.796875,
+            "recall@10": 0.8125,
+            "hit@10": 0.875,
+            "recall@20": 0.8828125,
+            "hit@20": 0.9375,
+            "recall@30": 0.8828125,
+            "hit@30": 0.9375
+          },
+          "sem_rerank": {
+            "mrr": 0.4446739695659732,
+            "recall@1": 0.2734375,
+            "hit@1": 0.3125,
+            "recall@5": 0.53125,
+            "hit@5": 0.578125,
+            "recall@10": 0.703125,
+            "hit@10": 0.765625,
+            "recall@20": 0.8125,
+            "hit@20": 0.859375,
+            "recall@30": 0.859375,
+            "hit@30": 0.90625
+          },
+          "rerank_50": {
+            "mrr": 0.6123022376928627,
+            "recall@1": 0.4453125,
+            "hit@1": 0.484375,
+            "recall@5": 0.7265625,
+            "hit@5": 0.796875,
+            "recall@10": 0.8125,
+            "hit@10": 0.875,
+            "recall@20": 0.8828125,
+            "hit@20": 0.9375,
+            "recall@30": 0.8984375,
+            "hit@30": 0.953125
+          }
+        },
+        "por_tipo": {
+          "busca_direta": {
+            "n": 39,
+            "mrr": 0.686965811965812,
+            "recall@1": 0.5641025641025641,
+            "hit@1": 0.5641025641025641,
+            "recall@5": 0.8205128205128205,
+            "hit@5": 0.8205128205128205,
+            "recall@10": 0.8974358974358975,
+            "hit@10": 0.8974358974358975,
+            "recall@20": 0.9230769230769231,
+            "hit@20": 0.9230769230769231,
+            "recall@30": 0.9230769230769231,
+            "hit@30": 0.9230769230769231
+          },
+          "multi_hop": {
+            "n": 14,
+            "mrr": 0.503061224489796,
+            "recall@1": 0.17857142857142858,
+            "hit@1": 0.35714285714285715,
+            "recall@5": 0.5357142857142857,
+            "hit@5": 0.8571428571428571,
+            "recall@10": 0.6428571428571429,
+            "hit@10": 0.9285714285714286,
+            "recall@20": 0.6785714285714286,
+            "hit@20": 0.9285714285714286,
+            "recall@30": 0.6785714285714286,
+            "hit@30": 0.9285714285714286
+          },
+          "premissa_falsa": {
+            "n": 11,
+            "mrr": 0.48312344221435133,
+            "recall@1": 0.36363636363636365,
+            "hit@1": 0.36363636363636365,
+            "recall@5": 0.6363636363636364,
+            "hit@5": 0.6363636363636364,
+            "recall@10": 0.7272727272727273,
+            "hit@10": 0.7272727272727273,
+            "recall@20": 1.0,
+            "hit@20": 1.0,
+            "recall@30": 1.0,
+            "hit@30": 1.0
+          }
+        },
+        "fora_dos_30": 12,
+        "evolucao_n": 0,
+        "evolucao_incompletos": 0
       }
     },
     "revalidacao_juiz": {

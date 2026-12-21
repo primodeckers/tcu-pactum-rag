@@ -112,6 +112,17 @@ export interface Metricas {
     decisoes_revisao: Record<string, number>
     revisor: string
     funil: { etapa: string; n: number }[]
+    v0?: {
+      total: number
+      ouro: number
+      prata: number
+      por_nivel_tipo: Record<string, Record<string, number>>
+      revisados_humano: number
+      rejeitados: number
+      decisoes: Record<string, number>
+      amostra_prata: { n: number; manter: number; editar: number; rejeitar: number }
+      revisores: string
+    } | null
   }
   juiz_opus: {
     modelo: string
@@ -224,5 +235,19 @@ export interface Metricas {
         gabarito: { chave: string; base: string; exp: string; rerank?: string }[]
       }[]
     } | null
+    recuperacao_golden?: Partial<Record<'ouro' | 'prata', RecallGolden>> | null
   }
+}
+
+export type RecallGolden = {
+  data: string
+  pares: number
+  n: number
+  sem_gabarito: number
+  k_chunks: number
+  metricas: Record<'producao' | 'sem_rerank' | 'rerank_50', Record<string, number>>
+  por_tipo: Record<string, Record<string, number>>
+  fora_dos_30: number
+  evolucao_n: number
+  evolucao_incompletos: number
 }

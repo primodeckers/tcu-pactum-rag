@@ -19,6 +19,10 @@ from tcu_pactum.schema import TipoPergunta
 RAIZ = Path(__file__).resolve().parents[1]
 GOLDEN = RAIZ / "data" / "golden"
 RECALL = RAIZ / "data" / "avaliacao" / "recall_piloto_v0.json"
+RECALL_GOLDEN = {
+    nivel: RAIZ / "data" / "avaliacao" / f"recall_golden_v0_{nivel}.json"
+    for nivel in ("ouro", "prata")
+}
 REVALIDACAO = RAIZ / "data" / "golden" / "piloto_juiz_revalidacao_k30.jsonl"
 RAGAS = RAIZ / "data" / "avaliacao" / "ragas_candidatos_v0.jsonl"
 RAGAS_GERADORES = RAIZ / "data" / "avaliacao" / "ragas_geradores_piloto_k30.jsonl"
@@ -282,6 +286,90 @@ def _texto_estagio1(recall: dict | None) -> str:
     )
 
 
+def _familia(item_id: str, tipo: str) -> str:
+    for prefixo in ("premissa_falsa", "sem_respaldo"):
+        if item_id.startswith(prefixo):
+            return prefixo
+    return tipo
+
+
+def _golden_v0() -> dict | None:
+    """Golden em dois níveis: ouro com revisão humana, prata só com o juiz Opus."""
+    caminho = GOLDEN / "golden_v0.jsonl"
+    if not caminho.exists():
+        return None
+    itens = carregar_jsonl(caminho)
+    piloto = carregar_jsonl(GOLDEN / "piloto_revisao_humana.jsonl")
+    prata_rev = carregar_jsonl(GOLDEN / "prata_revisao_humana.jsonl")
+    amostra_ids = {i["id"] for i in carregar_jsonl(GOLDEN / "prata_amostra_revisao.jsonl")}
+    decisoes = Counter(r["decisao"] for r in piloto + prata_rev)
+    amostra = Counter(r["decisao"] for r in prata_rev if r["id"] in amostra_ids)
+    por_nivel: dict[str, dict[str, int]] = {}
+    for i in itens:
+        tipos = por_nivel.setdefault(str(i.get("nivel")), {})
+        familia = _familia(i["id"], i["tipo"])
+        tipos[familia] = tipos.get(familia, 0) + 1
+    niveis = Counter(str(i.get("nivel")) for i in itens)
+    return {
+        "total": len(itens),
+        "ouro": niveis.get("ouro", 0),
+        "prata": niveis.get("prata", 0),
+        "por_nivel_tipo": por_nivel,
+        "revisados_humano": len(piloto) + len(prata_rev),
+        "rejeitados": decisoes.get("rejeitar", 0),
+        "decisoes": dict(decisoes),
+        "amostra_prata": {
+            "n": len(amostra_ids),
+            "manter": amostra.get("manter", 0),
+            "editar": amostra.get("editar", 0),
+            "rejeitar": amostra.get("rejeitar", 0),
+        },
+        "revisores": "Alexandre Ferreira Ponte (piloto) e Renê Estevam Deckers (fila e amostra)",
+    }
+
+
+def _recall_golden() -> dict | None:
+    saida = {}
+    for nivel, caminho in RECALL_GOLDEN.items():
+        if not caminho.exists():
+            continue
+        d = json.loads(caminho.read_text(encoding="utf-8"))
+        evolucao = [i for i in d["itens"] if i["tipo"] == "evolucao"]
+        saida[nivel] = {
+            "data": d["data"],
+            "pares": d["pares"],
+            "n": d["n"],
+            "sem_gabarito": len(d["sem_gabarito"]),
+            "k_chunks": d["producao"]["k_chunks"],
+            "metricas": d["metricas"],
+            "por_tipo": d["por_tipo_producao"],
+            "fora_dos_30": len(d["fora_dos_30"]),
+            "evolucao_n": len(evolucao),
+            "evolucao_incompletos": sum(
+                any(g["producao"] is None for g in i["gabarito"]) for i in evolucao
+            ),
+        }
+    return saida or None
+
+
+def _texto_golden(rg: dict | None) -> str | None:
+    if not rg or "ouro" not in rg:
+        return None
+    o = rg["ouro"]["metricas"]["producao"]
+    texto = (
+        f"Golden v0, {rg['ouro']['n']} pares ouro com gabarito, produção k=30: "
+        f"Recall@10={_pt(o['recall@10'])} Recall@30={_pt(o['recall@30'])} "
+        f"Hit@30={_pt(o['hit@30'])} MRR={_pt(o['mrr'])}."
+    )
+    if "prata" in rg:
+        p = rg["prata"]["metricas"]["producao"]
+        texto += (
+            f" Prata ({rg['prata']['n']}): Recall@10={_pt(p['recall@10'])} "
+            f"Recall@30={_pt(p['recall@30'])} Hit@30={_pt(p['hit@30'])}."
+        )
+    return texto
+
+
 def _revalidacao_juiz() -> dict | None:
     if not REVALIDACAO.exists():
         return None
@@ -319,6 +407,24 @@ def main() -> None:
     decisoes = contagem(revisao, "decisao")
     recall = json.loads(RECALL.read_text(encoding="utf-8")) if RECALL.exists() else None
     geradores = _geradores()
+    golden_v0 = _golden_v0()
+    recall_golden = _recall_golden()
+    if golden_v0:
+        funil = [
+            {"etapa": "candidatos_v0", "n": len(candidatos)},
+            {"etapa": "juiz_opus", "n": len(candidatos)},
+            {"etapa": "revisao_humana", "n": golden_v0["revisados_humano"]},
+            {"etapa": "ouro", "n": golden_v0["ouro"]},
+            {"etapa": "prata", "n": golden_v0["prata"]},
+        ]
+    else:
+        funil = [
+            {"etapa": "candidatos_v0", "n": len(candidatos)},
+            {"etapa": "piloto_juiz_opus", "n": len(juiz)},
+            {"etapa": "revisao_humana", "n": len(revisao)},
+            {"etapa": "golden_piloto_v0", "n": len(golden)},
+            {"etapa": "rejeitados", "n": len(rejeitados)},
+        ]
 
     payload = {
         "gerado_em": date.today().isoformat(),
@@ -356,18 +462,17 @@ def main() -> None:
             "candidatos_por_tipo": contagem(candidatos, "tipo"),
             "piloto_juiz": len(juiz),
             "revisao_humana": len(revisao),
-            "publicados": len(golden),
-            "rejeitados": len(rejeitados),
-            "publicados_por_tipo": contagem(golden, "tipo"),
-            "decisoes_revisao": decisoes,
-            "revisor": "Alexandre Ferreira Ponte",
-            "funil": [
-                {"etapa": "candidatos_v0", "n": len(candidatos)},
-                {"etapa": "piloto_juiz_opus", "n": len(juiz)},
-                {"etapa": "revisao_humana", "n": len(revisao)},
-                {"etapa": "golden_piloto_v0", "n": len(golden)},
-                {"etapa": "rejeitados", "n": len(rejeitados)},
-            ],
+            "publicados": golden_v0["total"] if golden_v0 else len(golden),
+            "rejeitados": golden_v0["rejeitados"] if golden_v0 else len(rejeitados),
+            "publicados_por_tipo": (
+                contagem(carregar_jsonl(GOLDEN / "golden_v0.jsonl"), "tipo")
+                if golden_v0
+                else contagem(golden, "tipo")
+            ),
+            "decisoes_revisao": golden_v0["decisoes"] if golden_v0 else decisoes,
+            "revisor": golden_v0["revisores"] if golden_v0 else "Alexandre Ferreira Ponte",
+            "funil": funil,
+            "v0": golden_v0,
         },
         "juiz_opus": {
             "modelo": "claude-opus-4-5",
@@ -398,8 +503,14 @@ def main() -> None:
         },
         "smokes": _smokes(geradores),
         "experimentos": {
-            "status": "piloto de recuperação medido" if recall else "pendente",
-            "estagio1": _texto_estagio1(recall),
+            "status": (
+                "recuperação medida no Golden v0"
+                if recall_golden
+                else "piloto de recuperação medido"
+                if recall
+                else "pendente"
+            ),
+            "estagio1": _texto_golden(recall_golden) or _texto_estagio1(recall),
             "estagio2": (
                 "Qwen, Sabiá e GPT nos 10 pares, busca de produção k=30, com nota do Opus"
                 if geradores
@@ -409,6 +520,7 @@ def main() -> None:
             "ragas_geradores": _ragas_geradores(),
             "meta_golden": "~100 pares revisados até 08/01/2027",
             "recuperacao": recall,
+            "recuperacao_golden": recall_golden,
             "revalidacao_juiz": _revalidacao_juiz(),
             "ragas": _ragas(),
         },

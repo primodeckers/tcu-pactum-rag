@@ -1,0 +1,1112 @@
+{
+  "data": "2026-12-20",
+  "golden": "data/golden/golden_v0.jsonl",
+  "nivel": "prata",
+  "pares": 75,
+  "n": 64,
+  "sem_gabarito": [
+    "sem_respaldo-001",
+    "sem_respaldo-002",
+    "sem_respaldo-003",
+    "sem_respaldo-004",
+    "sem_respaldo-006",
+    "sem_respaldo-008",
+    "sem_respaldo-009",
+    "sem_respaldo-010",
+    "sem_respaldo-011",
+    "sem_respaldo-012",
+    "sem_respaldo-013"
+  ],
+  "indice": "estagio1-estrutural-hibrida-rerank",
+  "ks": [
+    1,
+    5,
+    10,
+    20,
+    30
+  ],
+  "producao": {
+    "variante": "hibrida_rerank",
+    "k_chunks": 30,
+    "k_candidatos": 50,
+    "reranker": "BAAI/bge-reranker-v2-m3"
+  },
+  "metricas": {
+    "producao": {
+      "mrr": 0.6117012761544012,
+      "recall@1": 0.4453125,
+      "hit@1": 0.484375,
+      "recall@5": 0.7265625,
+      "hit@5": 0.796875,
+      "recall@10": 0.8125,
+      "hit@10": 0.875,
+      "recall@20": 0.8828125,
+      "hit@20": 0.9375,
+      "recall@30": 0.8828125,
+      "hit@30": 0.9375
+    },
+    "sem_rerank": {
+      "mrr": 0.4446739695659732,
+      "recall@1": 0.2734375,
+      "hit@1": 0.3125,
+      "recall@5": 0.53125,
+      "hit@5": 0.578125,
+      "recall@10": 0.703125,
+      "hit@10": 0.765625,
+      "recall@20": 0.8125,
+      "hit@20": 0.859375,
+      "recall@30": 0.859375,
+      "hit@30": 0.90625
+    },
+    "rerank_50": {
+      "mrr": 0.6123022376928627,
+      "recall@1": 0.4453125,
+      "hit@1": 0.484375,
+      "recall@5": 0.7265625,
+      "hit@5": 0.796875,
+      "recall@10": 0.8125,
+      "hit@10": 0.875,
+      "recall@20": 0.8828125,
+      "hit@20": 0.9375,
+      "recall@30": 0.8984375,
+      "hit@30": 0.953125
+    }
+  },
+  "por_tipo_producao": {
+    "busca_direta": {
+      "n": 39,
+      "mrr": 0.686965811965812,
+      "recall@1": 0.5641025641025641,
+      "hit@1": 0.5641025641025641,
+      "recall@5": 0.8205128205128205,
+      "hit@5": 0.8205128205128205,
+      "recall@10": 0.8974358974358975,
+      "hit@10": 0.8974358974358975,
+      "recall@20": 0.9230769230769231,
+      "hit@20": 0.9230769230769231,
+      "recall@30": 0.9230769230769231,
+      "hit@30": 0.9230769230769231
+    },
+    "multi_hop": {
+      "n": 14,
+      "mrr": 0.503061224489796,
+      "recall@1": 0.17857142857142858,
+      "hit@1": 0.35714285714285715,
+      "recall@5": 0.5357142857142857,
+      "hit@5": 0.8571428571428571,
+      "recall@10": 0.6428571428571429,
+      "hit@10": 0.9285714285714286,
+      "recall@20": 0.6785714285714286,
+      "hit@20": 0.9285714285714286,
+      "recall@30": 0.6785714285714286,
+      "hit@30": 0.9285714285714286
+    },
+    "premissa_falsa": {
+      "n": 11,
+      "mrr": 0.48312344221435133,
+      "recall@1": 0.36363636363636365,
+      "hit@1": 0.36363636363636365,
+      "recall@5": 0.6363636363636364,
+      "hit@5": 0.6363636363636364,
+      "recall@10": 0.7272727272727273,
+      "hit@10": 0.7272727272727273,
+      "recall@20": 1.0,
+      "hit@20": 1.0,
+      "recall@30": 1.0,
+      "hit@30": 1.0
+    }
+  },
+  "fora_dos_30": [
+    {
+      "id": "busca_direta-002",
+      "tipo": "busca_direta",
+      "chave": "179/2021-Plenário",
+      "rerank_50": null
+    },
+    {
+      "id": "busca_direta-012",
+      "tipo": "busca_direta",
+      "chave": "1795/2024-Plenário",
+      "rerank_50": 26
+    },
+    {
+      "id": "busca_direta-048",
+      "tipo": "busca_direta",
+      "chave": "6389/2025-Segunda Câmara",
+      "rerank_50": null
+    },
+    {
+      "id": "multi_hop-006",
+      "tipo": "multi_hop",
+      "chave": "1760/2021-Plenário",
+      "rerank_50": null
+    },
+    {
+      "id": "multi_hop-010",
+      "tipo": "multi_hop",
+      "chave": "2666/2025-Plenário",
+      "rerank_50": null
+    },
+    {
+      "id": "multi_hop-011",
+      "tipo": "multi_hop",
+      "chave": "378/2023-Plenário",
+      "rerank_50": null
+    },
+    {
+      "id": "multi_hop-015",
+      "tipo": "multi_hop",
+      "chave": "2518/2022-Plenário",
+      "rerank_50": null
+    },
+    {
+      "id": "multi_hop-018",
+      "tipo": "multi_hop",
+      "chave": "610/2025-Plenário",
+      "rerank_50": null
+    },
+    {
+      "id": "multi_hop-022",
+      "tipo": "multi_hop",
+      "chave": "619/2024-Plenário",
+      "rerank_50": null
+    },
+    {
+      "id": "multi_hop-022",
+      "tipo": "multi_hop",
+      "chave": "1735/2026-Plenário",
+      "rerank_50": null
+    },
+    {
+      "id": "multi_hop-027",
+      "tipo": "multi_hop",
+      "chave": "721/2023-Primeira Câmara",
+      "rerank_50": null
+    },
+    {
+      "id": "multi_hop-036",
+      "tipo": "multi_hop",
+      "chave": "4523/2026-Primeira Câmara",
+      "rerank_50": null
+    }
+  ],
+  "itens": [
+    {
+      "id": "busca_direta-001",
+      "tipo": "busca_direta",
+      "acordaos_unicos_producao": 19,
+      "gabarito": [
+        {
+          "chave": "1207/2023-Plenário",
+          "producao": 1,
+          "sem_rerank": 1,
+          "rerank_50": 1
+        }
+      ]
+    },
+    {
+      "id": "busca_direta-002",
+      "tipo": "busca_direta",
+      "acordaos_unicos_producao": 29,
+      "gabarito": [
+        {
+          "chave": "179/2021-Plenário",
+          "producao": null,
+          "sem_rerank": null,
+          "rerank_50": null
+        }
+      ]
+    },
+    {
+      "id": "busca_direta-004",
+      "tipo": "busca_direta",
+      "acordaos_unicos_producao": 19,
+      "gabarito": [
+        {
+          "chave": "533/2022-Plenário",
+          "producao": 3,
+          "sem_rerank": 2,
+          "rerank_50": 3
+        }
+      ]
+    },
+    {
+      "id": "busca_direta-006",
+      "tipo": "busca_direta",
+      "acordaos_unicos_producao": 15,
+      "gabarito": [
+        {
+          "chave": "459/2023-Plenário",
+          "producao": 1,
+          "sem_rerank": 2,
+          "rerank_50": 1
+        }
+      ]
+    },
+    {
+      "id": "busca_direta-008",
+      "tipo": "busca_direta",
+      "acordaos_unicos_producao": 21,
+      "gabarito": [
+        {
+          "chave": "1182/2025-Plenário",
+          "producao": 1,
+          "sem_rerank": 1,
+          "rerank_50": 1
+        }
+      ]
+    },
+    {
+      "id": "busca_direta-011",
+      "tipo": "busca_direta",
+      "acordaos_unicos_producao": 23,
+      "gabarito": [
+        {
+          "chave": "1466/2025-Plenário",
+          "producao": 6,
+          "sem_rerank": 3,
+          "rerank_50": 6
+        }
+      ]
+    },
+    {
+      "id": "busca_direta-012",
+      "tipo": "busca_direta",
+      "acordaos_unicos_producao": 25,
+      "gabarito": [
+        {
+          "chave": "1795/2024-Plenário",
+          "producao": null,
+          "sem_rerank": 18,
+          "rerank_50": 26
+        }
+      ]
+    },
+    {
+      "id": "busca_direta-013",
+      "tipo": "busca_direta",
+      "acordaos_unicos_producao": 16,
+      "gabarito": [
+        {
+          "chave": "1513/2026-Plenário",
+          "producao": 1,
+          "sem_rerank": 11,
+          "rerank_50": 1
+        }
+      ]
+    },
+    {
+      "id": "busca_direta-014",
+      "tipo": "busca_direta",
+      "acordaos_unicos_producao": 23,
+      "gabarito": [
+        {
+          "chave": "2032/2021-Plenário",
+          "producao": 1,
+          "sem_rerank": 2,
+          "rerank_50": 1
+        }
+      ]
+    },
+    {
+      "id": "busca_direta-015",
+      "tipo": "busca_direta",
+      "acordaos_unicos_producao": 25,
+      "gabarito": [
+        {
+          "chave": "924/2022-Plenário",
+          "producao": 18,
+          "sem_rerank": 6,
+          "rerank_50": 18
+        }
+      ]
+    },
+    {
+      "id": "busca_direta-016",
+      "tipo": "busca_direta",
+      "acordaos_unicos_producao": 24,
+      "gabarito": [
+        {
+          "chave": "648/2025-Plenário",
+          "producao": 2,
+          "sem_rerank": 1,
+          "rerank_50": 2
+        }
+      ]
+    },
+    {
+      "id": "busca_direta-017",
+      "tipo": "busca_direta",
+      "acordaos_unicos_producao": 27,
+      "gabarito": [
+        {
+          "chave": "2189/2022-Plenário",
+          "producao": 3,
+          "sem_rerank": 8,
+          "rerank_50": 3
+        }
+      ]
+    },
+    {
+      "id": "busca_direta-019",
+      "tipo": "busca_direta",
+      "acordaos_unicos_producao": 23,
+      "gabarito": [
+        {
+          "chave": "2180/2023-Plenário",
+          "producao": 1,
+          "sem_rerank": 24,
+          "rerank_50": 1
+        }
+      ]
+    },
+    {
+      "id": "busca_direta-020",
+      "tipo": "busca_direta",
+      "acordaos_unicos_producao": 11,
+      "gabarito": [
+        {
+          "chave": "1410/2026-Segunda Câmara",
+          "producao": 1,
+          "sem_rerank": 2,
+          "rerank_50": 1
+        }
+      ]
+    },
+    {
+      "id": "busca_direta-021",
+      "tipo": "busca_direta",
+      "acordaos_unicos_producao": 24,
+      "gabarito": [
+        {
+          "chave": "1370/2024-Plenário",
+          "producao": 1,
+          "sem_rerank": 10,
+          "rerank_50": 1
+        }
+      ]
+    },
+    {
+      "id": "busca_direta-023",
+      "tipo": "busca_direta",
+      "acordaos_unicos_producao": 27,
+      "gabarito": [
+        {
+          "chave": "1564/2025-Plenário",
+          "producao": 1,
+          "sem_rerank": 4,
+          "rerank_50": 1
+        }
+      ]
+    },
+    {
+      "id": "busca_direta-025",
+      "tipo": "busca_direta",
+      "acordaos_unicos_producao": 19,
+      "gabarito": [
+        {
+          "chave": "2158/2021-Plenário",
+          "producao": 1,
+          "sem_rerank": 1,
+          "rerank_50": 1
+        }
+      ]
+    },
+    {
+      "id": "busca_direta-026",
+      "tipo": "busca_direta",
+      "acordaos_unicos_producao": 28,
+      "gabarito": [
+        {
+          "chave": "1359/2024-Plenário",
+          "producao": 1,
+          "sem_rerank": 1,
+          "rerank_50": 1
+        }
+      ]
+    },
+    {
+      "id": "busca_direta-027",
+      "tipo": "busca_direta",
+      "acordaos_unicos_producao": 26,
+      "gabarito": [
+        {
+          "chave": "963/2024-Plenário",
+          "producao": 1,
+          "sem_rerank": 1,
+          "rerank_50": 1
+        }
+      ]
+    },
+    {
+      "id": "busca_direta-029",
+      "tipo": "busca_direta",
+      "acordaos_unicos_producao": 23,
+      "gabarito": [
+        {
+          "chave": "2049/2023-Plenário",
+          "producao": 8,
+          "sem_rerank": null,
+          "rerank_50": 8
+        }
+      ]
+    },
+    {
+      "id": "busca_direta-032",
+      "tipo": "busca_direta",
+      "acordaos_unicos_producao": 26,
+      "gabarito": [
+        {
+          "chave": "6875/2021-Segunda Câmara",
+          "producao": 1,
+          "sem_rerank": 1,
+          "rerank_50": 1
+        }
+      ]
+    },
+    {
+      "id": "busca_direta-033",
+      "tipo": "busca_direta",
+      "acordaos_unicos_producao": 24,
+      "gabarito": [
+        {
+          "chave": "1571/2025-Plenário",
+          "producao": 1,
+          "sem_rerank": 1,
+          "rerank_50": 1
+        }
+      ]
+    },
+    {
+      "id": "busca_direta-034",
+      "tipo": "busca_direta",
+      "acordaos_unicos_producao": 26,
+      "gabarito": [
+        {
+          "chave": "2481/2024-Plenário",
+          "producao": 2,
+          "sem_rerank": 2,
+          "rerank_50": 2
+        }
+      ]
+    },
+    {
+      "id": "busca_direta-035",
+      "tipo": "busca_direta",
+      "acordaos_unicos_producao": 10,
+      "gabarito": [
+        {
+          "chave": "666/2024-Plenário",
+          "producao": 3,
+          "sem_rerank": 4,
+          "rerank_50": 3
+        }
+      ]
+    },
+    {
+      "id": "busca_direta-036",
+      "tipo": "busca_direta",
+      "acordaos_unicos_producao": 25,
+      "gabarito": [
+        {
+          "chave": "2450/2025-Plenário",
+          "producao": 2,
+          "sem_rerank": 6,
+          "rerank_50": 2
+        }
+      ]
+    },
+    {
+      "id": "busca_direta-037",
+      "tipo": "busca_direta",
+      "acordaos_unicos_producao": 16,
+      "gabarito": [
+        {
+          "chave": "831/2023-Plenário",
+          "producao": 9,
+          "sem_rerank": 10,
+          "rerank_50": 9
+        }
+      ]
+    },
+    {
+      "id": "busca_direta-038",
+      "tipo": "busca_direta",
+      "acordaos_unicos_producao": 20,
+      "gabarito": [
+        {
+          "chave": "2146/2022-Plenário",
+          "producao": 1,
+          "sem_rerank": null,
+          "rerank_50": 1
+        }
+      ]
+    },
+    {
+      "id": "busca_direta-039",
+      "tipo": "busca_direta",
+      "acordaos_unicos_producao": 19,
+      "gabarito": [
+        {
+          "chave": "2853/2025-Plenário",
+          "producao": 2,
+          "sem_rerank": 4,
+          "rerank_50": 2
+        }
+      ]
+    },
+    {
+      "id": "busca_direta-040",
+      "tipo": "busca_direta",
+      "acordaos_unicos_producao": 25,
+      "gabarito": [
+        {
+          "chave": "949/2025-Plenário",
+          "producao": 1,
+          "sem_rerank": 3,
+          "rerank_50": 1
+        }
+      ]
+    },
+    {
+      "id": "busca_direta-044",
+      "tipo": "busca_direta",
+      "acordaos_unicos_producao": 22,
+      "gabarito": [
+        {
+          "chave": "2418/2026-Plenário",
+          "producao": 1,
+          "sem_rerank": 3,
+          "rerank_50": 1
+        }
+      ]
+    },
+    {
+      "id": "busca_direta-046",
+      "tipo": "busca_direta",
+      "acordaos_unicos_producao": 24,
+      "gabarito": [
+        {
+          "chave": "764/2025-Plenário",
+          "producao": 3,
+          "sem_rerank": 2,
+          "rerank_50": 3
+        }
+      ]
+    },
+    {
+      "id": "busca_direta-047",
+      "tipo": "busca_direta",
+      "acordaos_unicos_producao": 24,
+      "gabarito": [
+        {
+          "chave": "2099/2022-Plenário",
+          "producao": 1,
+          "sem_rerank": 1,
+          "rerank_50": 1
+        }
+      ]
+    },
+    {
+      "id": "busca_direta-048",
+      "tipo": "busca_direta",
+      "acordaos_unicos_producao": 25,
+      "gabarito": [
+        {
+          "chave": "6389/2025-Segunda Câmara",
+          "producao": null,
+          "sem_rerank": null,
+          "rerank_50": null
+        }
+      ]
+    },
+    {
+      "id": "busca_direta-049",
+      "tipo": "busca_direta",
+      "acordaos_unicos_producao": 17,
+      "gabarito": [
+        {
+          "chave": "1992/2025-Plenário",
+          "producao": 1,
+          "sem_rerank": 3,
+          "rerank_50": 1
+        }
+      ]
+    },
+    {
+      "id": "busca_direta-050",
+      "tipo": "busca_direta",
+      "acordaos_unicos_producao": 25,
+      "gabarito": [
+        {
+          "chave": "2104/2024-Plenário",
+          "producao": 1,
+          "sem_rerank": 6,
+          "rerank_50": 1
+        }
+      ]
+    },
+    {
+      "id": "busca_direta-052",
+      "tipo": "busca_direta",
+      "acordaos_unicos_producao": 23,
+      "gabarito": [
+        {
+          "chave": "1272/2026-Plenário",
+          "producao": 1,
+          "sem_rerank": 1,
+          "rerank_50": 1
+        }
+      ]
+    },
+    {
+      "id": "busca_direta-053",
+      "tipo": "busca_direta",
+      "acordaos_unicos_producao": 23,
+      "gabarito": [
+        {
+          "chave": "4370/2023-Primeira Câmara",
+          "producao": 2,
+          "sem_rerank": 4,
+          "rerank_50": 2
+        }
+      ]
+    },
+    {
+      "id": "busca_direta-054",
+      "tipo": "busca_direta",
+      "acordaos_unicos_producao": 25,
+      "gabarito": [
+        {
+          "chave": "469/2026-Plenário",
+          "producao": 1,
+          "sem_rerank": 1,
+          "rerank_50": 1
+        }
+      ]
+    },
+    {
+      "id": "busca_direta-055",
+      "tipo": "busca_direta",
+      "acordaos_unicos_producao": 22,
+      "gabarito": [
+        {
+          "chave": "284/2025-Plenário",
+          "producao": 2,
+          "sem_rerank": 12,
+          "rerank_50": 2
+        }
+      ]
+    },
+    {
+      "id": "multi_hop-006",
+      "tipo": "multi_hop",
+      "acordaos_unicos_producao": 27,
+      "gabarito": [
+        {
+          "chave": "1340/2024-Plenário",
+          "producao": 7,
+          "sem_rerank": null,
+          "rerank_50": 7
+        },
+        {
+          "chave": "1760/2021-Plenário",
+          "producao": null,
+          "sem_rerank": null,
+          "rerank_50": null
+        }
+      ]
+    },
+    {
+      "id": "multi_hop-007",
+      "tipo": "multi_hop",
+      "acordaos_unicos_producao": 18,
+      "gabarito": [
+        {
+          "chave": "533/2022-Plenário",
+          "producao": 1,
+          "sem_rerank": 1,
+          "rerank_50": 1
+        },
+        {
+          "chave": "2192/2025-Plenário",
+          "producao": 2,
+          "sem_rerank": 2,
+          "rerank_50": 2
+        }
+      ]
+    },
+    {
+      "id": "multi_hop-010",
+      "tipo": "multi_hop",
+      "acordaos_unicos_producao": 17,
+      "gabarito": [
+        {
+          "chave": "1532/2026-Plenário",
+          "producao": 1,
+          "sem_rerank": 1,
+          "rerank_50": 1
+        },
+        {
+          "chave": "2666/2025-Plenário",
+          "producao": null,
+          "sem_rerank": null,
+          "rerank_50": null
+        }
+      ]
+    },
+    {
+      "id": "multi_hop-011",
+      "tipo": "multi_hop",
+      "acordaos_unicos_producao": 23,
+      "gabarito": [
+        {
+          "chave": "378/2023-Plenário",
+          "producao": null,
+          "sem_rerank": null,
+          "rerank_50": null
+        },
+        {
+          "chave": "1866/2024-Plenário",
+          "producao": 4,
+          "sem_rerank": 5,
+          "rerank_50": 4
+        }
+      ]
+    },
+    {
+      "id": "multi_hop-012",
+      "tipo": "multi_hop",
+      "acordaos_unicos_producao": 20,
+      "gabarito": [
+        {
+          "chave": "2190/2024-Plenário",
+          "producao": 8,
+          "sem_rerank": 2,
+          "rerank_50": 8
+        },
+        {
+          "chave": "1635/2026-Plenário",
+          "producao": 3,
+          "sem_rerank": 12,
+          "rerank_50": 3
+        }
+      ]
+    },
+    {
+      "id": "multi_hop-015",
+      "tipo": "multi_hop",
+      "acordaos_unicos_producao": 26,
+      "gabarito": [
+        {
+          "chave": "2518/2022-Plenário",
+          "producao": null,
+          "sem_rerank": null,
+          "rerank_50": null
+        },
+        {
+          "chave": "1302/2023-Plenário",
+          "producao": 5,
+          "sem_rerank": 9,
+          "rerank_50": 5
+        }
+      ]
+    },
+    {
+      "id": "multi_hop-018",
+      "tipo": "multi_hop",
+      "acordaos_unicos_producao": 19,
+      "gabarito": [
+        {
+          "chave": "1697/2023-Plenário",
+          "producao": 4,
+          "sem_rerank": 8,
+          "rerank_50": 4
+        },
+        {
+          "chave": "610/2025-Plenário",
+          "producao": null,
+          "sem_rerank": null,
+          "rerank_50": null
+        }
+      ]
+    },
+    {
+      "id": "multi_hop-022",
+      "tipo": "multi_hop",
+      "acordaos_unicos_producao": 25,
+      "gabarito": [
+        {
+          "chave": "619/2024-Plenário",
+          "producao": null,
+          "sem_rerank": null,
+          "rerank_50": null
+        },
+        {
+          "chave": "1735/2026-Plenário",
+          "producao": null,
+          "sem_rerank": null,
+          "rerank_50": null
+        }
+      ]
+    },
+    {
+      "id": "multi_hop-024",
+      "tipo": "multi_hop",
+      "acordaos_unicos_producao": 15,
+      "gabarito": [
+        {
+          "chave": "1712/2025-Plenário",
+          "producao": 3,
+          "sem_rerank": 4,
+          "rerank_50": 3
+        },
+        {
+          "chave": "318/2026-Plenário",
+          "producao": 1,
+          "sem_rerank": 1,
+          "rerank_50": 1
+        }
+      ]
+    },
+    {
+      "id": "multi_hop-027",
+      "tipo": "multi_hop",
+      "acordaos_unicos_producao": 20,
+      "gabarito": [
+        {
+          "chave": "2435/2021-Plenário",
+          "producao": 3,
+          "sem_rerank": 6,
+          "rerank_50": 3
+        },
+        {
+          "chave": "721/2023-Primeira Câmara",
+          "producao": null,
+          "sem_rerank": null,
+          "rerank_50": null
+        }
+      ]
+    },
+    {
+      "id": "multi_hop-030",
+      "tipo": "multi_hop",
+      "acordaos_unicos_producao": 26,
+      "gabarito": [
+        {
+          "chave": "7514/2022-Primeira Câmara",
+          "producao": 3,
+          "sem_rerank": 12,
+          "rerank_50": 3
+        },
+        {
+          "chave": "1900/2023-Plenário",
+          "producao": 1,
+          "sem_rerank": 1,
+          "rerank_50": 1
+        }
+      ]
+    },
+    {
+      "id": "multi_hop-031",
+      "tipo": "multi_hop",
+      "acordaos_unicos_producao": 14,
+      "gabarito": [
+        {
+          "chave": "8032/2023-Primeira Câmara",
+          "producao": 5,
+          "sem_rerank": 4,
+          "rerank_50": 5
+        },
+        {
+          "chave": "1148/2022-Plenário",
+          "producao": 6,
+          "sem_rerank": 6,
+          "rerank_50": 6
+        }
+      ]
+    },
+    {
+      "id": "multi_hop-034",
+      "tipo": "multi_hop",
+      "acordaos_unicos_producao": 20,
+      "gabarito": [
+        {
+          "chave": "318/2026-Plenário",
+          "producao": 1,
+          "sem_rerank": 1,
+          "rerank_50": 1
+        },
+        {
+          "chave": "2717/2022-Plenário",
+          "producao": 12,
+          "sem_rerank": 20,
+          "rerank_50": 12
+        }
+      ]
+    },
+    {
+      "id": "multi_hop-036",
+      "tipo": "multi_hop",
+      "acordaos_unicos_producao": 24,
+      "gabarito": [
+        {
+          "chave": "602/2025-Plenário",
+          "producao": 3,
+          "sem_rerank": 16,
+          "rerank_50": 3
+        },
+        {
+          "chave": "4523/2026-Primeira Câmara",
+          "producao": null,
+          "sem_rerank": null,
+          "rerank_50": null
+        }
+      ]
+    },
+    {
+      "id": "premissa_falsa-003",
+      "tipo": "premissa_falsa",
+      "acordaos_unicos_producao": 25,
+      "gabarito": [
+        {
+          "chave": "763/2025-Plenário",
+          "producao": 11,
+          "sem_rerank": 17,
+          "rerank_50": 11
+        }
+      ]
+    },
+    {
+      "id": "premissa_falsa-005",
+      "tipo": "premissa_falsa",
+      "acordaos_unicos_producao": 24,
+      "gabarito": [
+        {
+          "chave": "2215/2026-Plenário",
+          "producao": 11,
+          "sem_rerank": 25,
+          "rerank_50": 11
+        }
+      ]
+    },
+    {
+      "id": "premissa_falsa-006",
+      "tipo": "premissa_falsa",
+      "acordaos_unicos_producao": 24,
+      "gabarito": [
+        {
+          "chave": "2460/2022-Plenário",
+          "producao": 5,
+          "sem_rerank": 13,
+          "rerank_50": 5
+        }
+      ]
+    },
+    {
+      "id": "premissa_falsa-007",
+      "tipo": "premissa_falsa",
+      "acordaos_unicos_producao": 20,
+      "gabarito": [
+        {
+          "chave": "7695/2024-Segunda Câmara",
+          "producao": 4,
+          "sem_rerank": 8,
+          "rerank_50": 4
+        }
+      ]
+    },
+    {
+      "id": "premissa_falsa-009",
+      "tipo": "premissa_falsa",
+      "acordaos_unicos_producao": 25,
+      "gabarito": [
+        {
+          "chave": "884/2026-Plenário",
+          "producao": 2,
+          "sem_rerank": 1,
+          "rerank_50": 2
+        }
+      ]
+    },
+    {
+      "id": "premissa_falsa-010",
+      "tipo": "premissa_falsa",
+      "acordaos_unicos_producao": 22,
+      "gabarito": [
+        {
+          "chave": "3388/2026-Primeira Câmara",
+          "producao": 14,
+          "sem_rerank": 22,
+          "rerank_50": 14
+        }
+      ]
+    },
+    {
+      "id": "premissa_falsa-011",
+      "tipo": "premissa_falsa",
+      "acordaos_unicos_producao": 19,
+      "gabarito": [
+        {
+          "chave": "1542/2021-Plenário",
+          "producao": 9,
+          "sem_rerank": 8,
+          "rerank_50": 9
+        }
+      ]
+    },
+    {
+      "id": "premissa_falsa-012",
+      "tipo": "premissa_falsa",
+      "acordaos_unicos_producao": 20,
+      "gabarito": [
+        {
+          "chave": "138/2024-Plenário",
+          "producao": 1,
+          "sem_rerank": 1,
+          "rerank_50": 1
+        }
+      ]
+    },
+    {
+      "id": "premissa_falsa-013",
+      "tipo": "premissa_falsa",
+      "acordaos_unicos_producao": 25,
+      "gabarito": [
+        {
+          "chave": "1351/2025-Plenário",
+          "producao": 1,
+          "sem_rerank": 1,
+          "rerank_50": 1
+        }
+      ]
+    },
+    {
+      "id": "premissa_falsa-014",
+      "tipo": "premissa_falsa",
+      "acordaos_unicos_producao": 22,
+      "gabarito": [
+        {
+          "chave": "1201/2025-Segunda Câmara",
+          "producao": 1,
+          "sem_rerank": 1,
+          "rerank_50": 1
+        }
+      ]
+    },
+    {
+      "id": "premissa_falsa-015",
+      "tipo": "premissa_falsa",
+      "acordaos_unicos_producao": 25,
+      "gabarito": [
+        {
+          "chave": "1580/2022-Plenário",
+          "producao": 1,
+          "sem_rerank": 7,
+          "rerank_50": 1
+        }
+      ]
+    }
+  ],
+  "nota": "Métrica no acórdão: vários chunks do mesmo acórdão contam uma vez. producao = híbrida + reranker, 30 chunks (o que o gerador recebe). sem_rerank = mesma híbrida sem o reranker, 30 chunks. rerank_50 = híbrida + reranker, 50 chunks. K conta acórdãos distintos, então Recall@30 pode ficar abaixo do teto quando 30 chunks trazem menos de 30 acórdãos."
+}

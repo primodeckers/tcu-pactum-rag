@@ -53,16 +53,24 @@ const EXEMPLO_TIPO: Record<string, string> = {
 const ROTULO_FUNIL: Record<string, string> = {
   candidatos_v0: 'Candidatos',
   piloto_juiz_opus: 'Juiz Opus',
+  juiz_opus: 'Juiz Opus',
   revisao_humana: 'Revisão',
   golden_piloto_v0: 'Publicados',
+  ouro: 'Ouro',
+  prata: 'Prata',
 }
 
 const EXPLICA_FUNIL: Record<string, string> = {
   candidatos_v0: 'Perguntas criadas',
   piloto_juiz_opus: 'Avaliadas por uma IA',
-  revisao_humana: 'Passaram por revisão',
+  juiz_opus: 'Avaliadas por uma IA',
+  revisao_humana: 'Passaram por revisão humana',
   golden_piloto_v0: 'Aprovadas para o teste',
+  ouro: 'Revisadas por pessoa e aprovadas',
+  prata: 'Aprovadas só pela IA',
 }
+
+const PUBLICADO = new Set(['golden_piloto_v0', 'ouro', 'prata'])
 
 function Quadrante({ id, titulo, sub, children, nota }: {
   id: string
@@ -100,9 +108,14 @@ function Painel({ dados }: { dados: Metricas }) {
         Number(truncados.has(a.modelo)) - Number(truncados.has(b.modelo)) ||
         (b.nota_juiz ?? 0) - (a.nota_juiz ?? 0),
     )
-  const prod = e.recuperacao?.producao
+  const ouro = e.recuperacao_golden?.ouro
+  const prata = e.recuperacao_golden?.prata
+  const prod = ouro
+    ? { k: ouro.k_chunks, metricas: ouro.metricas.producao }
+    : e.recuperacao?.producao
   const pct = (chave: string) => Math.round((prod?.metricas[chave] ?? 0) * 100)
   const emDez = (chave: string) => Math.round((prod?.metricas[chave] ?? 0) * 10)
+  const v0 = g.v0
 
   return (
     <main className="cruz">
@@ -110,11 +123,15 @@ function Painel({ dados }: { dados: Metricas }) {
         id="funil"
         titulo="Golden"
         sub="Golden: as perguntas com gabarito, usadas na prova"
-        nota={`${fmt(g.rejeitados)} recusadas. Revisão: ${g.revisor}. Meta: cerca de 100 até 08/01/2027.`}
+        nota={
+          v0
+            ? `${fmt(v0.rejeitados)} recusadas na revisão. Na amostra de ${v0.amostra_prata.n} da prata: ${v0.amostra_prata.rejeitar} recusadas, ${v0.amostra_prata.editar} corrigidas. Revisão: ${g.revisor}.`
+            : `${fmt(g.rejeitados)} recusadas. Revisão: ${g.revisor}. Meta: cerca de 100 até 08/01/2027.`
+        }
       >
         <ol className="funil">
           {funil.map((p) => (
-            <li key={p.etapa} className={p.etapa === 'golden_piloto_v0' ? 'publicado' : undefined}>
+            <li key={p.etapa} className={PUBLICADO.has(p.etapa) ? 'publicado' : undefined}>
               <span className="rotulo">
                 {ROTULO_FUNIL[p.etapa]}
                 <small>{EXPLICA_FUNIL[p.etapa]}</small>
@@ -214,7 +231,20 @@ function Painel({ dados }: { dados: Metricas }) {
       <Quadrante
         id="busca"
         titulo="Busca"
-        sub={`Piloto de ${fmt(e.recuperacao?.n ?? 0)} pares, medido no acórdão. K = ${prod?.k ?? 30}`}
+        sub={
+          ouro
+            ? `${fmt(ouro.n)} pares ouro, medido no acórdão. ${prod?.k ?? 30} trechos`
+            : `Piloto de ${fmt(e.recuperacao?.n ?? 0)} pares, medido no acórdão. K = ${prod?.k ?? 30}`
+        }
+        nota={
+          ouro ? (
+            <>
+              {prata ? `Prata (${fmt(prata.n)} pares): Recall@30 ${fmt2(prata.metricas.producao['recall@30'])}. ` : null}
+              <b>Evolução:</b> o acórdão antigo ficou fora em {ouro.evolucao_incompletos} de{' '}
+              {ouro.evolucao_n} pares.
+            </>
+          ) : undefined
+        }
       >
         {prod ? (
           <div className="busca">
@@ -314,6 +344,16 @@ function Detalhes({ dados }: { dados: Metricas }) {
   const porTipo = [...(e.ragas?.[0]?.por_tipo ?? [])].sort(
     (x, y) => ORDEM_TIPO.indexOf(x.tipo) - ORDEM_TIPO.indexOf(y.tipo),
   )
+  const rg = e.recuperacao_golden
+  const ROTA: Record<string, string> = {
+    producao: 'produção, 30 trechos',
+    sem_rerank: 'sem reranker',
+    rerank_50: 'com 50 trechos',
+  }
+  const niveis = (['ouro', 'prata'] as const).flatMap((nivel) => {
+    const r = rg?.[nivel]
+    return r ? [[nivel, r] as const] : []
+  })
   const corridas = rec
     ? ([
         ['Baseline', rec.baseline],
@@ -349,8 +389,47 @@ function Detalhes({ dados }: { dados: Metricas }) {
             : '—',
         ])}
       />
+      {niveis.length ? (
+        <Tabela
+          titulo="Busca no Golden"
+          colunas={['Corrida', 'Pares', 'Recall@10', 'Hit@10', 'Recall@30', 'Hit@30', 'MRR']}
+          linhas={niveis.flatMap(([nivel, r]) =>
+            (['producao', 'sem_rerank', 'rerank_50'] as const).map((rota) => {
+              const m = r.metricas[rota]
+              return [
+                `${nivel === 'ouro' ? 'Ouro' : 'Prata'}, ${ROTA[rota]}`,
+                fmt(r.n),
+                fmt2(m['recall@10']),
+                fmt2(m['hit@10']),
+                fmt2(m['recall@30']),
+                fmt2(m['hit@30']),
+                fmt2(m.mrr),
+              ]
+            }),
+          )}
+        />
+      ) : null}
+      {niveis.length ? (
+        <Tabela
+          titulo="Busca por tipo"
+          colunas={['Nível', 'Tipo', 'Pares', 'Recall@10', 'Recall@30', 'Hit@30', 'MRR']}
+          linhas={niveis.flatMap(([nivel, r]) =>
+            Object.entries(r.por_tipo)
+              .sort(([a], [b]) => ORDEM_TIPO.indexOf(a) - ORDEM_TIPO.indexOf(b))
+              .map(([tipo, m]) => [
+                nivel === 'ouro' ? 'Ouro' : 'Prata',
+                ROTULO_TIPO[tipo] ?? tipo,
+                fmt(m.n),
+                fmt2(m['recall@10']),
+                fmt2(m['recall@30']),
+                fmt2(m['hit@30']),
+                fmt2(m.mrr),
+              ]),
+          )}
+        />
+      ) : null}
       <Tabela
-        titulo="Recuperação"
+        titulo="Recuperação no piloto"
         colunas={['Corrida', 'Recall@10', 'Hit@10', 'Recall@20', 'Recall@30', 'Hit@30', 'MRR']}
         linhas={corridas.flatMap(([nome, m]) =>
           m
