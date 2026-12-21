@@ -10,7 +10,7 @@
 | `golden_piloto_v0.jsonl` | **Golden piloto** — só itens aceitos após curadoria assinada |
 | `piloto_rejeitados.jsonl` | Itens rejeitados (auditoria) |
 | `prata_juiz_opus.jsonl` | Veredicto do Opus nos 139 candidatos restantes, com `suporte_nos_30` (20/12) |
-| `golden_v0.jsonl` | **Golden em dois níveis**: 32 ouro + 94 prata (após a revisão da fila), campo `nivel` |
+| `golden_v0.jsonl` | **Golden em dois níveis**: 51 ouro + 75 prata (após a revisão da fila e da amostra), campo `nivel` |
 | `prata_revisao_humana.jsonl` | Decisões humanas na fila, na prata e na amostra (manter, editar, rejeitar) |
 | `prata_fila_revisao.jsonl` | 40 pares (29 dúvidas, 11 rejeitas) para revisão humana |
 | `prata_amostra_revisao.jsonl` | 20 pares da prata sorteados por tipo, para medir a taxa de erro do Opus |
@@ -80,7 +80,7 @@ O Opus julgou os 139 candidatos que ainda não tinham passado por humano (`scrip
 
 **Suporte nos 30 chunks (prata aceita com suporte, 84 pares):** todos os acórdãos em 66, ao menos um em 79. Multi-hop: todos em 8 de 17. Evolução: todos em 0 de 5.
 
-**Como usar.** Reportar ouro e prata separados. A amostra de 20 em `prata_amostra_revisao.jsonl` serve para medir a taxa de erro da prata: no piloto, dos 14 pares que o humano revisou, 5 eram aceitos pelo Opus: o humano manteve 4, editou 1 e não rejeitou nenhum. Dos 8 que o Opus rejeitara, o humano manteve 1, editou 3 e rejeitou 4. Cinco pares aceitos é amostra pequena para estimar o erro da prata. A fila de 40 vai para a revisão humana, dúvidas primeiro, via `scripts/revisar_golden.py`.
+**Como usar.** Reportar ouro e prata separados. A amostra de 20 em `prata_amostra_revisao.jsonl` serve para medir a taxa de erro da prata: no piloto, dos 14 pares que o humano revisou, 5 eram aceitos pelo Opus: o humano manteve 4, editou 1 e não rejeitou nenhum. Dos 8 que o Opus rejeitara, o humano manteve 1, editou 3 e rejeitou 4. Cinco pares aceitos é amostra pequena para estimar o erro da prata; a amostra de 20 (seção abaixo) dá a estimativa.
 
 ## Revisão humana da fila (20/12/2026)
 
@@ -96,9 +96,28 @@ Renê Estevam Deckers revisou os 40 da fila e os 5 de evolução da prata, compa
 - **Evolução.** O gerador junta dois acórdãos do mesmo tema com teses diferentes e inventa uma mudança ou continuidade: 18 dos 21 da fila saíram. Os 5 aceitos pelo Opus tinham a mesma tese nos dois acórdãos. Ficaram 8 pares de evolução, todos ouro.
 - **Erros que a revisão corrigiu:** pergunta que inverte o enunciado (`busca_direta-028`), troca de orçamento por BDI (`multi_hop-014`), nulidade atribuída ao acórdão errado (`multi_hop-028`), resposta contraditória (`multi_hop-035`) e registro de preços para obras descrito pelo regime anterior à Lei 14.133 (`multi_hop-038`; a frase sobre o art. 85 foi acrescentada na revisão, a partir da lei).
 
+## Revisão humana da amostra da prata (20/12/2026)
+
+Renê Estevam Deckers revisou os 20 pares da amostra estratificada (`prata_amostra_revisao.jsonl`, semente 20261220), todos aceitos pelo Opus, contra os enunciados de origem; as datas de sessão citadas foram conferidas com a base.
+
+| Tipo | Pares | Mantidos | Editados | Rejeitados |
+|---|:---:|:---:|:---:|:---:|
+| busca direta | 10 | 7 | 3 | 0 |
+| multi-hop | 3 | 1 | 2 | 0 |
+| evolução | 1 | 1 | 0 | 0 |
+| premissa falsa | 2 | 2 | 0 | 0 |
+| sem respaldo | 4 | 4 | 0 | 0 |
+| **Total** | **20** | **15** | **5** | **0** |
+
+- **Taxa de erro da prata.** Rejeição 0 de 20 (intervalo de 95%, Wilson: 0% a 16%). Edição 5 de 20 (25%; 11% a 47%). Sem os 4 `sem_respaldo`, que são fáceis, 5 de 16 (31%).
+- **Tipo de defeito.** Só um par tinha resposta errada: `busca_direta-042` invertia a exceção do Acórdão 266/2024 (o prazo de um mês vale para os casos de antecipação justificada). Os outros: pergunta que troca o fato do enunciado (`busca_direta-009`, corrigir por reenviar; `busca_direta-018`, fusão entre duas licitantes), pergunta que não pede o que a resposta traz (`multi_hop-021`) e resposta incompleta (`multi_hop-016`).
+- **Leitura.** O Opus raramente aceita par inaproveitável, mas cerca de um em quatro tem defeito de formulação que só a revisão humana pegou. Os 20 viram ouro; a estimativa vale para os 75 que ficam na prata.
+- **Sem respaldo.** Os 4 da amostra vêm de acórdãos de pessoal que não estão na base (conferido); a abstenção está certa. Os 15 `sem_respaldo` são todos de pessoal e testam só a abstenção fácil, de tema alheio; a difícil, tema de licitação sem acórdão que responda, fica com as premissas falsas.
+- **Busca.** Em dois pares a busca não traz o acórdão de suporte nos 30 (`busca_direta-018`, 1424/2026; `multi_hop-016`, 2378/2024). Não é defeito do par; aparece no Recall@K.
+
 ## Próximo
 
-Revisão humana da amostra de 20 da prata (1 de 20 feito); gerar de novo o tipo evolução a partir de acórdãos com a mesma tese; publicar no Hugging Face com este README de método, com os níveis ouro e prata marcados.
+Gerar de novo o tipo evolução a partir de acórdãos com a mesma tese; publicar no Hugging Face com este README de método, com os níveis ouro e prata marcados.
 
 Recall revalidado em 15/12/2026 no `golden_piloto_v0` (n=10), sem geradores. Baseline: Recall@10 = 0,60, Hit@10 = 0,70, Recall@20 = 0,85, Recall@30 = 0,95, Hit@30 = 1,00. Expansão de query: Recall@10 = 0,75, Hit@10 = 0,80; o corte 20 e o 30 pioram. Segundo passe do `BAAI/bge-reranker-v2-m3` no top 30 fundido: Recall@10 = 0,70, Hit@10 = 0,70. Produção adotada: híbrida com um passe do reranker, `k: 30` chunks, sem expansão. Confirmado: Recall@10 = 0,60, Recall@30 = 0,85, Hit@30 = 0,90. O 0,95 em trinta era numa lista de 50 chunks. No top 30 da produção, 519/2025 entra na posição 18; 2939/2021, 470/2022 e 469/2026 ficam de fora. Detalhe em `data/avaliacao/recall_piloto_v0.json` e no `/dashboard`.
 
