@@ -43,3 +43,16 @@ def test_mesma_decisao_exige_colegiado():
     assert mesma_decisao(RefAcordao(numero=1, ano=2024, colegiado=P), gabarito)
     assert not mesma_decisao(RefAcordao(numero=1, ano=2024, colegiado=C1), gabarito)
     assert not mesma_decisao(RefAcordao(numero=1, ano=2024), gabarito)
+
+
+def test_markdown_em_negrito_e_italico():
+    texto = (
+        "Conforme o Acórdão **547/2026-Plenário** e, ainda, os Acórdãos **1.002/2026-Plenário** "
+        "e __878/2026-Plenário__, além do Acórdão *89/2023-2ª Câmara*."
+    )
+    assert [r.chave for r in extrair_citacoes(texto)] == [
+        "547/2026-Plenário",
+        "1002/2026-Plenário",
+        "878/2026-Plenário",
+        "89/2023-Segunda Câmara",
+    ]

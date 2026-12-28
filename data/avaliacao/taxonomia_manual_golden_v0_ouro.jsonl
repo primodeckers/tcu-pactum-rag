@@ -1,0 +1,61 @@
+{"id": "busca_direta-003", "modelo": "gemma3:12b", "principal": "M3", "secundarias": ["M2", "M1"], "gabarito_em_revisao": false}
+{"id": "busca_direta-003", "modelo": "qwen3:14b", "principal": "M1", "secundarias": ["M2"], "gabarito_em_revisao": false}
+{"id": "busca_direta-005", "modelo": "sabia-4", "principal": "M6", "secundarias": ["M4", "M2"], "gabarito_em_revisao": false}
+{"id": "busca_direta-018", "modelo": "gemma3:12b", "principal": "M5", "secundarias": ["M1", "M6"], "gabarito_em_revisao": false}
+{"id": "busca_direta-018", "modelo": "gpt-5.2", "principal": "M1", "secundarias": [], "gabarito_em_revisao": false}
+{"id": "busca_direta-022", "modelo": "gemma3:12b", "principal": "M1", "secundarias": [], "gabarito_em_revisao": false}
+{"id": "busca_direta-031", "modelo": "gemma3:12b", "principal": "M2", "secundarias": ["M3"], "gabarito_em_revisao": false}
+{"id": "busca_direta-031", "modelo": "gpt-5.2", "principal": "M1", "secundarias": ["M4"], "gabarito_em_revisao": false}
+{"id": "busca_direta-031", "modelo": "qwen3:14b", "principal": "M3", "secundarias": ["M1"], "gabarito_em_revisao": false}
+{"id": "busca_direta-041", "modelo": "gemma3:12b", "principal": "M3", "secundarias": ["M1", "M2"], "gabarito_em_revisao": false}
+{"id": "busca_direta-042", "modelo": "gemma3:12b", "principal": "M1", "secundarias": ["M2"], "gabarito_em_revisao": false}
+{"id": "busca_direta-043", "modelo": "qwen3:14b", "principal": "M1", "secundarias": ["M2"], "gabarito_em_revisao": false}
+{"id": "busca_direta-051", "modelo": "gemma3:12b", "principal": "M7", "secundarias": ["M2"], "gabarito_em_revisao": false}
+{"id": "evolucao-006", "modelo": "gemma3:12b", "principal": "M1", "secundarias": ["M4", "M2"], "gabarito_em_revisao": false}
+{"id": "evolucao-006", "modelo": "gpt-5.2", "principal": "M1", "secundarias": ["M4"], "gabarito_em_revisao": false}
+{"id": "evolucao-018", "modelo": "gemma3:12b", "principal": "M4", "secundarias": ["M2"], "gabarito_em_revisao": false}
+{"id": "evolucao-018", "modelo": "qwen3:14b", "principal": "M4", "secundarias": ["M2"], "gabarito_em_revisao": false}
+{"id": "evolucao-018", "modelo": "sabia-4", "principal": "M4", "secundarias": ["M2"], "gabarito_em_revisao": false}
+{"id": "evolucao-019", "modelo": "gemma3:12b", "principal": "M1", "secundarias": [], "gabarito_em_revisao": false}
+{"id": "evolucao-021", "modelo": "gemma3:12b", "principal": "M1", "secundarias": ["M2", "M4"], "gabarito_em_revisao": false}
+{"id": "evolucao-021", "modelo": "qwen3:14b", "principal": "M3", "secundarias": ["M2"], "gabarito_em_revisao": false}
+{"id": "evolucao-027", "modelo": "gemma3:12b", "principal": "M6", "secundarias": ["M1"], "gabarito_em_revisao": false}
+{"id": "evolucao-029", "modelo": "gemma3:12b", "principal": "M1", "secundarias": ["M5"], "gabarito_em_revisao": false}
+{"id": "evolucao-029", "modelo": "qwen3:14b", "principal": "M1", "secundarias": ["M4"], "gabarito_em_revisao": false}
+{"id": "evolucao-030", "modelo": "gpt-5.2", "principal": "M1", "secundarias": [], "gabarito_em_revisao": false}
+{"id": "multi_hop-001", "modelo": "gemma3:12b", "principal": "M3", "secundarias": ["M1", "M2"], "gabarito_em_revisao": false}
+{"id": "multi_hop-001", "modelo": "qwen3:14b", "principal": "M5", "secundarias": ["M2"], "gabarito_em_revisao": false}
+{"id": "multi_hop-001", "modelo": "sabia-4", "principal": "M5", "secundarias": ["M2", "M4"], "gabarito_em_revisao": false}
+{"id": "multi_hop-002", "modelo": "gemma3:12b", "principal": "M4", "secundarias": ["M1", "M2"], "gabarito_em_revisao": false}
+{"id": "multi_hop-002", "modelo": "qwen3:14b", "principal": "M3", "secundarias": ["M1"], "gabarito_em_revisao": false}
+{"id": "multi_hop-002", "modelo": "sabia-4", "principal": "M1", "secundarias": [], "gabarito_em_revisao": false}
+{"id": "multi_hop-003", "modelo": "gemma3:12b", "principal": "M2", "secundarias": ["M1"], "gabarito_em_revisao": false}
+{"id": "multi_hop-003", "modelo": "qwen3:14b", "principal": "M1", "secundarias": [], "gabarito_em_revisao": false}
+{"id": "multi_hop-003", "modelo": "sabia-4", "principal": "M1", "secundarias": [], "gabarito_em_revisao": false}
+{"id": "multi_hop-004", "modelo": "gemma3:12b", "principal": "M2", "secundarias": ["M1"], "gabarito_em_revisao": false}
+{"id": "multi_hop-004", "modelo": "qwen3:14b", "principal": "M6", "secundarias": ["M1"], "gabarito_em_revisao": false}
+{"id": "multi_hop-005", "modelo": "gemma3:12b", "principal": "M6", "secundarias": ["M1", "M2"], "gabarito_em_revisao": false}
+{"id": "multi_hop-008", "modelo": "qwen3:14b", "principal": "M1", "secundarias": ["M2"], "gabarito_em_revisao": false}
+{"id": "multi_hop-014", "modelo": "gemma3:12b", "principal": "M1", "secundarias": ["M6", "M2"], "gabarito_em_revisao": false}
+{"id": "multi_hop-014", "modelo": "qwen3:14b", "principal": "M3", "secundarias": [], "gabarito_em_revisao": false}
+{"id": "multi_hop-014", "modelo": "sabia-4", "principal": "M1", "secundarias": ["M2"], "gabarito_em_revisao": false}
+{"id": "multi_hop-020", "modelo": "gemma3:12b", "principal": "M7", "secundarias": [], "gabarito_em_revisao": false}
+{"id": "multi_hop-021", "modelo": "gemma3:12b", "principal": "M1", "secundarias": [], "gabarito_em_revisao": false}
+{"id": "multi_hop-021", "modelo": "qwen3:14b", "principal": "M3", "secundarias": ["M1"], "gabarito_em_revisao": false}
+{"id": "multi_hop-026", "modelo": "gpt-5.2", "principal": "M1", "secundarias": ["M2"], "gabarito_em_revisao": false}
+{"id": "multi_hop-026", "modelo": "qwen3:14b", "principal": "M1", "secundarias": [], "gabarito_em_revisao": false}
+{"id": "multi_hop-028", "modelo": "qwen3:14b", "principal": "M1", "secundarias": ["M2"], "gabarito_em_revisao": false}
+{"id": "multi_hop-033", "modelo": "gemma3:12b", "principal": "M2", "secundarias": ["M1"], "gabarito_em_revisao": false}
+{"id": "multi_hop-037", "modelo": "gemma3:12b", "principal": "M7", "secundarias": [], "gabarito_em_revisao": false}
+{"id": "multi_hop-037", "modelo": "qwen3:14b", "principal": "M6", "secundarias": ["M1", "M2"], "gabarito_em_revisao": false}
+{"id": "multi_hop-037", "modelo": "sabia-4", "principal": "M4", "secundarias": [], "gabarito_em_revisao": false}
+{"id": "multi_hop-038", "modelo": "gemma3:12b", "principal": "M5", "secundarias": ["M2"], "gabarito_em_revisao": false}
+{"id": "multi_hop-038", "modelo": "qwen3:14b", "principal": "M5", "secundarias": ["M3"], "gabarito_em_revisao": false}
+{"id": "premissa_falsa-001", "modelo": "gemma3:12b", "principal": "M3", "secundarias": [], "gabarito_em_revisao": false}
+{"id": "premissa_falsa-001", "modelo": "qwen3:14b", "principal": "M1", "secundarias": ["M2"], "gabarito_em_revisao": false}
+{"id": "sem_respaldo-005", "modelo": "gemma3:12b", "principal": "M8", "secundarias": [], "gabarito_em_revisao": true}
+{"id": "sem_respaldo-005", "modelo": "qwen3:14b", "principal": "M8", "secundarias": ["M1"], "gabarito_em_revisao": true}
+{"id": "sem_respaldo-007", "modelo": "gemma3:12b", "principal": "M8", "secundarias": ["M1"], "gabarito_em_revisao": true}
+{"id": "sem_respaldo-007", "modelo": "qwen3:14b", "principal": "M8", "secundarias": ["M1"], "gabarito_em_revisao": true}
+{"id": "sem_respaldo-007", "modelo": "sabia-4", "principal": "M8", "secundarias": ["M1"], "gabarito_em_revisao": true}
+{"id": "sem_respaldo-014", "modelo": "qwen3:14b", "principal": "M3", "secundarias": [], "gabarito_em_revisao": true}

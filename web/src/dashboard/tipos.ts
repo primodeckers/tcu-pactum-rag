@@ -47,7 +47,7 @@ export const FAMILIAS_METRICA: FamiliaMetrica[] = [
       {
         nome: 'Citação',
         papel:
-          'Nos 10 pares, com a busca de produção e K = 30. Sabiá: precisão 0,57 e revocação 0,65. GPT: 0,60 e 0,50. Qwen: 0,06 e 0,20. Precisão = citações que batem com o gabarito, divididas pelas citações feitas. Revocação = acórdãos do gabarito que foram citados. No multi_hop-004 os três ficam em zero: 469/2026 e 470/2022 não estavam nos 30 chunks.',
+          'Nos 10 pares, com a busca de produção e K = 30. Sabiá: precisão 0,57 e revocação 0,65. GPT: 0,55 e 0,55. Qwen: 0,06 e 0,20. Precisão = citações que batem com o gabarito, divididas pelas citações feitas. Revocação = acórdãos do gabarito que foram citados. No multi_hop-004 os três ficam em zero: 469/2026 e 470/2022 não estavam nos 30 chunks.',
         estado: 'medida nos 10',
       },
       {

@@ -1,5 +1,5 @@
 {
-  "gerado_em": "2026-12-21",
+  "gerado_em": "2026-12-28",
   "fonte": "scripts/gerar_metricas_dashboard.py",
   "corpus": {
     "acordaos": 4903,
@@ -185,7 +185,7 @@
       "status": "medido",
       "nota_juiz": 5.9,
       "latencia_s": 7.2,
-      "nota": "10 pares, K = 30. Nota do juiz 5,90 (de 3 a 10). Latência 7,20 s. Citação 0,60 / 0,50."
+      "nota": "10 pares, K = 30. Nota do juiz 5,90 (de 3 a 10). Latência 7,20 s. Citação 0,55 / 0,55."
     }
   ],
   "experimentos": {
@@ -231,8 +231,8 @@
           "modelo": "gpt-5.2",
           "provedor": "openai",
           "n": 10,
-          "precisao_citacao": 0.6,
-          "revocacao_citacao": 0.5,
+          "precisao_citacao": 0.546,
+          "revocacao_citacao": 0.55,
           "latencia_s": 7.2,
           "tokens_entrada": 186230,
           "tokens_saida": 3690,
@@ -382,8 +382,8 @@
           "modelo": "gpt-5.2",
           "provedor": "openai",
           "n": 51,
-          "precisao_citacao": 0.535,
-          "revocacao_citacao": 0.457,
+          "precisao_citacao": 0.498,
+          "revocacao_citacao": 0.66,
           "latencia_s": 5.8,
           "tokens_entrada": 963817,
           "tokens_saida": 19800,
@@ -412,7 +412,7 @@
           "modelo": "qwen3:14b",
           "provedor": "ollama",
           "n": 51,
-          "precisao_citacao": 0.448,
+          "precisao_citacao": 0.439,
           "revocacao_citacao": 0.521,
           "latencia_s": 12.3,
           "tokens_entrada": 1204004,

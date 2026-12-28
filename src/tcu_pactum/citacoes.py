@@ -45,7 +45,8 @@ def _ano(texto: str) -> int:
 
 
 def extrair_citacoes(texto: str) -> list[RefAcordao]:
-    """Na ordem do texto, sem repetir."""
+    """Na ordem do texto, sem repetir. Ignora o negrito e o itálico do markdown."""
+    texto = re.sub(r"[*_]", "", texto)
     vistas: dict[RefAcordao, None] = {}
     for lista in _LISTA.finditer(texto):
         for item in _ITEM_RE.finditer(lista.group(0)):

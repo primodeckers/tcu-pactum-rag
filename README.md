@@ -260,9 +260,9 @@ Toda a parte local roda em uma única estação com **NVIDIA RTX 4090 de 24 GB d
 
 | Gerador | Nota | Busca direta (16) | Multi-hop (19) | Evolução (8) | Premissa falsa (4) | Citação (prec. / rev.) | Latência |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| GPT 5.2 | **8,3** | 8,1 | 8,2 | 7,8 | 10 | 0,53 / 0,46 | 5,8 s |
+| GPT 5.2 | **8,3** | 8,1 | 8,2 | 7,8 | 10 | 0,50 / 0,66 | 5,8 s |
 | Sabiá 4 | 7,6 | 7,9 | 7,6 | 7,1 | 9,2 | 0,45 / 0,70 | 3,7 s |
-| Qwen 3 14B | 6,3 | 8,1 | 5,2 | 5,6 | 8,5 | 0,45 / 0,52 | 12,3 s |
+| Qwen 3 14B | 6,3 | 8,1 | 5,2 | 5,6 | 8,5 | 0,44 / 0,52 | 12,3 s |
 | Gemma 3 12B | 5,5 | 6,1 | 5,0 | 5,4 | 6,5 | 0,26 / 0,49 | 7,6 s |
 
 - **Diferenças pareadas** nos 47 pares sem `sem_respaldo`, com IC 95% por bootstrap: GPT − Sabiá 0,49 (−0,17 a 1,13), **empate**; Sabiá − Qwen 1,19 (0,51 a 1,89); Qwen − Gemma 3 1,00 (0,23 a 1,81).

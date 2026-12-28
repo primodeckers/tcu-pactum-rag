@@ -120,9 +120,9 @@ Dados do piloto, n = 10, em `data/avaliacao/recall_piloto_v0.json`:
 
 | Gerador | Nota | Busca direta (16) | Multi-hop (19) | Evolução (8) | Premissa falsa (4) | Citação (prec. / rev.) | Latência |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| GPT 5.2 | **8,3** | 8,1 | 8,2 | 7,8 | 10 | 0,53 / 0,46 | 5,8 s |
+| GPT 5.2 | **8,3** | 8,1 | 8,2 | 7,8 | 10 | 0,50 / 0,66 | 5,8 s |
 | Sabiá 4 | 7,6 | 7,9 | 7,6 | 7,1 | 9,2 | 0,45 / 0,70 | 3,7 s |
-| Qwen 3 14B | 6,3 | 8,1 | 5,2 | 5,6 | 8,5 | 0,45 / 0,52 | 12,3 s |
+| Qwen 3 14B | 6,3 | 8,1 | 5,2 | 5,6 | 8,5 | 0,44 / 0,52 | 12,3 s |
 | Gemma 3 12B | 5,5 | 6,1 | 5,0 | 5,4 | 6,5 | 0,26 / 0,49 | 7,6 s |
 
 - **Diferenças pareadas** nos 47 pares sem `sem_respaldo`, com IC 95% por bootstrap: GPT − Sabiá 0,49 (−0,17 a 1,13), **empate**; Sabiá − Qwen 1,19 (0,51 a 1,89); Qwen − Gemma 3 1,00 (0,23 a 1,81).
@@ -156,9 +156,9 @@ Busca direta, multi-hop, evolução e fora de escopo. No piloto, o `multi_hop-00
 
 Taxa de abstenção correta e indevida por modelo. No piloto, todos os modelos com contexto inteiro se abstiveram nas duas premissas falsas, e o Gemma 2 truncado respondeu as duas: o contexto truncado pode **parecer** uma falha do modelo. Só vale com mais de duas premissas falsas.
 
-## 8. Taxonomia de alucinações jurídicas — ⏳
+## 8. Taxonomia de alucinações jurídicas — 🟡 (rascunho de 28/12)
 
-Classificar à mão os erros das respostas, com exemplo real de cada tipo. Categorias iniciais do plano:
+**Já feito:** primeira classificação das 204 respostas dos 51 ouro, em `docs/TAXONOMIA_ERROS.md` (citações por código, conteúdo à mão nas 55 respostas com nota até 5). Erro dominante: atribuição indevida de tese a um acórdão. **Falta:** conferência humana de uma amostra, e rodar nos ~100 pares. Categorias iniciais do plano, anteriores a esse rascunho:
 
 - número de acórdão inexistente;
 - acórdão real citado fora do contexto recuperado;
