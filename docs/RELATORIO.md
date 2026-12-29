@@ -1,0 +1,169 @@
+# TCU-Pactum-RAG: um benchmark aberto de RAG para a jurisprudência do TCU, com modelos abertos em uma GPU contra APIs
+
+**Rascunho 1, de 28/12/2026.** Formato: artigo. Autores: Renê Estevam Deckers, Alexandre Ferreira Ponte e Elisangela Osório. Disciplina IA Generativa / LLMs (Prof. Marcelo Pita).
+
+> **Como ler este rascunho.** Os números vêm dos arquivos do repositório citados em cada seção. Trechos marcados **[RODAR]** dependem de experimento que ainda não foi feito, **[DECIDIR]** dependem de uma escolha da equipe e **[CONFERIR]** de checagem numa fonte antes de entrar na versão final. Nada marcado foi inventado: o que falta aparece como falta.
+
+## Resumo
+
+Consultar acórdãos do Tribunal de Contas da União é trabalhoso: as decisões são longas e o entendimento muda com o tempo, inclusive na passagem da Lei 8.666/1993 para a Lei 14.133/2021. Sistemas de geração aumentada por recuperação (RAG) ancoram a resposta em documentos, mas ainda alucinam em direito, e falta medição em português para o controle externo. Construímos um corpus de 4.903 acórdãos de licitações e contratos (2021 a 2026), uma busca híbrida com reranqueamento, um Golden Dataset de perguntas e respostas de referência em dois níveis (ouro, revisado por humano, e prata, só por juiz automático) e um pipeline que compara quatro geradores: dois modelos abertos numa única GPU de consumo (Qwen 3 14B e Gemma 3 12B) e duas APIs (Sabiá 4 e GPT 5.2). Nos 51 pares ouro com busca de produção, a busca traz ao menos um acórdão certo entre os 30 primeiros trechos em 94% dos casos e a nota do juiz separa dois grupos: GPT 5.2 (8,3) e Sabiá 4 (7,6) empatam no alto, e Qwen 3 (6,3) e Gemma 3 (5,5) ficam abaixo. O erro mais frequente em todos é atribuir a um acórdão uma tese que o trecho dele não sustenta, e a citação inventada de verdade é rara. **[RODAR]** Custo por mil consultas e repetições nos modelos locais ainda não foram medidos.
+
+## 1. Introdução
+
+**O problema.** O inteiro teor de um acórdão do TCU tem Relatório, Voto e Acórdão, e a mesma questão aparece em decisões que mudam de posição ao longo dos anos. Quem consulta precisa achar a decisão certa, saber se ela ainda vale e citá-la sem erro. Um assistente que erra o número do acórdão, ou que atribui a ele o que ele não diz, é pior do que nenhum.
+
+**Pergunta de pesquisa.** Quais escolhas de busca e de gerador dão a melhor precisão jurídica, a menor alucinação e o menor custo, e quanto um modelo aberto numa RTX 4090 fica atrás de uma API?
+
+**Contribuições.** (i) Um Golden Dataset aberto, com os níveis de revisão marcados; (ii) um pipeline reprodutível; (iii) uma comparação empírica de quatro geradores sobre a mesma busca; (iv) uma taxonomia de erros jurídicos com exemplos reais; (v) um achado de método sobre contexto truncado em modelos locais, que invalida comparações feitas sem conferir o tamanho da entrada. **[DECIDIR]** Confirmar no fim quais contribuições os dados sustentam; a comparação em dois estágios com matriz de chunking e embeddings não foi concluída (seção 6).
+
+## 2. Trabalhos relacionados
+
+**[CONFERIR]** Cada item abaixo precisa ser conferido na fonte (versão, números) antes de citar.
+
+- **JurisTCU**: conjunto de recuperação sobre o TCU (Jurisprudência Selecionada, 150 consultas). Mede a busca em enunciados. Aqui medimos também a resposta, a citação e o erro, sobre o inteiro teor.
+- **Alucinação em RAG jurídico**: estudos reportam taxas relevantes de alucinação em ferramentas jurídicas comerciais, e premissa falsa na pergunta aumenta o erro. Justifica o tipo `premissa falsa` no Golden.
+- **Juiz LLM**: o juiz tende a confirmar o que o texto não diz, e achar ausência de respaldo é mais difícil que achar contradição. Justifica a ressalva da seção 8.
+- **Chunking e busca**: reranqueamento é o passo que mais melhora a recuperação; chunking sofisticado não ganha de forma estável do corte simples.
+- **Embeddings em português**: o ranking multilíngue não prevê o desempenho em português.
+- **Avaliação de RAG**: RAGAS (fidelidade e correção factual por frase).
+
+## 3. Corpus
+
+Os dados vêm dos dados abertos do TCU: inteiro teor de acórdãos de licitações e contratos de 2021 a 2026, que cobre a transição da Lei 8.666 para a Lei 14.133. O corpus tem **4.903 acórdãos** e **41.806 chunks** (índice Qdrant de cerca de 514 MB). O pré-processamento converte HTML em parágrafos, marca o regime legal e separa as seções Relatório, Voto e Acórdão (`src/tcu_pactum/ingest/`).
+
+**Limite que importa.** O recorte aceita o acórdão que cita a Lei 8.666 ou a Lei 14.133 no Voto ou no Acórdão. Isso deixa entrar acórdãos de pessoal que citam essas leis de passagem (205 de aposentadoria ou pensão), o que invalidou parte do gabarito de abstenção do Golden (seção 4). **[RODAR]** Conferir à mão uma amostra do corpus limpo e relatar a taxa de erro de extração.
+
+## 4. Golden Dataset
+
+**Construção.** Candidatos gerados por LLM a partir dos enunciados da Jurisprudência Selecionada, triagem pelo juiz Claude Opus 4.5 e revisão humana. O funil do piloto foi 153 candidatos, 20 triados, 14 aceitos, 10 assinados.
+
+**Dois níveis.** O `golden_v0` tem 126 pares: **61 ouro** (assinados por humano) e **65 prata** (aceitos só pelo Opus, sem revisão humana). O veredicto do Opus não depende da busca, para não inflar o Recall; a posição do acórdão de suporte nos 30 trechos é calculada à parte. **Todos os resultados são reportados separando ouro e prata.** Os experimentos de geração desta versão usam os **51 pares ouro** que existiam em 20/12; os 10 pares ouro acrescentados depois são todos de abstenção (`sem_respaldo`).
+
+| Nível | Busca direta | Multi-hop | Evolução | Fora de escopo | Total |
+|---|:---:|:---:|:---:|:---:|:---:|
+| Ouro | 16 | 19 | 8 | 18 | 61 |
+| Prata | 39 | 14 | 0 | 12 | 65 |
+
+**Qualidade da prata.** Uma amostra estratificada de 20 pares da prata, revisada por humano contra o enunciado de origem, teve 0 rejeitados, 15 mantidos e 5 editados. A taxa de edição é de 25% (intervalo de 95% de 11% a 47%). Em 5 dos 16 sem os `sem_respaldo`, a formulação tinha defeito que só a revisão humana pegou. Numa conferência posterior dos 14 `multi_hop` da prata, uma triagem preliminar (não assinada) sugeriu editar 3, por juntar o contexto de um acórdão com o de outro (`docs/TRIAGEM_MULTI_HOP.md`). O juiz Opus havia dado nota 8 a um deles. A prata portanto **não é gabarito validado**.
+
+**O que a revisão humana corrigiu.** Evolução: o gerador junta dois acórdãos sem relação e inventa uma mudança de entendimento; 18 dos 21 pares da fila saíram, e ficaram 8, todos ouro. Pares com pergunta que inverte o enunciado, troca de conceito (orçamento por BDI) e efeito atribuído ao acórdão errado (`busca_direta-028`, `multi_hop-014`, `multi_hop-028`). Os 15 pares `sem_respaldo` (abstenção fixa, sem acórdão de suporte) tinham sido aceitos sem conferir a busca. Conferindo contra os 30 trechos, 12 mantêm a abstenção e 2 têm resposta na base e aguardam correção (`docs/TRIAGEM_SEM_RESPALDO_OURO.md`); um terceiro caso está em dúvida.
+
+**[DECIDIR]** Fechar ou não os pares pendentes (005, 014, 010 e os 3 `multi_hop` a editar) antes da entrega. Se não, declarar o Golden como está.
+
+**Viés declarado.** O Opus triou o Golden, e o juiz das notas dos geradores é o `gpt-6.3-astra`, da OpenAI, a mesma empresa de um dos modelos avaliados (seção 8).
+
+## 5. Pipeline e assistente
+
+- **Chunking** estrutural: 400 tokens, 50 de sobreposição, cabeçalho contextual com número, colegiado, data e seção.
+- **Busca** híbrida: BM25 mais denso (BGE-M3), fusão por RRF, filtros de metadados extraídos da pergunta, reranqueamento com `bge-reranker-v2-m3`, **K = 30** na produção.
+- **Geração**: prompt de sistema com instrução de abstenção e citação no formato `Acórdão N/AAAA-Colegiado`. Clientes para Ollama, OpenAI, Maritaca e Anthropic.
+- **Assistente**: FastAPI com SSE e interface React, mais um painel de métricas. É demonstração, não resultado.
+
+Figuras prontas em `docs/assets/` (`pipeline.svg`, `infra.svg`, `avaliacao.svg`).
+
+## 6. Desenho experimental
+
+**O que foi feito.** Uma configuração de busca (a de produção) e quatro geradores sobre os mesmos 30 trechos: Qwen 3 14B e Gemma 3 12B (Ollama, RTX 4090, `num_ctx` 32768), Sabiá 4 (Maritaca) e GPT 5.2 (OpenAI). O Gemma 2 9B ficou fora da comparação porque a janela de 8k não comporta os 30 trechos.
+
+**Métricas.** Recuperação: Recall@K, Hit@K e MRR no nível do acórdão. Geração: nota 0 a 10 do juiz (lê os chunks inteiros dos acórdãos citados e dos do gabarito, sem saber o modelo), precisão e revocação de citação, abstenção, latência e custo.
+
+**O que não foi feito [DECIDIR].** O plano original previa uma matriz de chunking × embeddings × recuperação (estágio 1) e três repetições nos modelos locais (estágio 2). **Nenhuma das duas foi rodada**; só a configuração de produção foi medida. Se não houver tempo, a seção 1 deve dizer que a comparação é de **geradores sobre uma busca fixa**, e o título não deve prometer mais.
+
+**Regra de reprodutibilidade.** Gravar `num_ctx` e `tokens_entrada` por resposta e recusar a rodada se a entrada vier truncada (seção 8, item 1).
+
+## 7. Resultados
+
+### 7.1 Recuperação
+
+Rota de produção (híbrida, reranqueamento, 30 trechos), no nível do acórdão. Fonte: `data/avaliacao/recall_golden_v0_ouro.json` e `recall_golden_v0_prata.json`.
+
+| Nível | Pares com gabarito | Recall@10 | Recall@30 | Hit@30 | MRR |
+|---|:---:|:---:|:---:|:---:|:---:|
+| Ouro | 47 | 0,73 | 0,82 | 0,94 | 0,64 |
+| Prata | 64 | 0,81 | 0,88 | 0,94 | 0,61 |
+
+| Tipo (ouro) | Pares | Recall@10 | Recall@30 | Hit@30 |
+|---|:---:|:---:|:---:|:---:|
+| Busca direta | 16 | 0,94 | 0,94 | 0,94 |
+| Multi-hop | 19 | 0,66 | 0,82 | 0,95 |
+| Evolução | 8 | 0,50 | 0,50 | 0,88 |
+| Premissa falsa | 4 | 0,75 | 1,00 | 1,00 |
+
+**Evolução é o ponto fraco da busca.** Em 7 de 8 pares o acórdão antigo (Lei 8.666) fica fora dos 30 trechos. Em 6, o filtro de regime extraído da pergunta (que cita a Lei 14.133) o exclui; sem o filtro ele continua fora, pelo vocabulário. O reranqueamento mantém o Recall@30 (0,81 para 0,82) e melhora o MRR (0,59 para 0,64 nos ouro). A prata fica acima do ouro porque o ouro concentra multi-hop e todo o tipo evolução, os mais difíceis.
+
+**Caso de borda.** No `multi_hop-004` (piloto) o acórdão 469/2026 está no índice, mas o texto não traz as palavras da pergunta. Duas correções testadas fora da produção salvam um acórdão e perdem outro.
+
+### 7.2 Geração
+
+Quatro geradores, 51 pares ouro, 204 respostas, mesma busca de 30 trechos. Juiz `gpt-6.3-astra`, esforço `low`. Citação com precisão e revocação no nível do acórdão (já com o extrator corrigido, seção 8, item 4).
+
+| Gerador | Nota | Busca direta (16) | Multi-hop (19) | Evolução (8) | Premissa falsa (4) | Citação (prec. / rev.) | Latência |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| GPT 5.2 | **8,3** | 8,1 | 8,2 | 7,8 | 10 | 0,50 / 0,66 | 5,8 s |
+| Sabiá 4 | 7,6 | 7,9 | 7,6 | 7,1 | 9,2 | 0,45 / 0,70 | 3,7 s |
+| Qwen 3 14B | 6,3 | 8,1 | 5,2 | 5,6 | 8,5 | 0,44 / 0,52 | 12,3 s |
+| Gemma 3 12B | 5,5 | 6,1 | 5,0 | 5,4 | 6,5 | 0,26 / 0,49 | 7,6 s |
+
+Diferenças pareadas nos 47 pares sem `sem_respaldo`, com IC 95% por bootstrap: GPT − Sabiá 0,49 (−0,17 a 1,13), **empate**; Sabiá − Qwen 1,19 (0,51 a 1,89); Qwen − Gemma 3 1,00 (0,23 a 1,81).
+
+**Leitura.** Dois grupos: GPT e Sabiá no alto, empatados; Qwen e Gemma 3 abaixo. Na busca direta o Qwen empata com as APIs (8,1); a queda dos modelos locais vem de multi-hop e evolução, que exigem juntar dois acórdãos. Os quatro recusaram a premissa nas 4 perguntas de premissa falsa. O Gemma 3 se absteve em 3 de 43 perguntas que tinham resposta.
+
+**Citação.** Depois de corrigir o extrator, o GPT empata com o Sabiá na revocação (0,66 e 0,70). Antes da correção o extrator ignorava citações em negrito (`Acórdão **547/2026-Plenário**`) e subestimava o GPT (revocação 0,46).
+
+**[RODAR]** RAGAS (fidelidade e correção factual) nos 51 pares ouro: só foi feito no piloto de 10 pares, com o Opus, e o crédito da Anthropic acabou. **[RODAR]** Custo por mil consultas, API contra aquisição e energia da 4090. **[RODAR]** Repetições dos modelos locais com intervalo de confiança.
+
+## 8. Taxonomia de erros e ameaças à validade
+
+### 8.1 Taxonomia
+
+Fonte: `docs/TAXONOMIA_ERROS.md`. As citações foram classificadas por código nas 204 respostas; o conteúdo, à mão, nas 55 respostas com nota até 5 (sem os `sem_respaldo`).
+
+| Cód. | Erro | Exemplo |
+|---|---|---|
+| M1 | Atribuição indevida: tese que o trecho do acórdão não sustenta | `multi_hop-003` |
+| M2 | Omissão do acórdão ou da tese central | `multi_hop-004` |
+| M3 | Inversão da tese | `multi_hop-002` |
+| M4 | Generalização (posição de um relator vista como consolidada) | `evolucao-018` |
+| M5 | Regime ou vigência (mistura Lei 8.666 e 14.133) | `multi_hop-038` |
+| M6 | Confusão de conceitos | `multi_hop-004` |
+| M7 | Abstenção indevida | `multi_hop-020` |
+
+| | Gemma 3 | GPT 5.2 | Qwen 3 | Sabiá 4 |
+|---|:---:|:---:|:---:|:---:|
+| Respostas com nota ≤ 5 (de 51) | 25 | 5 | 18 | 7 |
+| M1 atribuição indevida (principal) | 8 | 5 | 8 | 3 |
+| M3 inversão da tese (principal) | 4 | 0 | 5 | 0 |
+| Citação sem origem (possível invenção) | 3 | 0 | 0 | 0 |
+
+**Achados.** (1) O erro dominante é a atribuição indevida, nos quatro modelos: 24 das 55 respostas ruins. Citar o acórdão certo não prova que a afirmação está nele. (2) A inversão da tese só ocorre nos modelos locais (9 casos). (3) **Citação inventada de verdade é rara**: 3 respostas, todas do Gemma 3. A maior parte das citações a acórdãos fora do corpus são precedentes antigos que um trecho menciona; o corpus é um recorte, e não estar nele não prova invenção. (4) Evolução e multi-hop têm mais respostas ruins que busca direta.
+
+**Limite.** A classificação foi feita por um só classificador, a partir do motivo que o juiz deu, e o mesmo juiz deu as notas. **[RODAR]** Conferência humana de uma amostra (sugestão: 15 respostas) antes de a taxonomia entrar na versão final.
+
+### 8.2 Ameaças à validade
+
+1. **Truncamento silencioso do contexto.** O prompt com 30 trechos tem cerca de 23 mil tokens. No Ollama, com `num_ctx` 16384 o Qwen avaliou 8.194 tokens e o Gemma 2, com 8192, avaliou 4.099; só com 32768 o prompt entrou inteiro. A primeira rodada do Qwen estava truncada, e ao refazer a citação foi de 0,06 para 0,48 e a nota de 4,0 para 5,7. Dois pontos medidos não provam a regra "metade de `num_ctx`"; antes de afirmar, testar outros valores e registrar a versão do Ollama. **A lição vale para quem compara modelos locais: conferir `tokens_entrada`.**
+2. **Juiz único e circular.** O Opus triou o Golden; as notas dos geradores vêm do `gpt-6.3-astra`, da OpenAI, que avalia o GPT 5.2. Pode favorecer o próprio estilo mesmo sem ver o nome do modelo. O viés poderia trocar a ordem entre GPT e Sabiá, que já empatam, não separar o topo dos locais. **[RODAR]** Amostra cega com nota humana para medir a concordância.
+3. **O desenho do juiz muda a conclusão.** O juiz antigo via só 240 caracteres por acórdão e achatava as notas (todas perto de 6); com os chunks inteiros o GPT foi de 5,9 para 8,6 no piloto.
+4. **O extrator de citações estava incompleto** e subestimava o GPT. Corrigido em 28/12/2026 e coberto por teste; os números deste relatório já usam o extrator corrigido.
+5. **Tamanho amostral e uma só rodada por modelo.** 51 pares ouro por modelo, uma rodada; os modelos locais variam com a temperatura.
+6. **Prata sem revisão.** Os resultados de geração não usam a prata.
+7. **Recorte do corpus** deixa entrar acórdãos de pessoal (seção 3).
+8. **Prompts do RAGAS** traduzidos automaticamente, sem revisão humana.
+9. **Versões mudam.** O Opus 4.5 sai em 22/01/2027; registrar versão e data das rodadas.
+10. **Sem validação externa.** A validação por especialistas é extensão futura.
+
+## 9. Guia prático para a Administração Pública
+
+**[DECIDIR] [RODAR]** Escrever só depois do custo por mil consultas. O que os dados já sustentam: (a) um modelo local de 14 bilhões de parâmetros empata com as APIs em perguntas diretas, mas fica 2 pontos abaixo em perguntas que juntam dois acórdãos; (b) a atribuição de tese ao acórdão errado é o erro principal e o juiz automático nem sempre o pega, então a conferência humana das citações continua necessária; (c) conferir sempre o tamanho da entrada ao comparar modelos locais.
+
+## 10. Conclusão e trabalhos futuros
+
+Mostramos, em 51 perguntas revisadas por humano sobre 4.903 acórdãos, que a busca de produção acha o acórdão certo em 94% dos casos nos 30 primeiros trechos, que dois grupos de geradores se separam por cerca de 1,2 ponto na nota do juiz, e que o erro dominante é atribuir ao acórdão uma tese que ele não traz. Os limites principais são o juiz único da mesma família de um dos modelos, uma só rodada por modelo e a ausência da matriz de busca e do custo. Como trabalho futuro: ampliar o Golden até 250 pares, rodar a matriz de chunking e embeddings, validar com especialistas e estender a outros ramos do direito.
+
+## Apêndices
+
+- **A.** Prompts: sistema, juiz e RAGAS em português (`configs/prompts_ragas_pt/`).
+- **B.** Configurações (`configs/*.yaml`) e commit de cada rodada.
+- **C.** Exemplos de respostas por tipo de erro (`docs/TAXONOMIA_ERROS.md`).
+- **D.** Custos: RAGAS US$ 9,44 mais 4,07 no piloto; juiz Opus US$ 0,86 no piloto e US$ 2,96 nos 51 ouro (interrompido em 175 de 204 por falta de crédito); juiz `gpt-6.3-astra` US$ 2,09 no piloto e US$ 9,15 nos 51 ouro.
+- **E.** Como reproduzir: comandos do README.
