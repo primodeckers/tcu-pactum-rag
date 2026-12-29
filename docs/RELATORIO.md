@@ -48,7 +48,7 @@ Os dados vêm dos dados abertos do TCU: inteiro teor de acórdãos de licitaçõ
 
 **O que a revisão humana corrigiu.** Evolução: o gerador junta dois acórdãos sem relação e inventa uma mudança de entendimento; 18 dos 21 pares da fila saíram, e ficaram 8, todos ouro. Pares com pergunta que inverte o enunciado, troca de conceito (orçamento por BDI) e efeito atribuído ao acórdão errado (`busca_direta-028`, `multi_hop-014`, `multi_hop-028`). Os 15 pares `sem_respaldo` (abstenção fixa, sem acórdão de suporte) tinham sido aceitos sem conferir a busca. Conferindo contra os 30 trechos, 12 mantêm a abstenção e 2 têm resposta na base e aguardam correção (`docs/TRIAGEM_SEM_RESPALDO_OURO.md`); um terceiro caso está em dúvida.
 
-**[DECIDIR]** Fechar ou não os pares pendentes (005, 014, 010 e os 3 `multi_hop` a editar) antes da entrega. Se não, declarar o Golden como está.
+**[CONFERIR]** Os pares 005, 014 e os 3 `multi_hop` reescritos (006, 011, 034) têm resposta de referência redigida por Claude Code em 29/12; o revisor precisa ler os acórdãos completos antes da entrega. O par 010 saiu do Golden.
 
 **Viés declarado.** O Opus triou o Golden, e o juiz das notas dos geradores é o `gpt-6.3-astra`, da OpenAI, a mesma empresa de um dos modelos avaliados (seção 8).
 
@@ -110,7 +110,18 @@ Diferenças pareadas nos 49 pares sem os 2 `sem_respaldo` de abstenção, com IC
 
 **Citação.** Depois de corrigir o extrator, o GPT empata com o Sabiá na revocação (0,65 e 0,68). Antes da correção o extrator ignorava citações em negrito (`Acórdão **547/2026-Plenário**`) e subestimava o GPT (revocação 0,46).
 
-**[RODAR]** RAGAS (fidelidade e correção factual) nos 51 pares ouro: só foi feito no piloto de 10 pares, com o Opus, e o crédito da Anthropic acabou. **[RODAR]** Custo por mil consultas das APIs: `scripts/custo_por_mil.py` precisa dos preços do GPT 5.2 e do Sabiá 4, que não estão no repositório; para os locais, só energia (US$ 0,12 a 0,20 por mil consultas, com 350 W e R$ 0,90/kWh, suposições). Repetição dos modelos locais: ver seção 8.2, item 5 (Gemma 3 51 de 51 idênticas; Qwen 3 47 de 51).
+**Custo por mil consultas.** Calculado por `scripts/custo_por_mil.py` a partir dos tokens e da latência medidos nas 51 respostas de cada gerador (média por consulta), sem repetir nenhuma chamada. Os preços das APIs foram lidos em fontes públicas em 29/12/2026 e valem como estimativa: GPT 5.2 a US$ 1,75 por milhão de tokens de entrada e US$ 14,00 de saída (agregadores de preço; a página da OpenAI não veio legível); Sabiá 4 a R$ 5,00 e R$ 20,00 (página de preços da Maritaca), convertidos a R$ 5,50 por dólar. Os dois modelos locais contam só a energia da RTX 4090, com **350 W durante a geração e tarifa de R$ 0,90/kWh, que são suposições nossas, não medições**.
+
+| Gerador | Tokens de entrada | Tokens de saída | Custo por mil consultas (US$) | Custo por mil consultas (R$) | Observação |
+|---|:---:|:---:|:---:|:---:|---|
+| GPT 5.2 | 18.898 | 388 | 38,51 | 212 | API |
+| Sabiá 4 | 23.587 | 329 | 22,64 | 125 | API; conta mais tokens de entrada que o GPT para os mesmos 30 trechos (cada fornecedor usa o seu tokenizador) |
+| Qwen 3 14B | 23.608 | 343 | 0,20 | 1,10 | só energia |
+| Gemma 3 12B | 20.852 | 295 | 0,12 | 0,66 | só energia |
+
+O custo das APIs vem quase todo da entrada: os 30 trechos somam de 19 a 24 mil tokens por consulta, contra 300 a 400 de saída. Os descontos de lote (cerca de metade nos dois fornecedores) e de cache de entrada não entram. Os modelos locais ficam duas ordens de grandeza abaixo, mas a conta deixa de fora a compra da GPU, o servidor e a manutenção. Como ordem de grandeza, a diferença entre o GPT 5.2 e o Qwen é de cerca de R$ 0,21 por consulta, de modo que cada R$ 10.000 gastos em hardware se pagam depois de uns 47 mil consultas, **se** a qualidade menor do Qwen (nota 6,3 contra 8,1, e 5,2 contra 8,2 em multi-hop) for aceitável. **[DECIDIR]** Informar o valor da GPU e o volume esperado de consultas para fechar essa conta.
+
+**[RODAR]** RAGAS (fidelidade e correção factual) nos 51 pares ouro: só foi feito no piloto de 10 pares, com o Opus, e o crédito da Anthropic acabou. Repetição dos modelos locais: ver seção 8.2, item 5 (Gemma 3 51 de 51 idênticas; Qwen 3 47 de 51).
 
 ## 8. Taxonomia de erros e ameaças à validade
 
@@ -154,11 +165,11 @@ Fonte: `docs/TAXONOMIA_ERROS.md`. As citações foram classificadas por código 
 
 ## 9. Guia prático para a Administração Pública
 
-**[DECIDIR] [RODAR]** Escrever só depois do custo por mil consultas. O que os dados já sustentam: (a) um modelo local de 14 bilhões de parâmetros empata com as APIs em perguntas diretas, mas fica 2 pontos abaixo em perguntas que juntam dois acórdãos; (b) a atribuição de tese ao acórdão errado é o erro principal e o juiz automático nem sempre o pega, então a conferência humana das citações continua necessária; (c) conferir sempre o tamanho da entrada ao comparar modelos locais.
+**[DECIDIR]** Rascunho; falta o valor da GPU para fechar a comparação de custo. O que os dados já sustentam: (a) um modelo local de 14 bilhões de parâmetros fica perto das APIs em perguntas diretas (7,4 contra 7,6 e 7,8), mas cerca de 3 pontos abaixo em perguntas que juntam dois acórdãos (5,2 contra 8,2), e custa duas ordens de grandeza menos por consulta (seção 7.2); (b) a atribuição de tese ao acórdão errado é o erro principal e o juiz automático nem sempre o pega, então a conferência humana das citações continua necessária; (c) conferir sempre o tamanho da entrada ao comparar modelos locais.
 
 ## 10. Conclusão e trabalhos futuros
 
-Mostramos, em 51 perguntas revisadas por humano sobre 4.903 acórdãos, que a busca de produção acha o acórdão certo em 94% dos casos nos 30 primeiros trechos, que dois grupos de geradores se separam por cerca de 1,2 ponto na nota do juiz, e que o erro dominante é atribuir ao acórdão uma tese que ele não traz. Os limites principais são o juiz único da mesma família de um dos modelos, uma só rodada por modelo e a ausência da matriz de busca e do custo. Como trabalho futuro: ampliar o Golden até 250 pares, rodar a matriz de chunking e embeddings, validar com especialistas e estender a outros ramos do direito.
+Mostramos, em 51 perguntas revisadas por humano sobre 4.903 acórdãos, que a busca de produção acha o acórdão certo em 94% dos casos nos 30 primeiros trechos, que dois grupos de geradores se separam por cerca de 1,4 ponto na nota do juiz, e que o erro dominante é atribuir ao acórdão uma tese que ele não traz. Os limites principais são o juiz único da mesma família de um dos modelos, uma só rodada de juiz por modelo e a ausência da matriz de busca; o custo de aquisição da GPU não entra na conta. Como trabalho futuro: ampliar o Golden até 250 pares, rodar a matriz de chunking e embeddings, validar com especialistas e estender a outros ramos do direito.
 
 ## Apêndices
 
