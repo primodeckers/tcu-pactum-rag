@@ -6,7 +6,7 @@
 
 ## Resumo
 
-Consultar acórdãos do Tribunal de Contas da União é trabalhoso: as decisões são longas e o entendimento muda com o tempo, inclusive na passagem da Lei 8.666/1993 para a Lei 14.133/2021. Sistemas de geração aumentada por recuperação (RAG) ancoram a resposta em documentos, mas ainda alucinam em direito, e falta medição em português para o controle externo. Construímos um corpus de 4.903 acórdãos de licitações e contratos (2021 a 2026), uma busca híbrida com reranqueamento, um Golden Dataset de perguntas e respostas de referência em dois níveis (ouro, revisado por humano, e prata, só por juiz automático) e um pipeline que compara quatro geradores: dois modelos abertos numa única GPU de consumo (Qwen 3 14B e Gemma 3 12B) e duas APIs (Sabiá 4 e GPT 5.2). Nos 51 pares ouro com busca de produção, a busca traz ao menos um acórdão certo entre os 30 primeiros trechos em 94% dos casos e a nota do juiz separa dois grupos: GPT 5.2 (8,3) e Sabiá 4 (7,6) empatam no alto, e Qwen 3 (6,3) e Gemma 3 (5,5) ficam abaixo. O erro mais frequente em todos é atribuir a um acórdão uma tese que o trecho dele não sustenta, e a citação inventada de verdade é rara. **[RODAR]** O custo por mil consultas das APIs ainda não foi calculado.
+Consultar acórdãos do Tribunal de Contas da União é trabalhoso: as decisões são longas e o entendimento muda com o tempo, inclusive na passagem da Lei 8.666/1993 para a Lei 14.133/2021. Sistemas de geração aumentada por recuperação (RAG) ancoram a resposta em documentos, mas ainda alucinam em direito, e falta medição em português para o controle externo. Construímos um corpus de 4.903 acórdãos de licitações e contratos (2021 a 2026), uma busca híbrida com reranqueamento, um Golden Dataset de perguntas e respostas de referência em dois níveis (ouro, revisado por humano, e prata, só por juiz automático) e um pipeline que compara quatro geradores: dois modelos abertos numa única GPU de consumo (Qwen 3 14B e Gemma 3 12B) e duas APIs (Sabiá 4 e GPT 5.2). Nos 51 pares ouro com busca de produção, a busca traz ao menos um acórdão certo entre os 30 primeiros trechos em 94% dos casos e a nota do juiz separa dois grupos: GPT 5.2 (8,3) e Sabiá 4 (7,6) empatam no alto, e Qwen 3 (6,3) e Gemma 3 (5,5) ficam abaixo. O erro mais frequente em todos é atribuir a um acórdão uma tese que o trecho dele não sustenta, e a citação inventada de verdade é rara. Um segundo juiz de outra família (Claude Opus 4.5) dá notas mais altas, mas mantém a separação entre os dois grupos, e a fidelidade do RAGAS repete a ordem. Por mil consultas, as APIs custam de US$ 23 a 39 (R$ 125 a 212) e os modelos locais ficam abaixo de US$ 0,25 de energia, sem contar a compra da GPU.
 
 ## 1. Introdução
 
@@ -123,7 +123,18 @@ Diferenças pareadas nos 49 pares sem os 2 `sem_respaldo` de abstenção, com IC
 
 O custo das APIs vem quase todo da entrada: os 30 trechos somam de 19 a 24 mil tokens por consulta, contra 300 a 400 de saída. Os descontos de lote (cerca de metade nos dois fornecedores) e de cache de entrada não entram. Os modelos locais ficam duas ordens de grandeza abaixo, mas a conta deixa de fora a compra da GPU, o servidor e a manutenção. Como ordem de grandeza, a diferença entre o GPT 5.2 e o Qwen é de cerca de R$ 0,21 por consulta, de modo que cada R$ 10.000 gastos em hardware se pagam depois de uns 47 mil consultas, **se** a qualidade menor do Qwen (nota 6,3 contra 8,1, e 5,2 contra 8,2 em multi-hop) for aceitável. **[DECIDIR]** Informar o valor da GPU e o volume esperado de consultas para fechar essa conta.
 
-**Limite.** O RAGAS (fidelidade e correção factual) só foi aplicado ao piloto de 10 pares e aos 153 candidatos, com o Opus, e não aos 51 pares ouro; a qualidade da geração aqui é medida pela nota do juiz e pela citação. Repetição dos modelos locais: ver seção 8.2, item 5 (Gemma 3 51 de 51 idênticas; Qwen 3 47 de 51).
+**RAGAS nos pares ouro (29/12/2026).** Rodamos o RAGAS (fidelidade e correção factual, prompts em português) nas 204 respostas, com o **GPT 5.2 como juiz**. Não foi o Opus das rodadas antigas, porque o saldo da Anthropic não cobria (US$ 41 a 48 contra cerca de US$ 21 aqui); por isso esta série **não se compara direto** com o piloto e os 153 candidatos, e o GPT 5.2 julga também as respostas do próprio GPT 5.2. As médias excluem as abstenções (quem não afirma nada não tem o que checar) e os 2 pares de abstenção correta:
+
+| Modelo | Respostas avaliadas | Abstenções | Fidelidade | Correção factual |
+|---|---|---|---|---|
+| GPT 5.2 | 44 | 5 | 0,93 | 0,33 |
+| Sabiá 4 | 45 | 4 | 0,84 | 0,32 |
+| Qwen 3 14B | 44 | 5 | 0,86 | 0,36 |
+| Gemma 3 12B | 41 | 8 | 0,80 | 0,29 |
+
+A fidelidade repete a ordem da nota do juiz: GPT 5.2 no alto, Gemma 3 embaixo, e Qwen 3 e Sabiá 4 no meio, quase empatados (0,86 e 0,84). A distância entre os grupos é menor aqui do que na nota de 0 a 10. A correção factual **não separa os modelos** (0,29 a 0,36, o Qwen 3 até na frente), porque pune o que a resposta diz a mais ou a menos que a referência, e as respostas dos modelos são mais longas que as de referência; ela é baixa para todos e vai de 0,13 (GPT 5.2 em evolução) a 0,51 (Qwen 3 em busca direta). As duas métricas têm correlação moderada com a nota do juiz (Pearson 0,46 em 177 respostas), ou seja, medem coisas diferentes. Conclusão prática: a fidelidade confirma a ordem principal; a correção factual não deve ser usada sozinha para escolher modelo. O custo do RAGAS foi de US$ 21,58 e saiu da OpenAI.
+
+**Limite.** O RAGAS nos pares ouro usa um juiz diferente do piloto e dos candidatos (GPT 5.2 contra Opus). Repetição dos modelos locais: ver seção 8.2, item 5 (Gemma 3 51 de 51 idênticas; Qwen 3 47 de 51).
 
 ## 8. Taxonomia de erros e ameaças à validade
 
@@ -186,10 +197,10 @@ Mostramos, em 51 perguntas revisadas por humano sobre 4.903 acórdãos (49 com a
 - **B.** Configurações (`configs/*.yaml`) e commit de cada rodada.
 - **C.** Exemplos de respostas por tipo de erro (`docs/TAXONOMIA_ERROS.md`).
 - **D.** Custos em APIs, até 29/12/2026, somados dos tokens gravados em `data/` (preços do relatório; câmbio R$ 5,50/US$):
-  - RAGAS: US$ 9,44 mais 4,07 no piloto = **US$ 13,51**.
+  - RAGAS: US$ 9,44 mais 4,07 no piloto (Opus) e US$ 21,58 nos 51 ouro (GPT 5.2, 29/12) = **US$ 35,09**.
   - Juiz Opus 4.5 nas respostas dos geradores: US$ 0,86 no piloto, US$ 2,96 nos 51 ouro (interrompido em 175 de 204 por falta de crédito) e US$ 8,13 na rodada completa de 29/12 (segundo juiz) = **US$ 11,95**.
   - Juiz `gpt-6.3-astra`: US$ 2,09 no piloto, US$ 9,15 nos 51 ouro, US$ 0,21 nas 4 respostas repetidas do Qwen e US$ 0,31 nas 8 respostas dos pares 005 e 014 refeitos = **US$ 11,76**.
   - Opus na triagem do Golden: US$ 0,63 nos 139 pares prata, US$ 0,07 no piloto e US$ 0,14 na revalidação = **US$ 0,85**.
   - Geração das respostas pelas APIs, todas as rodadas: GPT 5.2 com 1,19 milhão de tokens de entrada e 24 mil de saída = **US$ 2,42**; Sabiá 4 com 1,49 milhão e 20 mil = R$ 7,84 = **US$ 1,43**.
-  - **Total: cerca de US$ 41,9** (R$ 230). Candidatos do Golden, Qwen e Gemma rodaram na GPU local, sem custo de API; a energia deles está na tabela de custo por mil consultas (suposição de 350 W e R$ 0,90/kWh). O RAGAS com GPT 5.2 (cerca de US$ 17), se for rodado, soma a esse total.
+  - **Total: cerca de US$ 63,5** (R$ 349). Candidatos do Golden, Qwen e Gemma rodaram na GPU local, sem custo de API; a energia deles está na tabela de custo por mil consultas (suposição de 350 W e R$ 0,90/kWh).
 - **E.** Como reproduzir: comandos do README.
