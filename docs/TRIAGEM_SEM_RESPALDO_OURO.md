@@ -14,3 +14,6 @@ Feita em 28/12/2026 por Claude Code, para o revisor conferir. **Não é decisão
 **Resumo:** 2 ficam (007 e 015) e 2 saem da abstenção (005 e 014).
 
 **O que muda no Golden se aceitar:** hoje os 4 contam como ouro de abstenção. Se 005 e 014 viram `busca_direta`, o ouro continua com os mesmos 61 pares, mas o tipo `fora_de_escopo` perde 2 e `busca_direta` ganha 2. Para isso o `registrar_revisao_prata.py` precisa aceitar pares que já são ouro e mudar o tipo; hoje só trata a prata. Se vocês preferirem, dá para fazer a mudança à mão no `golden_v0.jsonl`, com a resposta de referência escrita pelo revisor a partir dos acórdãos acima. Eu não redigi essas respostas: elas precisam ser lidas contra o texto completo do acórdão.
+
+
+**Correção de 29/12/2026.** Na linha do 014 escrevi que, no 72/2023-Primeira Câmara, "o relator apoia o tempo residual e o parecer do MP o contesta". Lendo os trechos, é o contrário: a unidade técnica e o MPTCU apoiavam a incorporação, e o relator limita o termo final a 4/9/2001. A posição que admite o décimo residual depois da MP é a do 4667/2024 (citando o 602/2024-Plenário e o 2692/2024). A resposta de referência registrada no Golden segue os trechos. Decisões aplicadas: 005 e 014 viraram `busca_direta`; 010 saiu; 006, 011 e 034 foram reescritos (`docs/TRIAGEM_MULTI_HOP.md`).

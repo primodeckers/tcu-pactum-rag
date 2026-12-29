@@ -7,7 +7,8 @@ pergunta também foi editada. Uma decisão nova para o mesmo id substitui a ante
 Uso, na raiz:
   .venv/Scripts/python.exe scripts/registrar_revisao_prata.py decisoes.json \\
       --revisor "Renê Estevam Deckers"
-O JSON é uma lista de {"id", "decisao", "resposta_final"?, "pergunta_final"?, "observacoes"?}.
+O JSON é uma lista de {"id", "decisao", "resposta_final"?, "pergunta_final"?, "tipo_final"?,
+"acordaos_suporte_final"?, "observacoes"?}. tipo_final e acordaos_suporte_final mudam o tipo e o suporte.
 """
 
 from __future__ import annotations
@@ -59,6 +60,8 @@ def main() -> None:
             "juiz_veredicto": (origem.get("juiz") or {}).get("veredicto", "aceita"),
             "decisao": d["decisao"],
             "pergunta_final": d.get("pergunta_final"),
+            "tipo_final": d.get("tipo_final"),
+            "acordaos_suporte_final": d.get("acordaos_suporte_final"),
             "resposta_final": d.get("resposta_final"),
             "observacoes": d.get("observacoes", ""),
             "revisado_por": [args.revisor],
