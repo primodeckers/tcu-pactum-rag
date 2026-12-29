@@ -100,4 +100,4 @@ Nos 51 pares ouro (precisão / revocação):
 | Qwen 3 14B | 0,45 / 0,52 | 0,44 / 0,52 |
 | Sabiá 4, Gemma 3 12B | sem mudança | |
 
-No piloto de 10 pares só o GPT mudou (0,60 / 0,50 → 0,55 / 0,55). Com isso o GPT empata com o Sabiá na revocação (0,66 e 0,70), e a leitura "o Sabiá aponta mais acórdãos certos" deixou de valer.
+No piloto de 10 pares só o GPT mudou (0,60 / 0,50 → 0,55 / 0,55). Com isso o GPT empata com o Sabiá na revocação (0,66 e 0,70 em 28/12; 0,65 e 0,68 depois que os pares 005 e 014 passaram a ter gabarito, em 29/12), e a leitura "o Sabiá aponta mais acórdãos certos" deixou de valer.

@@ -37,12 +37,12 @@ Os dados vêm dos dados abertos do TCU: inteiro teor de acórdãos de licitaçõ
 
 **Construção.** Candidatos gerados por LLM a partir dos enunciados da Jurisprudência Selecionada, triagem pelo juiz Claude Opus 4.5 e revisão humana. O funil do piloto foi 153 candidatos, 20 triados, 14 aceitos, 10 assinados.
 
-**Dois níveis.** O `golden_v0` tem 125 pares: **64 ouro** (assinados por humano) e **61 prata** (aceitos só pelo Opus, sem revisão humana). O veredicto do Opus não depende da busca, para não inflar o Recall; a posição do acórdão de suporte nos 30 trechos é calculada à parte. **Todos os resultados são reportados separando ouro e prata.** Os experimentos de geração desta versão usam os **51 pares ouro** que existiam em 20/12; os 13 pares ouro acrescentados depois são 10 de abstenção (`sem_respaldo`) e 3 `multi_hop` editados em 29/12. **Atenção a dois pares dos 51:** `sem_respaldo-005` e `sem_respaldo-014` eram abstenção em 20/12 e, ao conferir a busca em 28/12, mostraram ter resposta na base; viraram `busca_direta` com resposta de referência (redigida por Claude Code e ainda sem leitura integral do acórdão pelo revisor). As 8 respostas dos modelos a esses dois pares foram **julgadas de novo** em 29/12 (`gpt-6.3-astra`, US$ 0,31, gabarito novo; no 005 o juiz viu a pergunta original que os modelos responderam). Duas notas mudaram muito: o GPT 5.2 foi de 10 para 0 no 005 (abstenção indevida) e o Gemma 3 de 8 para 0 no 014 (idem). Médias com os dois pares incluídos (49 pares sem abstenção, contra 47 nas tabelas): GPT 8,06 (8,23 nos 47), Sabiá 7,71 (7,74), Qwen 6,35 (6,55), Gemma 3 5,35 (5,55). A ordem dos geradores não muda, e a diferença para cada modelo fica em até 0,2. **As tabelas desta versão continuam com os 47 pares**; as notas novas estão em `data/avaliacao/juiz_gpt-6.3-astra_reavaliacao_005_014_k30.jsonl`. O par `sem_respaldo-010` saiu do Golden: a base não o responde.
+**Dois níveis.** O `golden_v0` tem 125 pares: **64 ouro** (assinados por humano) e **61 prata** (aceitos só pelo Opus, sem revisão humana). O veredicto do Opus não depende da busca, para não inflar o Recall; a posição do acórdão de suporte nos 30 trechos é calculada à parte. **Todos os resultados são reportados separando ouro e prata.** Os experimentos de geração desta versão usam os **51 pares ouro** que existiam em 20/12; os 13 pares ouro acrescentados depois são 10 de abstenção (`sem_respaldo`) e 3 `multi_hop` editados em 29/12. **Atenção a dois pares dos 51:** `sem_respaldo-005` e `sem_respaldo-014` eram abstenção em 20/12 e, ao conferir a busca em 28/12, mostraram ter resposta na base; viraram `busca_direta` com resposta de referência (redigida por Claude Code e ainda sem leitura integral do acórdão pelo revisor). As 8 respostas dos modelos a esses dois pares foram **julgadas de novo** em 29/12 (`gpt-6.3-astra`, US$ 0,31, gabarito novo; no 005 o juiz viu a pergunta original que os modelos responderam), e as tabelas de geração desta versão **já as contam**: 49 pares sem abstenção (os 2 `sem_respaldo` que ficaram, 007 e 015, são os de abstenção). Duas notas mudaram muito: o GPT 5.2 foi de 10 para 0 no 005 e o Gemma 3 de 8 para 0 no 014, ambos por abstenção indevida. A nota média de cada modelo mudou até 0,2 e a ordem não mudou. A busca foi recalculada com 49 pares a partir dos 30 trechos gravados (Recall@30 de 0,82 para 0,83). Fora dessa atualização ficam a taxonomia de erros (seção 8: as 204 respostas e as 55 com nota até 5, sem os `sem_respaldo`) e as comparações sem reranker e com 50 chunks, que seguem nos 47 pares de 20/12. As notas novas estão em `data/avaliacao/juiz_gpt-6.3-astra_reavaliacao_005_014_k30.jsonl`. O par `sem_respaldo-010` saiu do Golden: a base não o responde.
 
 | Nível | Busca direta | Multi-hop | Evolução | Fora de escopo | Total |
 |---|:---:|:---:|:---:|:---:|:---:|
-| Ouro | 16 | 19 | 8 | 18 | 61 |
-| Prata | 39 | 14 | 0 | 12 | 65 |
+| Ouro | 18 | 22 | 8 | 16 | 64 |
+| Prata | 39 | 11 | 0 | 11 | 61 |
 
 **Qualidade da prata.** Uma amostra estratificada de 20 pares da prata, revisada por humano contra o enunciado de origem, teve 0 rejeitados, 15 mantidos e 5 editados. A taxa de edição é de 25% (intervalo de 95% de 11% a 47%). Em 5 dos 16 sem os `sem_respaldo`, a formulação tinha defeito que só a revisão humana pegou. Numa conferência posterior dos 14 `multi_hop` da prata, uma triagem preliminar sugeriu editar 3, por juntar o contexto de um acórdão com o de outro (`docs/TRIAGEM_MULTI_HOP.md`); os 3 foram reescritos em 29/12 e passaram a ouro. O juiz Opus havia dado nota 8 a um deles. A prata portanto **não é gabarito validado**.
 
@@ -79,17 +79,17 @@ Rota de produção (híbrida, reranqueamento, 30 trechos), no nível do acórdã
 
 | Nível | Pares com gabarito | Recall@10 | Recall@30 | Hit@30 | MRR |
 |---|:---:|:---:|:---:|:---:|:---:|
-| Ouro | 47 | 0,73 | 0,82 | 0,94 | 0,64 |
+| Ouro | 49 | 0,74 | 0,83 | 0,94 | 0,66 |
 | Prata | 64 | 0,81 | 0,88 | 0,94 | 0,61 |
 
 | Tipo (ouro) | Pares | Recall@10 | Recall@30 | Hit@30 |
 |---|:---:|:---:|:---:|:---:|
-| Busca direta | 16 | 0,94 | 0,94 | 0,94 |
+| Busca direta | 18 | 0,94 | 0,94 | 0,94 |
 | Multi-hop | 19 | 0,66 | 0,82 | 0,95 |
 | Evolução | 8 | 0,50 | 0,50 | 0,88 |
 | Premissa falsa | 4 | 0,75 | 1,00 | 1,00 |
 
-**Evolução é o ponto fraco da busca.** Em 7 de 8 pares o acórdão antigo (Lei 8.666) fica fora dos 30 trechos. Em 6, o filtro de regime extraído da pergunta (que cita a Lei 14.133) o exclui; sem o filtro ele continua fora, pelo vocabulário. O reranqueamento mantém o Recall@30 (0,81 para 0,82) e melhora o MRR (0,59 para 0,64 nos ouro). A prata fica acima do ouro porque o ouro concentra multi-hop e todo o tipo evolução, os mais difíceis.
+**Evolução é o ponto fraco da busca.** Em 7 de 8 pares o acórdão antigo (Lei 8.666) fica fora dos 30 trechos. Em 6, o filtro de regime extraído da pergunta (que cita a Lei 14.133) o exclui; sem o filtro ele continua fora, pelo vocabulário. O reranqueamento mantém o Recall@30 (0,81 para 0,82) e melhora o MRR (0,59 para 0,64), na rodada de 20/12 com 47 pares ouro. A prata fica acima do ouro porque o ouro concentra multi-hop e todo o tipo evolução, os mais difíceis.
 
 **Caso de borda.** No `multi_hop-004` (piloto) o acórdão 469/2026 está no índice, mas o texto não traz as palavras da pergunta. Duas correções testadas fora da produção salvam um acórdão e perdem outro.
 
@@ -97,18 +97,18 @@ Rota de produção (híbrida, reranqueamento, 30 trechos), no nível do acórdã
 
 Quatro geradores, 51 pares ouro, 204 respostas, mesma busca de 30 trechos. Juiz `gpt-6.3-astra`, esforço `low`. Citação com precisão e revocação no nível do acórdão (já com o extrator corrigido, seção 8, item 4).
 
-| Gerador | Nota | Busca direta (16) | Multi-hop (19) | Evolução (8) | Premissa falsa (4) | Citação (prec. / rev.) | Latência |
+| Gerador | Nota | Busca direta (18) | Multi-hop (19) | Evolução (8) | Premissa falsa (4) | Citação (prec. / rev.) | Latência |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| GPT 5.2 | **8,3** | 8,1 | 8,2 | 7,8 | 10 | 0,50 / 0,66 | 5,8 s |
-| Sabiá 4 | 7,6 | 7,9 | 7,6 | 7,1 | 9,2 | 0,45 / 0,70 | 3,7 s |
-| Qwen 3 14B | 6,3 | 8,1 | 5,2 | 5,6 | 8,5 | 0,44 / 0,52 | 12,3 s |
-| Gemma 3 12B | 5,5 | 6,1 | 5,0 | 5,4 | 6,5 | 0,26 / 0,49 | 7,6 s |
+| GPT 5.2 | **8,1** | 7,6 | 8,2 | 7,8 | 10 | 0,51 / 0,65 | 5,8 s |
+| Sabiá 4 | 7,6 | 7,8 | 7,6 | 7,1 | 9,2 | 0,46 / 0,68 | 3,7 s |
+| Qwen 3 14B | 6,3 | 7,4 | 5,2 | 5,6 | 8,5 | 0,47 / 0,54 | 12,3 s |
+| Gemma 3 12B | 5,4 | 5,4 | 5,0 | 5,4 | 6,5 | 0,26 / 0,47 | 7,6 s |
 
-Diferenças pareadas nos 47 pares sem `sem_respaldo`, com IC 95% por bootstrap: GPT − Sabiá 0,49 (−0,17 a 1,13), **empate**; Sabiá − Qwen 1,19 (0,51 a 1,89); Qwen − Gemma 3 1,00 (0,23 a 1,81).
+Diferenças pareadas nos 49 pares sem os 2 `sem_respaldo` de abstenção, com IC 95% por bootstrap: GPT − Sabiá 0,35 (−0,35 a 1,00), **empate**; Sabiá − Qwen 1,37 (0,67 a 2,10); Qwen − Gemma 3 1,00 (0,27 a 1,76).
 
-**Leitura.** Dois grupos: GPT e Sabiá no alto, empatados; Qwen e Gemma 3 abaixo. Na busca direta o Qwen empata com as APIs (8,1); a queda dos modelos locais vem de multi-hop e evolução, que exigem juntar dois acórdãos. Os quatro recusaram a premissa nas 4 perguntas de premissa falsa. O Gemma 3 se absteve em 3 de 43 perguntas que tinham resposta.
+**Leitura.** Dois grupos: GPT e Sabiá no alto, empatados; Qwen e Gemma 3 abaixo. Na busca direta o Qwen fica perto as APIs (7,4 contra 7,6 e 7,8); a queda dos modelos locais vem de multi-hop e evolução, que exigem juntar dois acórdãos. Os quatro recusaram a premissa nas 4 perguntas de premissa falsa. O Gemma 3 se absteve em 4 de 45 perguntas que tinham resposta.
 
-**Citação.** Depois de corrigir o extrator, o GPT empata com o Sabiá na revocação (0,66 e 0,70). Antes da correção o extrator ignorava citações em negrito (`Acórdão **547/2026-Plenário**`) e subestimava o GPT (revocação 0,46).
+**Citação.** Depois de corrigir o extrator, o GPT empata com o Sabiá na revocação (0,65 e 0,68). Antes da correção o extrator ignorava citações em negrito (`Acórdão **547/2026-Plenário**`) e subestimava o GPT (revocação 0,46).
 
 **[RODAR]** RAGAS (fidelidade e correção factual) nos 51 pares ouro: só foi feito no piloto de 10 pares, com o Opus, e o crédito da Anthropic acabou. **[RODAR]** Custo por mil consultas das APIs: `scripts/custo_por_mil.py` precisa dos preços do GPT 5.2 e do Sabiá 4, que não estão no repositório; para os locais, só energia (US$ 0,12 a 0,20 por mil consultas, com 350 W e R$ 0,90/kWh, suposições). Repetição dos modelos locais: ver seção 8.2, item 5 (Gemma 3 51 de 51 idênticas; Qwen 3 47 de 51).
 

@@ -196,9 +196,11 @@ def _media(valores: list[float], casas: int = 3) -> float | None:
 
 
 def _familia_par(item_id: str, tipo: str) -> str:
-    for prefixo in ("premissa_falsa", "sem_respaldo"):
-        if item_id.startswith(prefixo):
-            return prefixo
+    """O id não basta: sem_respaldo-005 e -014 viraram busca_direta em 29/12/2026."""
+    if item_id.startswith("premissa_falsa"):
+        return "premissa_falsa"
+    if item_id.startswith("sem_respaldo") and tipo == "fora_de_escopo":
+        return "sem_respaldo"
     return tipo
 
 
@@ -276,14 +278,14 @@ def _geradores(
 def _comparacoes_ouro() -> list[dict] | None:
     """Diferença pareada de nota entre modelos vizinhos, com IC 95% por bootstrap.
 
-    Fora os sem_respaldo, cujo gabarito de abstenção está em revisão.
+    Fora os sem_respaldo que continuam sendo abstenção (007 e 015); 005 e 014 entram.
     """
     if not JUIZ_OURO.exists():
         return None
     nota = {
         (r["id"], r["modelo"]): r["nota"]
         for r in carregar_jsonl(JUIZ_OURO)
-        if r.get("nota") is not None and not r["id"].startswith("sem_respaldo")
+        if r.get("nota") is not None and _familia_par(r["id"], r["tipo"]) != "sem_respaldo"
     }
     ids = sorted({i for i, _ in nota})
     gerador = random.Random(20261221)
@@ -359,10 +361,7 @@ def _texto_estagio1(recall: dict | None) -> str:
 
 
 def _familia(item_id: str, tipo: str) -> str:
-    for prefixo in ("premissa_falsa", "sem_respaldo"):
-        if item_id.startswith(prefixo):
-            return prefixo
-    return tipo
+    return _familia_par(item_id, tipo)
 
 
 def _golden_v0() -> dict | None:

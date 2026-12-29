@@ -1,5 +1,5 @@
 {
-  "gerado_em": "2026-12-28",
+  "gerado_em": "2026-12-29",
   "fonte": "scripts/gerar_metricas_dashboard.py",
   "corpus": {
     "acordaos": 4903,
@@ -46,18 +46,18 @@
     },
     "piloto_juiz": 20,
     "revisao_humana": 14,
-    "publicados": 126,
-    "rejeitados": 27,
+    "publicados": 125,
+    "rejeitados": 28,
     "publicados_por_tipo": {
-      "busca_direta": 55,
+      "busca_direta": 57,
       "multi_hop": 33,
-      "fora_de_escopo": 30,
+      "fora_de_escopo": 27,
       "evolucao": 8
     },
     "decisoes_revisao": {
-      "editar": 24,
-      "rejeitar": 27,
-      "manter": 27
+      "editar": 29,
+      "rejeitar": 28,
+      "manter": 35
     },
     "revisor": "Alexandre Ferreira Ponte (piloto) e Renê Estevam Deckers (fila e amostra)",
     "funil": [
@@ -71,47 +71,46 @@
       },
       {
         "etapa": "revisao_humana",
-        "n": 78
+        "n": 92
       },
       {
         "etapa": "ouro",
-        "n": 51
+        "n": 64
       },
       {
         "etapa": "prata",
-        "n": 75
+        "n": 61
       }
     ],
     "v0": {
-      "total": 126,
-      "ouro": 51,
-      "prata": 75,
+      "total": 125,
+      "ouro": 64,
+      "prata": 61,
       "por_nivel_tipo": {
         "ouro": {
-          "busca_direta": 16,
-          "multi_hop": 19,
+          "busca_direta": 18,
+          "multi_hop": 22,
           "premissa_falsa": 4,
           "evolucao": 8,
-          "sem_respaldo": 4
+          "sem_respaldo": 12
         },
         "prata": {
           "busca_direta": 39,
-          "multi_hop": 14,
-          "premissa_falsa": 11,
-          "sem_respaldo": 11
+          "multi_hop": 11,
+          "premissa_falsa": 11
         }
       },
-      "revisados_humano": 78,
-      "rejeitados": 27,
+      "revisados_humano": 92,
+      "rejeitados": 28,
       "decisoes": {
-        "editar": 24,
-        "rejeitar": 27,
-        "manter": 27
+        "editar": 29,
+        "rejeitar": 28,
+        "manter": 35
       },
       "amostra_prata": {
         "n": 20,
-        "manter": 15,
-        "editar": 5,
+        "manter": 13,
+        "editar": 7,
         "rejeitar": 0
       },
       "revisores": "Alexandre Ferreira Ponte (piloto) e Renê Estevam Deckers (fila e amostra)"
@@ -346,31 +345,31 @@
       "k": 30,
       "juiz": "gpt-6.3-astra",
       "regua": "0 a 10",
-      "custo_juiz_usd": 9.1498,
+      "custo_juiz_usd": 9.2054,
       "modelos": [
         {
           "modelo": "sabia-4",
           "provedor": "maritaca",
           "n": 51,
-          "precisao_citacao": 0.452,
-          "revocacao_citacao": 0.702,
+          "precisao_citacao": 0.458,
+          "revocacao_citacao": 0.684,
           "latencia_s": 3.7,
           "tokens_entrada": 1202933,
           "tokens_saida": 16759,
           "abstencao": {
-            "abstencao_correta": 0.625,
+            "abstencao_correta": 0.8333333333333334,
             "abstencao_indevida": 0.0
           },
           "nota_juiz": 7.6,
           "nota_min": 2,
           "nota_max": 10,
-          "custo_juiz_usd": 2.3409,
+          "custo_juiz_usd": 2.3474,
           "nota_por_tipo": {
-            "busca_direta": 7.9,
+            "busca_direta": 7.8,
             "evolucao": 7.1,
             "multi_hop": 7.6,
             "premissa_falsa": 9.2,
-            "sem_respaldo": 6.2
+            "sem_respaldo": 6
           },
           "exemplo_pior": {
             "id": "sem_respaldo-007",
@@ -382,25 +381,25 @@
           "modelo": "gpt-5.2",
           "provedor": "openai",
           "n": 51,
-          "precisao_citacao": 0.498,
-          "revocacao_citacao": 0.66,
+          "precisao_citacao": 0.509,
+          "revocacao_citacao": 0.653,
           "latencia_s": 5.8,
           "tokens_entrada": 963817,
           "tokens_saida": 19800,
           "abstencao": {
-            "abstencao_correta": 0.875,
-            "abstencao_indevida": 0.0
+            "abstencao_correta": 1.0,
+            "abstencao_indevida": 0.022222222222222223
           },
-          "nota_juiz": 8.3,
+          "nota_juiz": 8.1,
           "nota_min": 0,
           "nota_max": 10,
-          "custo_juiz_usd": 2.1292,
+          "custo_juiz_usd": 2.1364,
           "nota_por_tipo": {
-            "busca_direta": 8.1,
+            "busca_direta": 7.6,
             "evolucao": 7.8,
             "multi_hop": 8.2,
             "premissa_falsa": 10,
-            "sem_respaldo": 9.5
+            "sem_respaldo": 10
           },
           "exemplo_pior": {
             "id": "busca_direta-018",
@@ -412,25 +411,25 @@
           "modelo": "qwen3:14b",
           "provedor": "ollama",
           "n": 51,
-          "precisao_citacao": 0.439,
-          "revocacao_citacao": 0.521,
+          "precisao_citacao": 0.467,
+          "revocacao_citacao": 0.541,
           "latencia_s": 12.3,
           "tokens_entrada": 1204004,
           "tokens_saida": 17488,
           "abstencao": {
-            "abstencao_correta": 0.75,
-            "abstencao_indevida": 0.0
+            "abstencao_correta": 0.8333333333333334,
+            "abstencao_indevida": 0.022222222222222223
           },
           "nota_juiz": 6.3,
           "nota_min": 0,
           "nota_max": 10,
-          "custo_juiz_usd": 2.0739,
+          "custo_juiz_usd": 2.0753,
           "nota_por_tipo": {
-            "busca_direta": 8.1,
+            "busca_direta": 7.4,
             "evolucao": 5.6,
             "multi_hop": 5.2,
             "premissa_falsa": 8.5,
-            "sem_respaldo": 3
+            "sem_respaldo": 5
           },
           "exemplo_pior": {
             "id": "sem_respaldo-007",
@@ -443,24 +442,24 @@
           "provedor": "ollama",
           "n": 51,
           "precisao_citacao": 0.261,
-          "revocacao_citacao": 0.489,
+          "revocacao_citacao": 0.469,
           "latencia_s": 7.6,
           "tokens_entrada": 1063444,
           "tokens_saida": 15025,
           "abstencao": {
-            "abstencao_correta": 0.75,
-            "abstencao_indevida": 0.06976744186046512
+            "abstencao_correta": 0.8333333333333334,
+            "abstencao_indevida": 0.08888888888888889
           },
-          "nota_juiz": 5.5,
+          "nota_juiz": 5.4,
           "nota_min": 0,
           "nota_max": 10,
-          "custo_juiz_usd": 2.6058,
+          "custo_juiz_usd": 2.6463,
           "nota_por_tipo": {
-            "busca_direta": 6.1,
+            "busca_direta": 5.4,
             "evolucao": 5.4,
             "multi_hop": 5,
             "premissa_falsa": 6.5,
-            "sem_respaldo": 5.5
+            "sem_respaldo": 6
           },
           "exemplo_pior": {
             "id": "multi_hop-020",
@@ -474,31 +473,31 @@
       {
         "a": "gpt-5.2",
         "b": "sabia-4",
-        "n": 47,
-        "diferenca": 0.49,
+        "n": 49,
+        "diferenca": 0.35,
         "ic95": [
-          -0.17,
-          1.13
+          -0.35,
+          1
         ]
       },
       {
         "a": "sabia-4",
         "b": "qwen3:14b",
-        "n": 47,
-        "diferenca": 1.19,
+        "n": 49,
+        "diferenca": 1.37,
         "ic95": [
-          0.51,
-          1.89
+          0.67,
+          2.1
         ]
       },
       {
         "a": "qwen3:14b",
         "b": "gemma3:12b",
-        "n": 47,
+        "n": 49,
         "diferenca": 1,
         "ic95": [
-          0.23,
-          1.81
+          0.27,
+          1.76
         ]
       }
     ],

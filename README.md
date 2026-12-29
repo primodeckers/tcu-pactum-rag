@@ -191,7 +191,7 @@ Piloto de recuperação medido em 15/12/2026 (n=10, índice híbrido com um pass
 
 **Produção — Recall@30 = 0,85.** Hit@30 = 0,90. A consulta devolve 30 chunks (cerca de 22 acórdãos), com um passe do BGE e sem reescrever a pergunta. O 0,95 pedia 50 chunks. Nos 30 da consulta, o 519/2025 entra na posição 18; 2939/2021, 470/2022 e 469/2026 ficam de fora.
 
-**Golden v0 (20/12) — Recall@30 = 0,82 nos ouro.** A mesma rota de produção nos 47 pares ouro com acórdão de suporte (os 4 `sem_respaldo` não têm gabarito de busca): Recall@10 = 0,73, Hit@30 = 0,94, MRR = 0,64. Na prata (64 pares com gabarito), Recall@10 = 0,81 e Recall@30 = 0,88. Por tipo, nos ouro: busca direta 0,94, multi-hop 0,82, premissa falsa 1,00 e **evolução 0,50**: em 7 dos 8 pares de evolução o acórdão antigo, da 8.666, fica fora dos 30 chunks. Em 6 deles a pergunta cita a Lei 14.133 e o filtro de regime extraído da pergunta tira os acórdãos só da 8.666; sem o filtro, eles continuam fora. Sem o reranker o Recall@30 é quase o mesmo (0,81) e o MRR cai para 0,59; com 50 chunks o Recall@30 vai a 0,86. Script `scripts/avaliar_recall_golden.py`; artefatos `data/avaliacao/recall_golden_v0_ouro.json` e `recall_golden_v0_prata.json`.
+**Golden v0 — Recall@30 = 0,83 nos ouro.** A mesma rota de produção nos 49 pares ouro com acórdão de suporte (só os 2 `sem_respaldo` de abstenção ficam sem gabarito de busca; recalculado em 29/12 a partir dos 30 chunks gravados): Recall@10 = 0,74, Hit@30 = 0,94, MRR = 0,66. As comparações sem reranker e com 50 chunks abaixo são da rodada de 20/12, com 47 pares. Na prata (64 pares com gabarito), Recall@10 = 0,81 e Recall@30 = 0,88. Por tipo, nos ouro: busca direta 0,94, multi-hop 0,82, premissa falsa 1,00 e **evolução 0,50**: em 7 dos 8 pares de evolução o acórdão antigo, da 8.666, fica fora dos 30 chunks. Em 6 deles a pergunta cita a Lei 14.133 e o filtro de regime extraído da pergunta tira os acórdãos só da 8.666; sem o filtro, eles continuam fora. Sem o reranker o Recall@30 é quase o mesmo (0,81) e o MRR cai para 0,59; com 50 chunks o Recall@30 vai a 0,86. Script `scripts/avaliar_recall_golden.py`; artefatos `data/avaliacao/recall_golden_v0_ouro.json` e `recall_golden_v0_prata.json`.
 
 **Rejulgamento — 4 vereditos passaram a aceita.** Com essa busca, o Opus reviu os 10 pares publicados (`data/golden/piloto_juiz_revalidacao_k30.jsonl`). O funil segue 153 → 20 → 14 → 10. `busca_direta-005` (rejeita → aceita): 318/2026 em 1º confirma o parcelamento. `multi_hop-001` (rejeita → aceita): 894/2021 na posição 3 e 2613/2026 na 12. `multi_hop-003` (dúvida → aceita): 1002/2026 em 1º e 878/2026 na 6. `premissa_falsa-001` (rejeita → aceita): 4668/2026-Segunda Câmara na posição 6 confirma a refutação da premissa.
 
@@ -258,15 +258,15 @@ Toda a parte local roda em uma única estação com **NVIDIA RTX 4090 de 24 GB d
 
 **Geradores nos 51 ouro, juiz corrigido (20 e 21/12/2026).** Quatro geradores com o contexto inteiro (Qwen 3 14B e Gemma 3 12B com `num_ctx` 32768, Sabiá 4, GPT 5.2), busca de produção com 30 chunks, 204 respostas (`scripts/avaliar_geradores_piloto.py golden ouro`). Juiz `gpt-6.3-astra`, esforço de raciocínio `low` (`scripts/julgar_respostas.py`). O juiz antigo, do Opus, via só os primeiros 240 caracteres de um chunk por acórdão e reclamava que o trecho “só traz a ementa”; o novo lê os chunks inteiros dos acórdãos citados e dos do gabarito e não sabe qual modelo respondeu.
 
-| Gerador | Nota | Busca direta (16) | Multi-hop (19) | Evolução (8) | Premissa falsa (4) | Citação (prec. / rev.) | Latência |
+| Gerador | Nota | Busca direta (18) | Multi-hop (19) | Evolução (8) | Premissa falsa (4) | Citação (prec. / rev.) | Latência |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| GPT 5.2 | **8,3** | 8,1 | 8,2 | 7,8 | 10 | 0,50 / 0,66 | 5,8 s |
-| Sabiá 4 | 7,6 | 7,9 | 7,6 | 7,1 | 9,2 | 0,45 / 0,70 | 3,7 s |
-| Qwen 3 14B | 6,3 | 8,1 | 5,2 | 5,6 | 8,5 | 0,44 / 0,52 | 12,3 s |
-| Gemma 3 12B | 5,5 | 6,1 | 5,0 | 5,4 | 6,5 | 0,26 / 0,49 | 7,6 s |
+| GPT 5.2 | **8,1** | 7,6 | 8,2 | 7,8 | 10 | 0,51 / 0,65 | 5,8 s |
+| Sabiá 4 | 7,6 | 7,8 | 7,6 | 7,1 | 9,2 | 0,46 / 0,68 | 3,7 s |
+| Qwen 3 14B | 6,3 | 7,4 | 5,2 | 5,6 | 8,5 | 0,47 / 0,54 | 12,3 s |
+| Gemma 3 12B | 5,4 | 5,4 | 5,0 | 5,4 | 6,5 | 0,26 / 0,47 | 7,6 s |
 
-- **Diferenças pareadas** nos 47 pares sem `sem_respaldo`, com IC 95% por bootstrap: GPT − Sabiá 0,49 (−0,17 a 1,13), **empate**; Sabiá − Qwen 1,19 (0,51 a 1,89); Qwen − Gemma 3 1,00 (0,23 a 1,81).
-- **Leitura.** Dois grupos: GPT e Sabiá no alto, empatados; Qwen e Gemma 3 abaixo. Na busca direta o Qwen empata com os de API (8,1); a queda dos locais vem de multi-hop e evolução, que pedem juntar dois acórdãos. O erro que mais derruba a nota é atribuir a um acórdão uma tese que o trecho dele não sustenta. O Gemma 3 se absteve em 3 de 43 perguntas que tinham resposta.
+- **Diferenças pareadas** nos 49 pares sem os 2 `sem_respaldo` de abstenção, com IC 95% por bootstrap: GPT − Sabiá 0,35 (−0,35 a 1,00), **empate**; Sabiá − Qwen 1,37 (0,67 a 2,10); Qwen − Gemma 3 1,00 (0,27 a 1,76).
+- **Leitura.** Dois grupos: GPT e Sabiá no alto, empatados; Qwen e Gemma 3 abaixo. Na busca direta o Qwen fica perto os de API (7,4 contra 7,6 e 7,8); a queda dos locais vem de multi-hop e evolução, que pedem juntar dois acórdãos. O erro que mais derruba a nota é atribuir a um acórdão uma tese que o trecho dele não sustenta. O Gemma 3 se absteve em 4 de 45 perguntas que tinham resposta.
 - **Premissa falsa:** os quatro recusaram a premissa nas 4. A abstenção nos `sem_respaldo` não conta: o gabarito desses pares está em revisão (ver `data/golden/CURADORIA.md`).
 - **Piloto re-julgado com o juiz novo** (50 respostas, US$ 2,09): GPT 8,6, Sabiá 7,1, Qwen 5,7, Gemma 3 5,0, Gemma 2 truncado 3,0. Com o Opus antigo eram 5,9, 6,1, 5,7, 5,9 e 4,2: o juiz que via 240 caracteres achatava as notas.
 - **Ressalva.** O juiz é da OpenAI e pode favorecer o GPT mesmo sem ver o nome do modelo. Falta a amostra cega com nota humana para medir a concordância. O viés poderia trocar a ordem entre GPT e Sabiá, que já empatam, não separar o topo dos locais.
