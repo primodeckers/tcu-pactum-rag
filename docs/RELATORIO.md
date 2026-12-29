@@ -185,5 +185,11 @@ Mostramos, em 51 perguntas revisadas por humano sobre 4.903 acórdãos (49 com a
 - **A.** Prompts: sistema, juiz e RAGAS em português (`configs/prompts_ragas_pt/`).
 - **B.** Configurações (`configs/*.yaml`) e commit de cada rodada.
 - **C.** Exemplos de respostas por tipo de erro (`docs/TAXONOMIA_ERROS.md`).
-- **D.** Custos: RAGAS US$ 9,44 mais 4,07 no piloto; juiz Opus US$ 0,86 no piloto e US$ 2,96 nos 51 ouro (interrompido em 175 de 204 por falta de crédito); juiz `gpt-6.3-astra` US$ 2,09 no piloto e US$ 9,15 nos 51 ouro, mais US$ 0,21 nas 4 respostas repetidas do Qwen e US$ 0,31 nas 8 respostas dos pares 005 e 014 refeitos; segundo juiz Claude Opus 4.5 nas 204 respostas dos 51 ouro, US$ 8,13 (rodada completa, em 29/12).
+- **D.** Custos em APIs, até 29/12/2026, somados dos tokens gravados em `data/` (preços do relatório; câmbio R$ 5,50/US$):
+  - RAGAS: US$ 9,44 mais 4,07 no piloto = **US$ 13,51**.
+  - Juiz Opus 4.5 nas respostas dos geradores: US$ 0,86 no piloto, US$ 2,96 nos 51 ouro (interrompido em 175 de 204 por falta de crédito) e US$ 8,13 na rodada completa de 29/12 (segundo juiz) = **US$ 11,95**.
+  - Juiz `gpt-6.3-astra`: US$ 2,09 no piloto, US$ 9,15 nos 51 ouro, US$ 0,21 nas 4 respostas repetidas do Qwen e US$ 0,31 nas 8 respostas dos pares 005 e 014 refeitos = **US$ 11,76**.
+  - Opus na triagem do Golden: US$ 0,63 nos 139 pares prata, US$ 0,07 no piloto e US$ 0,14 na revalidação = **US$ 0,85**.
+  - Geração das respostas pelas APIs, todas as rodadas: GPT 5.2 com 1,19 milhão de tokens de entrada e 24 mil de saída = **US$ 2,42**; Sabiá 4 com 1,49 milhão e 20 mil = R$ 7,84 = **US$ 1,43**.
+  - **Total: cerca de US$ 41,9** (R$ 230). Candidatos do Golden, Qwen e Gemma rodaram na GPU local, sem custo de API; a energia deles está na tabela de custo por mil consultas (suposição de 350 W e R$ 0,90/kWh). O RAGAS com GPT 5.2 (cerca de US$ 17), se for rodado, soma a esse total.
 - **E.** Como reproduzir: comandos do README.
