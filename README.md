@@ -340,11 +340,48 @@ gantt
 - [ ] Apresentação do RAG funcionando (**19/12/2026**, sábado)
 - [ ] Relatório final, Golden revisado e publicação (**08/01/2027**)
 
+## 🔁 Como reproduzir
+
+Rodado no Windows com uma RTX 4090 de 24 GB, Python 3.12 ou mais novo e o [uv](https://docs.astral.sh/uv/). Os dados brutos (`data/raw`), o corpus limpo, os índices e o `.env` não vão para o Git: baixe os CSVs de dados abertos do TCU (acórdão completo de 2021 a 2026 e jurisprudência selecionada) para `data/raw/` e copie `.env.example` para `.env` com as chaves das APIs que for usar (`OPENAI_API_KEY`, `MARITACA_API_KEY`, `ANTHROPIC_API_KEY`).
+
+```powershell
+uv sync --all-extras
+.venv\Scripts\python.exe scripts\preparar_corpus.py          # CSVs -> data/processed/acordaos.jsonl (4.903 acórdãos)
+.venv\Scripts\python.exe scripts\indexar.py                  # chunks + índice Qdrant (41.806 chunks)
+.venv\Scripts\python.exe -m pytest tests -q                   # testes
+```
+
+Perguntar pela linha de comando, com a busca de produção (híbrida, reranqueamento, K = 30):
+
+```powershell
+.venv\Scripts\python.exe scripts\perguntar.py "É lícito exigir atestado acima de 50% do quantitativo?" --modelo qwen3:14b --num-ctx 32768
+```
+
+> [!WARNING]
+> **Sempre use `--num-ctx 32768` com modelos locais.** Os 30 trechos somam cerca de 23 mil tokens. Com uma janela menor o Ollama corta a entrada em silêncio (medimos 8.194 tokens no Qwen com 16.384, e 4.099 no Gemma 2 com 8.192), e a comparação deixa de valer. Confira `tokens_entrada` nas respostas gravadas.
+
+Rodar a avaliação nos pares ouro do Golden (em dois passos; o primeiro segura o Qdrant e a GPU):
+
+```powershell
+.venv\Scripts\python.exe scripts\avaliar_recall_golden.py --nivel ouro
+.venv\Scripts\python.exe scripts\avaliar_geradores_piloto.py golden ouro recuperar
+.venv\Scripts\python.exe scripts\avaliar_geradores_piloto.py golden ouro gerar
+.venv\Scripts\python.exe scripts\julgar_respostas.py --rodada golden_v0_ouro --juiz openai:gpt-6.3-astra --esforco low --preco 8 40 --teto-usd 40
+.venv\Scripts\python.exe scripts\recalcular_citacao.py        # precisão e revocação de citação, sem chamar modelo
+.venv\Scripts\python.exe scripts\classificar_erros.py         # taxonomia de erros
+.venv\Scripts\python.exe scripts\custo_por_mil.py --watts 350 --tarifa-kwh 0.90
+.venv\Scripts\python.exe scripts\gerar_metricas_dashboard.py  # atualiza web/public/metricas.json
+```
+
+O juiz e os geradores de API **gastam crédito**: o `julgar_respostas.py` tem teto em dólares. O assistente e o painel: `uvicorn tcu_pactum.assistente.api:app --port 8000` e `npm run dev --prefix web` (rota `/dashboard`).
+
 ## 📁 Documentos
 
 | Arquivo | Conteúdo |
 |---|---|
 | [docs/Proposta_Projeto_RAG_TCU_v2.pdf](docs/Proposta_Projeto_RAG_TCU_v2.pdf) | Proposta de projeto (versão atual) |
+| [docs/RELATORIO.md](docs/RELATORIO.md) | Rascunho do relatório (artigo) |
+| [docs/TAXONOMIA_ERROS.md](docs/TAXONOMIA_ERROS.md) | Taxonomia de erros dos quatro geradores nos 51 pares ouro |
 | [docs/PROJETO.md](docs/PROJETO.md) | Guia de trabalho: tarefas por fase, calendário, riscos e decisões em aberto |
 | [docs/Proposta_Projeto_RAG_TCU.pdf](docs/Proposta_Projeto_RAG_TCU.pdf) | Proposta original, mantida como histórico |
 
