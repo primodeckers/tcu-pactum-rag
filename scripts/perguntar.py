@@ -26,7 +26,12 @@ def main() -> None:
         choices=["ollama", "openai", "maritaca", "anthropic"],
     )
     parser.add_argument("--modelo", default="qwen3:14b")
-    parser.add_argument("--num-ctx", type=int, default=16384, help="só Ollama")
+    parser.add_argument(
+        "--num-ctx",
+        type=int,
+        default=32768,
+        help="só Ollama; 30 trechos somam ~23 mil tokens e o Ollama avalia só metade de num_ctx",
+    )
     parser.add_argument("--k", type=int, help="trechos no prompt; padrão é o k do YAML")
     args = parser.parse_args()
 

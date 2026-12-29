@@ -1,8 +1,8 @@
 # TCU-Pactum-RAG: um benchmark aberto de RAG para a jurisprudência do TCU, com modelos abertos em uma GPU contra APIs
 
-**Rascunho 1, de 28/12/2026.** Formato: artigo. Autores: Renê Estevam Deckers, Alexandre Ferreira Ponte e Elisangela Osório. Disciplina IA Generativa / LLMs (Prof. Marcelo Pita).
+**Rascunho 2, de 29/12/2026.** Formato: artigo. Autores: Renê Estevam Deckers, Alexandre Ferreira Ponte e Elisangela Osório. Disciplina IA Generativa / LLMs (Prof. Marcelo Pita).
 
-> **Como ler este rascunho.** Os números vêm dos arquivos do repositório citados em cada seção. Trechos marcados **[RODAR]** dependem de experimento que ainda não foi feito, **[DECIDIR]** dependem de uma escolha da equipe e **[CONFERIR]** de checagem numa fonte antes de entrar na versão final. Nada marcado foi inventado: o que falta aparece como falta.
+> **Como ler este rascunho.** Os números vêm dos arquivos do repositório citados em cada seção. Trechos marcados **[DECIDIR]** dependem de uma escolha da equipe e **[CONFERIR]** de checagem humana (numa fonte ou no acórdão) antes de entrar na versão final. Nada marcado foi inventado: o que falta aparece como falta.
 
 ## Resumo
 
@@ -14,7 +14,9 @@ Consultar acórdãos do Tribunal de Contas da União é trabalhoso: as decisões
 
 **Pergunta de pesquisa.** Quais escolhas de busca e de gerador dão a melhor precisão jurídica, a menor alucinação e o menor custo, e quanto um modelo aberto numa RTX 4090 fica atrás de uma API?
 
-**Contribuições.** (i) Um Golden Dataset aberto, com os níveis de revisão marcados; (ii) um pipeline reprodutível; (iii) uma comparação empírica de quatro geradores sobre a mesma busca; (iv) uma taxonomia de erros jurídicos com exemplos reais; (v) um achado de método sobre contexto truncado em modelos locais, que invalida comparações feitas sem conferir o tamanho da entrada. **[DECIDIR]** Confirmar no fim quais contribuições os dados sustentam; a comparação em dois estágios com matriz de chunking e embeddings não foi concluída (seção 6).
+**Resultados.** Sobre 4.903 acórdãos do TCU (2021 a 2026), a busca de produção (híbrida, reranqueamento, 30 trechos) traz o acórdão certo entre os 30 primeiros em 94% das perguntas do Golden ouro (Recall@30 de 0,83). Quatro geradores receberam os mesmos 30 trechos e foram julgados às cegas: GPT 5.2 (8,1) e Sabiá 4 (7,6) empatam no alto; Qwen 3 14B (6,3) e Gemma 3 12B (5,4), que rodam numa só RTX 4090, ficam cerca de 1,4 ponto abaixo. O Qwen chega perto das APIs em perguntas diretas (7,4 contra 7,6 e 7,8) e cai para 5,2, contra 8,2, quando a pergunta junta dois acórdãos. Cada mil consultas custam cerca de US$ 38 no GPT 5.2 e US$ 23 no Sabiá 4, contra US$ 0,12 a 0,20 de energia nos modelos locais. O erro dominante, nos quatro modelos, é atribuir ao acórdão uma tese que ele não traz; citação inventada de verdade é rara (3 respostas em 204).
+
+**Contribuições.** (i) Um Golden Dataset aberto no repositório, com 64 pares revisados por humano (ouro) e 61 só com o juiz Opus (prata), sempre marcados; (ii) um pipeline reprodutível, com os comandos no README; (iii) uma comparação empírica de quatro geradores sobre a mesma busca; (iv) uma taxonomia preliminar de erros jurídicos com exemplos reais (um só classificador, ainda sem conferência humana); (v) um achado de método: o Ollama avalia só metade de `num_ctx`, e comparações de modelos locais sem conferir o tamanho da entrada ficam inválidas. **Escopo.** A comparação em dois estágios, com matriz de chunking e embeddings, não foi concluída (seção 6): o trabalho compara **geradores sobre uma busca fixa** e não afirma nada sobre chunking ou embeddings.
 
 ## 2. Trabalhos relacionados
 
@@ -67,9 +69,9 @@ Figuras prontas em `docs/assets/` (`pipeline.svg`, `infra.svg`, `avaliacao.svg`)
 
 **Métricas.** Recuperação: Recall@K, Hit@K e MRR no nível do acórdão. Geração: nota 0 a 10 do juiz (lê os chunks inteiros dos acórdãos citados e dos do gabarito, sem saber o modelo), precisão e revocação de citação, abstenção, latência e custo.
 
-**O que não foi feito [DECIDIR].** O plano original previa uma matriz de chunking × embeddings × recuperação (estágio 1) e três rodadas completas nos modelos locais (estágio 2). **A matriz não foi rodada**; só a configuração de produção foi medida. **As três rodadas foram trocadas por uma medição mais barata**: regerar as 51 respostas de cada modelo local e comparar com as gravadas (seção 8.2, item 5), porque com temperatura 0 quase nada muda. Se não houver tempo, a seção 1 deve dizer que a comparação é de **geradores sobre uma busca fixa**, e o título não deve prometer mais.
+**O que não foi feito.** O plano original previa uma matriz de chunking × embeddings × recuperação (estágio 1) e três rodadas completas nos modelos locais (estágio 2). **A matriz não foi rodada**; só a configuração de produção foi medida. **As três rodadas foram trocadas por uma medição mais barata**: regerar as 51 respostas de cada modelo local e comparar com as gravadas (seção 8.2, item 5), porque com temperatura 0 quase nada muda. Por isso o trabalho declara que compara **geradores sobre uma busca fixa** e não faz afirmação sobre chunking ou embeddings.
 
-**Regra de reprodutibilidade.** Gravar `num_ctx` e `tokens_entrada` por resposta e recusar a rodada se a entrada vier truncada (seção 8, item 1).
+**Regra de reprodutibilidade.** Gravar `num_ctx` e `tokens_entrada` por resposta e conferir, a cada rodada, que a entrada não veio truncada (seção 8, item 1). Os scripts gravam os dois campos; a recusa automática da rodada truncada **não foi implementada**, e a conferência é feita à mão.
 
 ## 7. Resultados
 
@@ -121,7 +123,7 @@ Diferenças pareadas nos 49 pares sem os 2 `sem_respaldo` de abstenção, com IC
 
 O custo das APIs vem quase todo da entrada: os 30 trechos somam de 19 a 24 mil tokens por consulta, contra 300 a 400 de saída. Os descontos de lote (cerca de metade nos dois fornecedores) e de cache de entrada não entram. Os modelos locais ficam duas ordens de grandeza abaixo, mas a conta deixa de fora a compra da GPU, o servidor e a manutenção. Como ordem de grandeza, a diferença entre o GPT 5.2 e o Qwen é de cerca de R$ 0,21 por consulta, de modo que cada R$ 10.000 gastos em hardware se pagam depois de uns 47 mil consultas, **se** a qualidade menor do Qwen (nota 6,3 contra 8,1, e 5,2 contra 8,2 em multi-hop) for aceitável. **[DECIDIR]** Informar o valor da GPU e o volume esperado de consultas para fechar essa conta.
 
-**[RODAR]** RAGAS (fidelidade e correção factual) nos 51 pares ouro: só foi feito no piloto de 10 pares, com o Opus, e o crédito da Anthropic acabou. Repetição dos modelos locais: ver seção 8.2, item 5 (Gemma 3 51 de 51 idênticas; Qwen 3 47 de 51).
+**Limite.** O RAGAS (fidelidade e correção factual) só foi aplicado ao piloto de 10 pares e aos 153 candidatos, com o Opus, e não aos 51 pares ouro; a qualidade da geração aqui é medida pela nota do juiz e pela citação. Repetição dos modelos locais: ver seção 8.2, item 5 (Gemma 3 51 de 51 idênticas; Qwen 3 47 de 51).
 
 ## 8. Taxonomia de erros e ameaças à validade
 
@@ -165,16 +167,23 @@ Fonte: `docs/TAXONOMIA_ERROS.md`. As citações foram classificadas por código 
 
 ## 9. Guia prático para a Administração Pública
 
-**[DECIDIR]** Rascunho; falta o valor da GPU para fechar a comparação de custo. O que os dados já sustentam: (a) um modelo local de 14 bilhões de parâmetros fica perto das APIs em perguntas diretas (7,4 contra 7,6 e 7,8), mas cerca de 3 pontos abaixo em perguntas que juntam dois acórdãos (5,2 contra 8,2), e custa duas ordens de grandeza menos por consulta (seção 7.2); (b) a atribuição de tese ao acórdão errado é o erro principal e o juiz automático nem sempre o pega, então a conferência humana das citações continua necessária; (c) conferir sempre o tamanho da entrada ao comparar modelos locais.
+Orientação para quem pensa em adotar um assistente desse tipo num órgão. Vale para esta base (acórdãos de licitações e contratos, 2021 a 2026) e para estes modelos; não foi validada por especialistas.
+
+1. **Peça sempre a citação e confira o acórdão.** Citar o acórdão certo não prova que a afirmação está nele: a atribuição indevida de tese foi o erro principal nos quatro modelos (24 das 55 respostas ruins), e o juiz automático nem sempre a pega. Use a resposta como pista para ler o acórdão, não como parecer.
+2. **Desconfie das perguntas que juntam duas decisões.** Em busca direta o Qwen 3 14B fica perto das APIs (7,4 contra 7,6 e 7,8); quando a resposta exige dois acórdãos cai para 5,2, contra 8,2. A pergunta sobre mudança de entendimento ao longo do tempo é a mais difícil também para a busca: em 7 de 8 casos o acórdão antigo (Lei 8.666) fica fora dos 30 trechos.
+3. **Modelo local ou API depende do volume e do risco.** A API custa de US$ 23 a US$ 38 por mil consultas, quase tudo por causa dos 19 a 24 mil tokens de entrada; o modelo local custa centavos de energia, sem contar a GPU e a manutenção. Com a diferença de cerca de R$ 0,21 por consulta, cada R$ 10.000 de hardware se pagam depois de uns 47 mil consultas. Para consulta interna de baixo risco, com conferência humana, o modelo local é defensável; para uso em que o erro custa caro, os dois grupos de API ficam à frente. **[DECIDIR]** Fechar a conta com o preço real da GPU e o volume esperado.
+4. **Exija abstenção.** Os quatro modelos recusaram as perguntas de premissa falsa, mas o Gemma 3 deixou de responder 4 de 45 perguntas que tinham resposta na base. Teste a recusa com perguntas sem resposta antes de colocar em uso.
+5. **Ao comparar modelos locais, confira o tamanho da entrada.** Com `num_ctx` menor que o prompt, o Ollama corta a entrada em silêncio (medimos 8.194 tokens com a janela de 16.384). Grave `tokens_entrada` em toda resposta.
+6. **Os dados são um recorte.** Citar um acórdão fora do corpus não prova invenção (a maioria eram precedentes citados dentro de um trecho). Avalie com perguntas do seu próprio domínio.
 
 ## 10. Conclusão e trabalhos futuros
 
-Mostramos, em 51 perguntas revisadas por humano sobre 4.903 acórdãos, que a busca de produção acha o acórdão certo em 94% dos casos nos 30 primeiros trechos, que dois grupos de geradores se separam por cerca de 1,4 ponto na nota do juiz, e que o erro dominante é atribuir ao acórdão uma tese que ele não traz. Os limites principais são o juiz único da mesma família de um dos modelos, uma só rodada de juiz por modelo e a ausência da matriz de busca; o custo de aquisição da GPU não entra na conta. Como trabalho futuro: ampliar o Golden até 250 pares, rodar a matriz de chunking e embeddings, validar com especialistas e estender a outros ramos do direito.
+Mostramos, em 51 perguntas revisadas por humano sobre 4.903 acórdãos (49 com acórdão de gabarito na busca), que a busca de produção acha o acórdão certo em 94% dos casos nos 30 primeiros trechos, que dois grupos de geradores se separam por cerca de 1,4 ponto na nota do juiz, que os modelos locais custam duas ordens de grandeza menos por consulta e perdem o mais nas perguntas que juntam dois acórdãos, e que o erro dominante é atribuir ao acórdão uma tese que ele não traz. Os limites principais são o juiz único da mesma família de um dos modelos, uma só rodada de juiz por modelo (a repetição dos modelos locais com temperatura 0 mudou pouco, seção 8.2), a taxonomia sem conferência humana e a ausência da matriz de busca; o custo de aquisição da GPU não entra na conta. Como trabalho futuro: ampliar o Golden até 250 pares, rodar a matriz de chunking e embeddings, validar com especialistas e estender a outros ramos do direito.
 
 ## Apêndices
 
 - **A.** Prompts: sistema, juiz e RAGAS em português (`configs/prompts_ragas_pt/`).
 - **B.** Configurações (`configs/*.yaml`) e commit de cada rodada.
 - **C.** Exemplos de respostas por tipo de erro (`docs/TAXONOMIA_ERROS.md`).
-- **D.** Custos: RAGAS US$ 9,44 mais 4,07 no piloto; juiz Opus US$ 0,86 no piloto e US$ 2,96 nos 51 ouro (interrompido em 175 de 204 por falta de crédito); juiz `gpt-6.3-astra` US$ 2,09 no piloto e US$ 9,15 nos 51 ouro.
+- **D.** Custos: RAGAS US$ 9,44 mais 4,07 no piloto; juiz Opus US$ 0,86 no piloto e US$ 2,96 nos 51 ouro (interrompido em 175 de 204 por falta de crédito); juiz `gpt-6.3-astra` US$ 2,09 no piloto e US$ 9,15 nos 51 ouro, mais US$ 0,21 nas 4 respostas repetidas do Qwen e US$ 0,31 nas 8 respostas dos pares 005 e 014 refeitos.
 - **E.** Como reproduzir: comandos do README.

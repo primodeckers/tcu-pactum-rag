@@ -31,7 +31,7 @@
 ---
 
 > [!NOTE]
-> Projeto final de IA Generativa / LLMs (Prof. Marcelo Pita). **Estado em 15/12/2026:** corpus + índice BGE (**4.903**); assistente **SSE**; geração OK (Qwen, Gemma 2, Sabiá 4, GPT 5.2). Golden: 51 pares **ouro** (revisão humana) e 75 **prata** (só o juiz Opus), em 20/12 — **Recall@30 = 0,82 nos ouro e 0,88 na prata (20/12); geradores nos 51 ouro com juiz corrigido: GPT 8,3 e Sabiá 7,6 empatam, Qwen 6,3, Gemma 3 5,5 (21/12); **próximo:** amostra cega do juiz e revisão dos `sem_respaldo`; meta ~100 revisados em **08/01**. **19/12:** demo RAG. Detalhe em [docs/PROJETO.md](docs/PROJETO.md).
+> Projeto final de IA Generativa / LLMs (Prof. Marcelo Pita). **Estado em 29/12/2026:** corpus + índice BGE (**4.903** acórdãos); assistente **SSE** e painel; Golden com **64 pares ouro** (revisão humana) e **61 prata** (só o juiz Opus). Busca de produção: **Recall@30 = 0,83** e Hit@30 = 0,94 nos ouro. Geradores nos 51 ouro (juiz `gpt-6.3-astra`): **GPT 5.2 8,1**, Sabiá 4 7,6, Qwen 3 14B 6,3, Gemma 3 12B 5,4. Taxonomia de erros e custo por mil consultas no [rascunho do relatório](docs/RELATORIO.md). **Pendente:** leitura humana de 5 pares reescritos e conferência da taxonomia; entrega em **08/01/2027**. Como rodar: seção [Como reproduzir](#-como-reproduzir). Detalhe em [docs/PROJETO.md](docs/PROJETO.md).
 
 ## 🎯 O problema
 
