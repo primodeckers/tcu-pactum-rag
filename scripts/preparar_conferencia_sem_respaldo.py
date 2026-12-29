@@ -8,11 +8,16 @@ Não decide nada e não altera o `golden_v0.jsonl`.
 
 Uso, na raiz:
   .venv/Scripts/python.exe scripts/preparar_conferencia_sem_respaldo.py
-Grava data/golden/sem_respaldo_contextos.jsonl e docs/CONFERENCIA_SEM_RESPALDO.md.
+  .venv/Scripts/python.exe scripts/preparar_conferencia_sem_respaldo.py --ids 005,007,014,015
+Sem argumento, confere os da prata e grava data/golden/sem_respaldo_contextos.jsonl e
+docs/CONFERENCIA_SEM_RESPALDO.md. Com --ids (números dos sem_respaldo), confere só esses, em
+geral os que já estão no ouro e foram assinados sem a conferência, e grava
+sem_respaldo_ouro_contextos.jsonl e CONFERENCIA_SEM_RESPALDO_OURO.md.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 from pathlib import Path
@@ -38,8 +43,20 @@ def compacto(texto: str) -> str:
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--ids", help="números dos sem_respaldo a conferir, separados por vírgula")
+    args = ap.parse_args()
+    escolhidos = {f"sem_respaldo-{n.strip()}" for n in args.ids.split(",")} if args.ids else None
+    nivel = "ouro" if escolhidos else "prata"
+    saida_jsonl = SAIDA_JSONL.with_name("sem_respaldo_ouro_contextos.jsonl") if escolhidos else SAIDA_JSONL
+    saida_md = SAIDA_MD.with_name("CONFERENCIA_SEM_RESPALDO_OURO.md") if escolhidos else SAIDA_MD
     pares = sorted(
-        (g for g in ler(GOLDEN) if g["nivel"] == "prata" and g["id"].startswith("sem_respaldo")),
+        (
+            g
+            for g in ler(GOLDEN)
+            if g["id"].startswith("sem_respaldo")
+            and (g["id"] in escolhidos if escolhidos else g["nivel"] == "prata")
+        ),
         key=lambda g: g["id"],
     )
     cfg = carregar(RAIZ / "configs" / "exemplo_estagio1.yaml")
@@ -60,15 +77,15 @@ def main() -> None:
         )
         print(f"{n}/{len(pares)} {par['id']}: {len(candidatos)} chunks", flush=True)
 
-    SAIDA_JSONL.write_text(
+    saida_jsonl.write_text(
         "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in registros), encoding="utf-8"
     )
 
     md = [
-        "# Conferência dos `sem_respaldo` (prata)",
+        f"# Conferência dos `sem_respaldo` ({'ouro, assinados antes da conferência' if escolhidos else 'prata'})",
         "",
         f"Roteiro gerado pelo `scripts/preparar_conferencia_sem_respaldo.py`: busca de produção, K = {k}. "
-        f"Os {k} chunks de cada par estão em `data/golden/sem_respaldo_contextos.jsonl`. "
+        f"Os {k} chunks de cada par estão em `data/golden/{saida_jsonl.name}`. "
         "Aqui só os primeiros trechos.",
         "",
         "**Decisão por par** (a resposta de referência hoje é a abstenção fixa):",
@@ -98,8 +115,8 @@ def main() -> None:
                 "",
             ]
         md += ["Decisão: ____  Observação: ____", ""]
-    SAIDA_MD.write_text("\n".join(md), encoding="utf-8", newline="")
-    print(f"gravou {SAIDA_JSONL.name} e {SAIDA_MD.name}")
+    saida_md.write_text("\n".join(md), encoding="utf-8", newline="")
+    print(f"gravou {saida_jsonl.name} e {saida_md.name}")
 
 
 if __name__ == "__main__":

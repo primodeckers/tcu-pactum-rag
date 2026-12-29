@@ -1,0 +1,16 @@
+# Triagem preliminar dos quatro `sem_respaldo` que já eram ouro
+
+Feita em 28/12/2026 por Claude Code, para o revisor conferir. **Não é decisão.** Os pares 005, 007, 014 e 015 foram assinados como ouro em 20/12 sem conferir a busca. O roteiro está em `docs/CONFERENCIA_SEM_RESPALDO_OURO.md`, e os 30 chunks inteiros, em `data/golden/sem_respaldo_ouro_contextos.jsonl` (fora do repositório).
+
+**Como foi feita:** li por inteiro os 8 primeiros chunks de cada par, procurei palavras-chave da pergunta nos 30 e li inteiros os trechos que pareciam responder. Um trecho que responda sem usar essas palavras pode ter passado.
+
+| Par | Sugestão | Por quê |
+|---|---|---|
+| sem_respaldo-005 | **sai da abstenção: virar `busca_direta`** (confiança média) | A pergunta (a função muda depois dos quintos incorporados: o valor muda?) tem resposta nos trechos. O Acórdão 10657/2023-Primeira Câmara (itens 5 a 9) diz que o valor dos quintos é o das funções incorporadas, mesmo que o servidor mude de Poder, com base no art. 3º da Lei 8.911/1994, e chama a jurisprudência de tranquila (cita 9360/2023, 5260/2023 e 4783/2014). Cuidado: a pergunta não diz se "função alterada" é troca de função ou de órgão. A resposta deve ficar no que o acórdão decide. |
+| sem_respaldo-007 | **ficar** | Nenhum trecho trata de aposentadoria de professor em dedicação exclusiva sem o tempo mínimo. O 9732/2021 trata de tempo ponderado de atividade insalubre sem laudo (professor do magistério superior), o 1754/2026 trata da paridade de professores transpostos, e o 4555/2022 trata de bolsas a docentes em dedicação exclusiva. Os modelos que responderam inventaram a tese (o juiz apontou). |
+| sem_respaldo-014 | **sai da abstenção: virar `busca_direta`** (confiança alta) | A resposta está nos trechos. O 4667/2024-Primeira Câmara (item 12) transcreve a tese do 2692/2024-1ª Câmara e do 602/2024-Plenário: é legal incorporar um décimo com o tempo residual existente em 10/11/1997 (art. 5º da Lei 9.624/1998), "mesmo que isso ocorra após a edição da MP 2.225-45/2001". O 72/2023-Primeira Câmara (itens 9 a 12) tem os dois lados: o relator apoia o tempo residual, e o parecer do MP o contesta. Gabarito: 4667/2024 e 72/2023, que estão no corpus. O 602/2024 e o 2692/2024 não estão, e só aparecem citados dentro do 4667/2024. |
+| sem_respaldo-015 | **ficar** | Nenhum trecho trata de profissional temporário recebendo auxílio-financeiro em curso de formação ou férias. "Temporário" aparece no 310/2026, que fala de despesa de pessoal em programa educacional. O resto trata de acumulação de pensão militar com aposentadorias (3231/2022, 3041/2022), outro tema. |
+
+**Resumo:** 2 ficam (007 e 015) e 2 saem da abstenção (005 e 014).
+
+**O que muda no Golden se aceitar:** hoje os 4 contam como ouro de abstenção. Se 005 e 014 viram `busca_direta`, o ouro continua com os mesmos 61 pares, mas o tipo `fora_de_escopo` perde 2 e `busca_direta` ganha 2. Para isso o `registrar_revisao_prata.py` precisa aceitar pares que já são ouro e mudar o tipo; hoje só trata a prata. Se vocês preferirem, dá para fazer a mudança à mão no `golden_v0.jsonl`, com a resposta de referência escrita pelo revisor a partir dos acórdãos acima. Eu não redigi essas respostas: elas precisam ser lidas contra o texto completo do acórdão.
