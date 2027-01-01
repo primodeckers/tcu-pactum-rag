@@ -2,11 +2,11 @@
 
 **Rascunho 2, de 29/12/2026.** Formato: artigo. Autores: Renê Estevam Deckers, Alexandre Ferreira Ponte e Elisangela Osório. Disciplina IA Generativa / LLMs (Prof. Marcelo Pita).
 
-> **Como ler este rascunho.** Os números vêm dos arquivos do repositório citados em cada seção. Trechos marcados **[DECIDIR]** dependem de uma escolha da equipe e **[CONFERIR]** de checagem humana (numa fonte ou no acórdão) antes de entrar na versão final. Nada marcado foi inventado: o que falta aparece como falta.
+> **Como ler este rascunho.** Os números vêm dos arquivos do repositório citados em cada seção. Trechos marcados **[RODAR]** indicam uma checagem ou medição que ainda pode ser feita. Nada marcado foi inventado: o que falta aparece como falta.
 
 ## Resumo
 
-Consultar acórdãos do Tribunal de Contas da União é trabalhoso: as decisões são longas e o entendimento muda com o tempo, inclusive na passagem da Lei 8.666/1993 para a Lei 14.133/2021. Sistemas de geração aumentada por recuperação (RAG) ancoram a resposta em documentos, mas ainda alucinam em direito, e falta medição em português para o controle externo. Construímos um corpus de 4.903 acórdãos de licitações e contratos (2021 a 2026), uma busca híbrida com reranqueamento, um Golden Dataset de perguntas e respostas de referência em dois níveis (ouro, revisado por humano, e prata, só por juiz automático) e um pipeline que compara quatro geradores: dois modelos abertos numa única GPU de consumo (Qwen 3 14B e Gemma 3 12B) e duas APIs (Sabiá 4 e GPT 5.2). Nos 51 pares ouro com busca de produção, a busca traz ao menos um acórdão certo entre os 30 primeiros trechos em 94% dos casos e a nota do juiz separa dois grupos: GPT 5.2 (8,3) e Sabiá 4 (7,6) empatam no alto, e Qwen 3 (6,3) e Gemma 3 (5,5) ficam abaixo. O erro mais frequente em todos é atribuir a um acórdão uma tese que o trecho dele não sustenta, e a citação inventada de verdade é rara. Um segundo juiz de outra família (Claude Opus 4.5) dá notas mais altas, mas mantém a separação entre os dois grupos, e a fidelidade do RAGAS repete a ordem. Por mil consultas, as APIs custam de US$ 23 a 39 (R$ 125 a 212) e os modelos locais ficam abaixo de US$ 0,25 de energia, sem contar a compra da GPU.
+Consultar acórdãos do Tribunal de Contas da União é trabalhoso: as decisões são longas e o entendimento muda com o tempo, inclusive na passagem da Lei 8.666/1993 para a Lei 14.133/2021. Sistemas de geração aumentada por recuperação (RAG) ancoram a resposta em documentos, mas ainda alucinam em direito, e falta medição em português para o controle externo. Construímos um corpus de 4.903 acórdãos de licitações e contratos (2021 a 2026), uma busca híbrida com reranqueamento, um Golden Dataset de perguntas e respostas de referência em dois níveis (ouro, revisado por humano, e prata, só por juiz automático) e um pipeline que compara quatro geradores: dois modelos abertos numa única GPU de consumo (Qwen 3 14B e Gemma 3 12B) e duas APIs (Sabiá 4 e GPT 5.2). Nos 51 pares ouro com busca de produção, a busca traz ao menos um acórdão certo entre os 30 primeiros trechos em 94% dos casos e a nota do juiz separa dois grupos: GPT 5.2 (8,1) e Sabiá 4 (7,6) empatam no alto, e Qwen 3 (6,3) e Gemma 3 (5,4) ficam abaixo. O erro mais frequente em todos é atribuir a um acórdão uma tese que o trecho dele não sustenta, e a citação inventada de verdade é rara. Um segundo juiz de outra família (Claude Opus 4.5) dá notas mais altas, mas mantém a separação entre os dois grupos, e a fidelidade do RAGAS repete a ordem. Por mil consultas, as APIs custam de US$ 23 a 39 (R$ 125 a 212) e os modelos locais ficam abaixo de US$ 0,25 de energia, sem contar a compra da GPU.
 
 ## 1. Introdução
 
@@ -20,14 +20,25 @@ Consultar acórdãos do Tribunal de Contas da União é trabalhoso: as decisões
 
 ## 2. Trabalhos relacionados
 
-**[CONFERIR]** Cada item abaixo precisa ser conferido na fonte (versão, números) antes de citar.
+Fontes conferidas na origem em 31/12/2026 (autores, ano e números citados). As referências completas estão no fim desta seção.
 
-- **JurisTCU**: conjunto de recuperação sobre o TCU (Jurisprudência Selecionada, 150 consultas). Mede a busca em enunciados. Aqui medimos também a resposta, a citação e o erro, sobre o inteiro teor.
+- **JurisTCU** (Fernandes et al., 2025): conjunto de recuperação sobre o TCU (Jurisprudência Selecionada, 150 consultas). Mede a busca em enunciados. Aqui medimos também a resposta, a citação e o erro, sobre o inteiro teor.
 - **Alucinação em RAG jurídico**: um estudo com ferramentas jurídicas comerciais de RAG encontrou alucinação em mais de 17% das consultas (Magesh et al., 2025), apesar de os fornecedores anunciarem o contrário. Como uma pergunta com premissa falsa testa se o sistema recusa em vez de inventar, mantemos o tipo `premissa falsa` no Golden; não citamos literatura sobre o efeito da premissa falsa no erro; a recusa dos modelos nessas perguntas é medida na seção 7.
 - **Juiz LLM**: juízes LLM concordam bem com preferências humanas em geral, mas têm vieses conhecidos (de posição, de verbosidade e de preferir o próprio estilo), e detectar alucinação em RAG com juiz LLM segue difícil (Zheng et al., 2023; Tamber et al., 2025). Justifica a ressalva da seção 8.
 - **Chunking e busca**: chunking semântico não ganha de forma estável do corte simples, e o custo extra não se justifica (Qu et al., 2025). O ganho do reranqueamento depende do corpus e do modelo: em textos jurídicos longos houve casos de piora (CLERC), por isso não supomos o ganho no nosso corpus: o efeito do reranqueamento isolado não foi medido, pois falta a matriz de busca (seção 8.2).
 - **Embeddings em português**: o ranking multilíngue de embeddings prevê o desempenho em português só de forma moderada (Spearman de 0,75 em 55 modelos, com intervalo de 0,54 a 0,89), e a maior divergência está na recuperação (MTEB-BR, 2026).
-- **Avaliação de RAG**: RAGAS (fidelidade e correção factual por frase).
+- **Avaliação de RAG**: RAGAS (Es et al., 2024), que mede fidelidade e correção factual por frase.
+
+**Referências**
+
+- Es, S.; James, J.; Espinosa-Anke, L.; Schockaert, S. RAGAS: Automated Evaluation of Retrieval Augmented Generation. EACL 2024 (demonstrações). arXiv:2309.15217.
+- Fernandes, Ribeiro et al. JurisTCU: A Brazilian Portuguese Information Retrieval Dataset with Query Relevance Judgments. 2025. arXiv:2503.08379.
+- Magesh, V.; Surani, F.; Dahl, M.; Suzgun, M.; Manning, C. D.; Ho, D. E. Hallucination-Free? Assessing the Reliability of Leading AI Legal Research Tools. Journal of Empirical Legal Studies, 22, 2025. DOI 10.1111/jels.12413. arXiv:2405.20362.
+- MTEB-BR: A Text Embedding Benchmark for Brazilian Portuguese. 2026. arXiv:2607.04581.
+- CLERC: A Dataset for Legal Case Retrieval and Retrieval-Augmented Analysis Generation. 2024. arXiv:2406.17186.
+- Qu, R.; Tu, R.; Bao, F. Is Semantic Chunking Worth the Computational Cost? Findings of NAACL 2025. arXiv:2410.13070.
+- Tamber et al. Benchmarking LLM Faithfulness in RAG with Evolving Leaderboards. EMNLP 2025 (Industry). arXiv:2505.04847.
+- Zheng, L. et al. Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. NeurIPS 2023 (Datasets and Benchmarks). arXiv:2306.05685.
 
 ## 3. Corpus
 
