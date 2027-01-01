@@ -40,9 +40,10 @@ def main() -> None:
     prata = [x for x in ler(GOLDEN_V0) if x.get("nivel") == "prata"]
     ids_fila = {x["id"] for x in ler(FILA)}
     ids_amostra = {x["id"] for x in ler(AMOSTRA)}
-    validos = {x["id"]: x for x in prata + ler(AMOSTRA) + ler(FILA)}
-    novas = json.loads(args.decisoes.read_text(encoding="utf-8"))
     atuais = {r["id"]: r for r in ler(SAIDA)}
+    # Ids já registrados valem mesmo quando o par virou ouro (nova decisão substitui a antiga).
+    validos = {**atuais, **{x["id"]: x for x in prata + ler(AMOSTRA) + ler(FILA)}}
+    novas = json.loads(args.decisoes.read_text(encoding="utf-8"))
     for d in novas:
         if d["id"] not in validos:
             raise SystemExit(f"{d['id']} não está na fila, na amostra nem na prata")
@@ -55,7 +56,8 @@ def main() -> None:
             "id": d["id"],
             "tipo": origem["tipo"],
             "origem_revisao": (
-                "fila" if d["id"] in ids_fila else "amostra" if d["id"] in ids_amostra else "prata"
+                "fila" if d["id"] in ids_fila else "amostra" if d["id"] in ids_amostra
+                else atuais.get(d["id"], {}).get("origem_revisao", "prata")
             ),
             "juiz_veredicto": (origem.get("juiz") or {}).get("veredicto", "aceita"),
             "decisao": d["decisao"],

@@ -50,7 +50,7 @@ Os dados vêm dos dados abertos do TCU: inteiro teor de acórdãos de licitaçõ
 
 **O que a revisão humana corrigiu.** Evolução: o gerador junta dois acórdãos sem relação e inventa uma mudança de entendimento; 18 dos 21 pares da fila saíram, e ficaram 8, todos ouro. Pares com pergunta que inverte o enunciado, troca de conceito (orçamento por BDI) e efeito atribuído ao acórdão errado (`busca_direta-028`, `multi_hop-014`, `multi_hop-028`). Os 15 pares `sem_respaldo` (abstenção fixa, sem acórdão de suporte) tinham sido aceitos sem conferir a busca. Conferindo contra os 30 trechos, 12 mantêm a abstenção e 2 têm resposta na base e aguardam correção (`docs/TRIAGEM_SEM_RESPALDO_OURO.md`); um terceiro caso está em dúvida.
 
-**[CONFERIR]** Os pares 005, 014 e os 3 `multi_hop` reescritos (006, 011, 034) têm resposta de referência redigida por Claude Code em 29/12; o revisor precisa ler os acórdãos completos antes da entrega. O par 010 saiu do Golden.
+Os pares 005, 014 e os 3 `multi_hop` reescritos (006, 011, 034) tiveram a resposta de referência redigida por Claude Code em 29/12/2026 a partir dos trechos dos acórdãos. Em 31/12/2026 o revisor (Renê Estevam Deckers) conferiu os trechos do roteiro `docs/CONFERENCIA_REESCRITOS.md`, aprovou os cinco e ajustou no 014 a última frase, para que a comparação valha só entre os dois acórdãos citados. O par 010 saiu do Golden.
 
 **Viés declarado.** O Opus triou o Golden, e o juiz das notas dos geradores é o `gpt-6.3-astra`, da OpenAI, a mesma empresa de um dos modelos avaliados (seção 8).
 
