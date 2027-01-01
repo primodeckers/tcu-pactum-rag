@@ -23,10 +23,10 @@ Consultar acórdãos do Tribunal de Contas da União é trabalhoso: as decisões
 **[CONFERIR]** Cada item abaixo precisa ser conferido na fonte (versão, números) antes de citar.
 
 - **JurisTCU**: conjunto de recuperação sobre o TCU (Jurisprudência Selecionada, 150 consultas). Mede a busca em enunciados. Aqui medimos também a resposta, a citação e o erro, sobre o inteiro teor.
-- **Alucinação em RAG jurídico**: estudos reportam taxas relevantes de alucinação em ferramentas jurídicas comerciais, e premissa falsa na pergunta aumenta o erro. Justifica o tipo `premissa falsa` no Golden.
+- **Alucinação em RAG jurídico**: um estudo com ferramentas jurídicas comerciais de RAG encontrou alucinação em mais de 17% das consultas (Magesh et al., 2025), apesar de os fornecedores anunciarem o contrário. Como uma pergunta com premissa falsa testa se o sistema recusa em vez de inventar, mantemos o tipo `premissa falsa` no Golden; não citamos literatura sobre o efeito da premissa falsa no erro; a recusa dos modelos nessas perguntas é medida na seção 7.
 - **Juiz LLM**: juízes LLM concordam bem com preferências humanas em geral, mas têm vieses conhecidos (de posição, de verbosidade e de preferir o próprio estilo), e detectar alucinação em RAG com juiz LLM segue difícil (Zheng et al., 2023; Tamber et al., 2025). Justifica a ressalva da seção 8.
 - **Chunking e busca**: chunking semântico não ganha de forma estável do corte simples, e o custo extra não se justifica (Qu et al., 2025). O ganho do reranqueamento depende do corpus e do modelo: em textos jurídicos longos houve casos de piora (CLERC), por isso não supomos o ganho no nosso corpus: o efeito do reranqueamento isolado não foi medido, pois falta a matriz de busca (seção 8.2).
-- **Embeddings em português**: o ranking multilíngue não prevê o desempenho em português.
+- **Embeddings em português**: o ranking multilíngue de embeddings prevê o desempenho em português só de forma moderada (Spearman de 0,75 em 55 modelos, com intervalo de 0,54 a 0,89), e a maior divergência está na recuperação (MTEB-BR, 2026).
 - **Avaliação de RAG**: RAGAS (fidelidade e correção factual por frase).
 
 ## 3. Corpus
