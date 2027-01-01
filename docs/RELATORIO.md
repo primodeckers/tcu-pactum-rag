@@ -24,8 +24,8 @@ Consultar acórdãos do Tribunal de Contas da União é trabalhoso: as decisões
 
 - **JurisTCU**: conjunto de recuperação sobre o TCU (Jurisprudência Selecionada, 150 consultas). Mede a busca em enunciados. Aqui medimos também a resposta, a citação e o erro, sobre o inteiro teor.
 - **Alucinação em RAG jurídico**: estudos reportam taxas relevantes de alucinação em ferramentas jurídicas comerciais, e premissa falsa na pergunta aumenta o erro. Justifica o tipo `premissa falsa` no Golden.
-- **Juiz LLM**: o juiz tende a confirmar o que o texto não diz, e achar ausência de respaldo é mais difícil que achar contradição. Justifica a ressalva da seção 8.
-- **Chunking e busca**: reranqueamento é o passo que mais melhora a recuperação; chunking sofisticado não ganha de forma estável do corte simples.
+- **Juiz LLM**: juízes LLM concordam bem com preferências humanas em geral, mas têm vieses conhecidos (de posição, de verbosidade e de preferir o próprio estilo), e detectar alucinação em RAG com juiz LLM segue difícil (Zheng et al., 2023; Tamber et al., 2025). Justifica a ressalva da seção 8.
+- **Chunking e busca**: chunking semântico não ganha de forma estável do corte simples, e o custo extra não se justifica (Qu et al., 2025). O ganho do reranqueamento depende do corpus e do modelo: em textos jurídicos longos houve casos de piora (CLERC), por isso não supomos o ganho no nosso corpus: o efeito do reranqueamento isolado não foi medido, pois falta a matriz de busca (seção 8.2).
 - **Embeddings em português**: o ranking multilíngue não prevê o desempenho em português.
 - **Avaliação de RAG**: RAGAS (fidelidade e correção factual por frase).
 
