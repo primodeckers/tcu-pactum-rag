@@ -1,0 +1,16 @@
+{"rotulo": "B1", "id": "multi_hop-020", "modelo": "qwen3:14b", "nota_humana": 7, "nota_astra": 9.0, "nota_opus": 9.0, "revisor": "Renê Estevam Deckers", "data": "2026-12-31"}
+{"rotulo": "B2", "id": "busca_direta-030", "modelo": "gpt-5.2", "nota_humana": 4, "nota_astra": 9.0, "nota_opus": 9.0, "revisor": "Renê Estevam Deckers", "data": "2026-12-31"}
+{"rotulo": "B3", "id": "multi_hop-035", "modelo": "gemma3:12b", "nota_humana": 8, "nota_astra": 7.0, "nota_opus": 9.0, "revisor": "Renê Estevam Deckers", "data": "2026-12-31"}
+{"rotulo": "B4", "id": "busca_direta-031", "modelo": "qwen3:14b", "nota_humana": 6, "nota_astra": 3.0, "nota_opus": 7.0, "revisor": "Renê Estevam Deckers", "data": "2026-12-31"}
+{"rotulo": "B5", "id": "evolucao-021", "modelo": "gemma3:12b", "nota_humana": 9, "nota_astra": 3.0, "nota_opus": 4.0, "revisor": "Renê Estevam Deckers", "data": "2026-12-31"}
+{"rotulo": "B6", "id": "multi_hop-003", "modelo": "sabia-4", "nota_humana": 3, "nota_astra": 4.0, "nota_opus": 8.0, "revisor": "Renê Estevam Deckers", "data": "2026-12-31"}
+{"rotulo": "B7", "id": "busca_direta-009", "modelo": "gpt-5.2", "nota_humana": 5, "nota_astra": 9.0, "nota_opus": 10.0, "revisor": "Renê Estevam Deckers", "data": "2026-12-31"}
+{"rotulo": "B8", "id": "busca_direta-003", "modelo": "sabia-4", "nota_humana": 7, "nota_astra": 6.0, "nota_opus": 8.0, "revisor": "Renê Estevam Deckers", "data": "2026-12-31"}
+{"rotulo": "B9", "id": "busca_direta-043", "modelo": "sabia-4", "nota_humana": 6, "nota_astra": 6.0, "nota_opus": 9.0, "revisor": "Renê Estevam Deckers", "data": "2026-12-31"}
+{"rotulo": "B10", "id": "multi_hop-003", "modelo": "gemma3:12b", "nota_humana": 6, "nota_astra": 5.0, "nota_opus": 8.0, "revisor": "Renê Estevam Deckers", "data": "2026-12-31"}
+{"rotulo": "B11", "id": "multi_hop-016", "modelo": "gpt-5.2", "nota_humana": 8, "nota_astra": 10.0, "nota_opus": 8.0, "revisor": "Renê Estevam Deckers", "data": "2026-12-31"}
+{"rotulo": "B12", "id": "busca_direta-030", "modelo": "qwen3:14b", "nota_humana": 5, "nota_astra": 8.0, "nota_opus": 9.0, "revisor": "Renê Estevam Deckers", "data": "2026-12-31"}
+{"rotulo": "B13", "id": "multi_hop-037", "modelo": "gemma3:12b", "nota_humana": 6, "nota_astra": 3.0, "nota_opus": 3.0, "revisor": "Renê Estevam Deckers", "data": "2026-12-31"}
+{"rotulo": "B14", "id": "busca_direta-041", "modelo": "sabia-4", "nota_humana": 7, "nota_astra": 10.0, "nota_opus": 9.0, "revisor": "Renê Estevam Deckers", "data": "2026-12-31"}
+{"rotulo": "B15", "id": "busca_direta-024", "modelo": "gpt-5.2", "nota_humana": 5, "nota_astra": 10.0, "nota_opus": 10.0, "revisor": "Renê Estevam Deckers", "data": "2026-12-31"}
+{"rotulo": "B16", "id": "multi_hop-033", "modelo": "qwen3:14b", "nota_humana": 8, "nota_astra": 7.0, "nota_opus": 6.0, "revisor": "Renê Estevam Deckers", "data": "2026-12-31"}

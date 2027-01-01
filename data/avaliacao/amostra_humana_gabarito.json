@@ -1,0 +1,192 @@
+{
+ "A": [
+  {
+   "rotulo": "A1",
+   "id": "evolucao-019",
+   "modelo": "gemma3:12b",
+   "principal": "M1"
+  },
+  {
+   "rotulo": "A2",
+   "id": "premissa_falsa-001",
+   "modelo": "qwen3:14b",
+   "principal": "M1"
+  },
+  {
+   "rotulo": "A3",
+   "id": "multi_hop-026",
+   "modelo": "qwen3:14b",
+   "principal": "M1"
+  },
+  {
+   "rotulo": "A4",
+   "id": "busca_direta-003",
+   "modelo": "qwen3:14b",
+   "principal": "M1"
+  },
+  {
+   "rotulo": "A5",
+   "id": "multi_hop-003",
+   "modelo": "qwen3:14b",
+   "principal": "M1"
+  },
+  {
+   "rotulo": "A6",
+   "id": "multi_hop-001",
+   "modelo": "gemma3:12b",
+   "principal": "M3"
+  },
+  {
+   "rotulo": "A7",
+   "id": "busca_direta-003",
+   "modelo": "gemma3:12b",
+   "principal": "M3"
+  },
+  {
+   "rotulo": "A8",
+   "id": "premissa_falsa-001",
+   "modelo": "gemma3:12b",
+   "principal": "M3"
+  },
+  {
+   "rotulo": "A9",
+   "id": "multi_hop-004",
+   "modelo": "gemma3:12b",
+   "principal": "M2"
+  },
+  {
+   "rotulo": "A10",
+   "id": "busca_direta-031",
+   "modelo": "gemma3:12b",
+   "principal": "M2"
+  },
+  {
+   "rotulo": "A11",
+   "id": "evolucao-018",
+   "modelo": "qwen3:14b",
+   "principal": "M4"
+  },
+  {
+   "rotulo": "A12",
+   "id": "evolucao-018",
+   "modelo": "gemma3:12b",
+   "principal": "M4"
+  },
+  {
+   "rotulo": "A13",
+   "id": "busca_direta-018",
+   "modelo": "gemma3:12b",
+   "principal": "M5"
+  },
+  {
+   "rotulo": "A14",
+   "id": "multi_hop-004",
+   "modelo": "qwen3:14b",
+   "principal": "M6"
+  },
+  {
+   "rotulo": "A15",
+   "id": "multi_hop-020",
+   "modelo": "gemma3:12b",
+   "principal": "M7"
+  }
+ ],
+ "B": [
+  {
+   "rotulo": "B1",
+   "id": "multi_hop-020",
+   "modelo": "qwen3:14b",
+   "nota_astra": 9.0
+  },
+  {
+   "rotulo": "B2",
+   "id": "busca_direta-030",
+   "modelo": "gpt-5.2",
+   "nota_astra": 9.0
+  },
+  {
+   "rotulo": "B3",
+   "id": "multi_hop-035",
+   "modelo": "gemma3:12b",
+   "nota_astra": 7.0
+  },
+  {
+   "rotulo": "B4",
+   "id": "busca_direta-031",
+   "modelo": "qwen3:14b",
+   "nota_astra": 3.0
+  },
+  {
+   "rotulo": "B5",
+   "id": "evolucao-021",
+   "modelo": "gemma3:12b",
+   "nota_astra": 3.0
+  },
+  {
+   "rotulo": "B6",
+   "id": "multi_hop-003",
+   "modelo": "sabia-4",
+   "nota_astra": 4.0
+  },
+  {
+   "rotulo": "B7",
+   "id": "busca_direta-009",
+   "modelo": "gpt-5.2",
+   "nota_astra": 9.0
+  },
+  {
+   "rotulo": "B8",
+   "id": "busca_direta-003",
+   "modelo": "sabia-4",
+   "nota_astra": 6.0
+  },
+  {
+   "rotulo": "B9",
+   "id": "busca_direta-043",
+   "modelo": "sabia-4",
+   "nota_astra": 6.0
+  },
+  {
+   "rotulo": "B10",
+   "id": "multi_hop-003",
+   "modelo": "gemma3:12b",
+   "nota_astra": 5.0
+  },
+  {
+   "rotulo": "B11",
+   "id": "multi_hop-016",
+   "modelo": "gpt-5.2",
+   "nota_astra": 10.0
+  },
+  {
+   "rotulo": "B12",
+   "id": "busca_direta-030",
+   "modelo": "qwen3:14b",
+   "nota_astra": 8.0
+  },
+  {
+   "rotulo": "B13",
+   "id": "multi_hop-037",
+   "modelo": "gemma3:12b",
+   "nota_astra": 3.0
+  },
+  {
+   "rotulo": "B14",
+   "id": "busca_direta-041",
+   "modelo": "sabia-4",
+   "nota_astra": 10.0
+  },
+  {
+   "rotulo": "B15",
+   "id": "busca_direta-024",
+   "modelo": "gpt-5.2",
+   "nota_astra": 10.0
+  },
+  {
+   "rotulo": "B16",
+   "id": "multi_hop-033",
+   "modelo": "qwen3:14b",
+   "nota_astra": 7.0
+  }
+ ]
+}
